@@ -68,6 +68,21 @@ describe('cards.json dataset and starter decks', () => {
       }
     }
     expect(fs.existsSync(path.resolve('public/assets/arena_bg.jpg'))).toBe(true);
+    for (const uiFrame of [
+      'arena_frame.png',
+      'panel_iron.png',
+      'panel_gold.png',
+      'slot_empty.png',
+      'slot_target.png',
+      'card_frame_iron.png',
+      'card_frame_gold.png',
+      'btn_steel.png',
+      'btn_crimson.png',
+      'btn_gold.png',
+      'btn_emerald.png',
+    ]) {
+      expect(fs.existsSync(path.resolve('src/assets/ui', uiFrame))).toBe(true);
+    }
   });
 });
 
