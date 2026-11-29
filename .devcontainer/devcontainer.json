@@ -1,0 +1,16 @@
+{
+  "name": "Card Battler",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:20",
+  "remoteUser": "node",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": {
+      "label": "Card Battler · Vite",
+      "onAutoForward": "openPreview"
+    }
+  },
+  "remoteEnv": {
+    "PATH": "${containerEnv:PATH}:/home/node/.local/bin"
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh"
+}

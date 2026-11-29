@@ -1,0 +1,22 @@
+[
+  {
+    "id": "ember-fox",
+    "name": "Ember Fox",
+    "type": "Creature",
+    "cost": 2,
+    "description": "A quick little companion with a fiery tail.",
+    "keywords": ["Haste"],
+    "attack": 2,
+    "health": 2
+  },
+  {
+    "id": "stone-sentinel",
+    "name": "Stone Sentinel",
+    "type": "Creature",
+    "cost": 3,
+    "description": "A sturdy guardian of the arena.",
+    "keywords": ["Guard"],
+    "attack": 1,
+    "health": 4
+  }
+]
