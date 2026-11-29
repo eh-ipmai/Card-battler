@@ -1,52 +1,81 @@
 # Antigravity CLI (`agy`) Setup for GitHub Codespaces
 
-This guide covers how to install and run the **Google Antigravity CLI (`agy`)** quickly—or automatically—whenever you spin up a new GitHub Codespace for **Card-battler**.
+This guide covers how **Google Antigravity CLI (`agy`)** is automatically installed, configured, and kept logged in whenever you start up a GitHub Codespace for **Card-battler**.
 
 ---
 
-## Automatic Install in New Codespaces (Already Enabled)
+## Automatic Install & Startup Check (Already Enabled)
 
-This repository's [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) is already configured to install `agy` automatically whenever a new Codespace is created (in parallel with `npm install`) and to add `/home/node/.local/bin` to your `PATH`:
+This repository's [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) runs [`.devcontainer/setup-agy.mjs`](.devcontainer/setup-agy.mjs) automatically on both container creation (`postCreateCommand`) and every Codespace startup (`postStartCommand`):
 
-```json
-  "postCreateCommand": {
-    "npm": "npm install",
-    "agy": "[ -x \"$HOME/.local/bin/agy\" ] || command -v agy >/dev/null 2>&1 || curl -fsSL https://antigravity.google/cli/install.sh | bash"
-  },
-  "remoteEnv": {
-    "PATH": "${containerEnv:PATH}:/home/node/.local/bin"
-  }
-```
+1. **Installs `agy`** into `~/.local/bin/agy` if it is not already installed.
+2. **Adds `~/.local/bin` to `PATH`** in both `remoteEnv` and your shell profile (`~/.bashrc` / `~/.zshrc`).
+3. **Configures automatic authentication** whenever GitHub Codespaces Secrets are present—without ever committing credentials to Git.
 
-- **New Codespaces:** `agy` is installed automatically during container creation.
-- **Existing Codespaces:** Either run the 1-command manual install below, or run **Codespaces: Rebuild Container** from the Command Palette.
+> **Existing Codespaces:** To pick up the updated devcontainer configuration immediately, open the Command Palette and run **Codespaces: Rebuild Container**, or run `node .devcontainer/setup-agy.mjs` in the terminal.
 
 ---
 
-## Option 1: Quick 1-Command Manual Install (or Update)
+## Automatic Zero-Login Startup in Codespaces
 
-In any Codespace terminal, run:
+Never commit API keys or OAuth tokens into Git. Instead, pick whichever sign-in option fits your account:
+
+### Option A: Zero-Login on *Every* New Codespace (Gemini API Key — Recommended)
+
+If you want every brand-new Codespace or container rebuild to start with `agy` **already logged in and ready to go** without opening a browser:
+
+1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
+2. In GitHub, open **Settings → Codespaces → Secrets → New secret**:
+   - **Name:** `GEMINI_API_KEY`
+   - **Value:** your Gemini API key
+   - **Repository access:** select **`Card-battler`**
+   *(Alternatively, when creating a Codespace via **Code → Codespaces → New with options**, GitHub will display an optional `GEMINI_API_KEY` field automatically.)*
+3. Start (or restart) your Codespace. `.devcontainer/setup-agy.mjs` detects `GEMINI_API_KEY` and automatically configures `~/.gemini/antigravity-cli/settings.json` with `"modelProvider": "gemini"`.
+4. Run `agy` — no browser login prompt required.
+
+### Option B: Zero-Login for Google Cloud / Enterprise Accounts (ADC)
+
+For Gemini Enterprise or GCP pay-as-you-go accounts, add these **GitHub Codespaces Secrets** scoped to `Card-battler`:
+
+- **`GOOGLE_APPLICATION_CREDENTIALS_JSON`**: Contents of your Application Default Credentials JSON. `.devcontainer/setup-agy.mjs` writes it securely (`chmod 600`) to `~/.config/gcloud/application_default_credentials.json` and sets `userSettings.enableAdc: true` in `~/.gemini/config/config.json`.
+- **`AGY_ADC_AUTH`** *(optional)*: Set to `true` if you supply credentials via `gcloud auth application-default login` or `GOOGLE_APPLICATION_CREDENTIALS`.
+
+### Option C: Personal Google Account OAuth (Free / Pro / Ultra Subscription)
+
+If you prefer signing in with your personal Google subscription instead of a Gemini API key:
+
+1. Sign in once by running `agy` and opening the printed Google sign-in URL in your browser (iPad Safari or desktop).
+2. **Resume your existing Codespace** (instead of creating a brand-new Codespace each time). GitHub Codespaces persists your container filesystem—including `~/.local/bin/agy` and `~/.gemini/`—so you remain installed and logged in across stop/start cycles.
+
+---
+
+## Manual Install or Update
+
+If you ever want to install or update `agy` manually in a Codespace terminal:
 
 ```bash
 curl -fsSL https://antigravity.google/cli/install.sh | bash
 ```
 
-Then reload your shell (or open a new terminal tab) and verify:
+Or re-run the repo setup script directly:
 
 ```bash
-source ~/.bashrc
+node .devcontainer/setup-agy.mjs
+```
+
+Verify installation:
+
+```bash
 agy --version
 ```
 
-> **Note:** The installer downloads a standalone binary to `~/.local/bin/agy` and adds `~/.local/bin` to your shell `PATH`.
-
 ---
 
-## Option 2: Auto-Install Across *All* Your Codespaces (Dotfiles)
+## Optional: Auto-Install Across *All* Your Repositories (Dotfiles)
 
-If you want `agy` automatically installed in every GitHub Codespace you create (across any repository):
+If you want `agy` installed in every GitHub Codespace across *all* your repositories:
 
-1. Create a GitHub repo (for example, `dotfiles`) with an `install.sh` script containing:
+1. Create a GitHub repo (for example, `dotfiles`) with an `install.sh` script:
    ```bash
    #!/usr/bin/env bash
    set -euo pipefail
@@ -58,23 +87,7 @@ If you want `agy` automatically installed in every GitHub Codespace you create (
 
 ---
 
-## Launching & Authenticating in Codespaces
-
-From the repository root, start the CLI:
-
-```bash
-agy
-```
-
-- **First-time sign-in:** Because Codespaces runs in a remote container, `agy` prints a Google sign-in URL in the terminal. Open that link in your browser (iPad Safari or desktop) to sign in and link the session.
-- **Keep credentials out of Git:** Authentication tokens and settings live in `~/.gemini/antigravity-cli/` (outside the repo), so nothing personal is committed to Git.
-- **Exit `agy`:** Type `/exit` (or press `Ctrl+D` twice).
-
----
-
 ## Local Windows PC Install (Optional)
-
-If you are working locally on Windows instead of Codespaces:
 
 - **PowerShell:**
   ```powershell
@@ -89,6 +102,7 @@ If you are working locally on Windows instead of Codespaces:
 
 ## Troubleshooting
 
-- **`agy: command not found` after installing:** Run `export PATH="$HOME/.local/bin:$PATH"` or open a fresh terminal tab so your updated `~/.bashrc` is loaded.
-- **Updating `agy` later:** Re-run the same `curl -fsSL https://antigravity.google/cli/install.sh | bash` command.
+- **`agy: command not found`:** Open a new terminal tab or run `export PATH="$HOME/.local/bin:$PATH"`.
+- **Still prompted to sign in after adding `GEMINI_API_KEY`:** Restart the Codespace so GitHub injects the new secret into the container environment, then verify `echo "${GEMINI_API_KEY:+set}"` prints `set` and re-run `node .devcontainer/setup-agy.mjs`.
+- **Exit `agy`:** Type `/exit` or press `Ctrl+D` twice.
 - **Official Docs:** [Antigravity Getting Started](https://antigravity.google/docs/getting-started) · [CLI Reference](https://antigravity.google/docs/cli/reference)

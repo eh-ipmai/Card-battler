@@ -1,6 +1,7 @@
 {
   "name": "Card-battler",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "remoteUser": "node",
   "forwardPorts": [5173],
   "portsAttributes": {
     "5173": {
@@ -8,11 +9,17 @@
       "onAutoForward": "openBrowser"
     }
   },
-  "postCreateCommand":{                                                                    
-        "deps": "[ -f package.json ] && npm install || true",                                   
-        "agy": "[ -x \"$HOME/.local/bin/agy\" ] || command -v agy >/dev/null 2>&1 || curl -fsSL 
-        https://antigravity.google/cli/install.sh | bash"                                       
-      },
+  "secrets": {
+    "GEMINI_API_KEY": {
+      "description": "Optional Google AI Studio Gemini API key so Antigravity CLI (agy) starts logged in automatically in every new Codespace.",
+      "documentationUrl": "https://aistudio.google.com/apikey"
+    }
+  },
+  "postCreateCommand": {
+    "deps": "[ -f package.json ] && npm install || true",
+    "agy": "node .devcontainer/setup-agy.mjs"
+  },
+  "postStartCommand": "node .devcontainer/setup-agy.mjs",
   "remoteEnv": {
     "PATH": "${containerEnv:PATH}:/home/node/.local/bin"
   },
