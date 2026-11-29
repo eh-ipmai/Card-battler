@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Generates ornate 9-slice pixel-art UI frame PNGs (stored in src/assets/ui/)
- * so every panel, arena border, summoning tile, card frame, and button uses
- * genuine pixel-art forged stone/iron/gold framing instead of plain CSS lines.
+ * Generates ultra-crisp 64-bit / Hi-Bit pixel-driven 9-slice UI frame PNGs
+ * (128x128 & 96x96 native resolution — fine 1px filigree, faceted corner gems,
+ * hammered iron & antique gold bevel shading, and carved rune stone altars).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -62,347 +62,388 @@ function hex(str, alpha = 255) {
   ];
 }
 
-class PixelImg {
+function mix(a, b, t) {
+  return [
+    Math.round(a[0] + (b[0] - a[0]) * t),
+    Math.round(a[1] + (b[1] - a[1]) * t),
+    Math.round(a[2] + (b[2] - a[2]) * t),
+    Math.round(a[3] + (b[3] - a[3]) * t),
+  ];
+}
+
+function hash2d(x, y) {
+  let n = (x * 374761393 + y * 668265263) ^ 0x5bf03635;
+  n = (n ^ (n >>> 13)) * 1274126177;
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+}
+
+class HiBitImg {
   constructor(w, h) {
     this.w = w;
     this.h = h;
     this.buf = Buffer.alloc(w * h * 4);
   }
 
-  set(x, y, color) {
-    if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
-    const idx = (y * this.w + x) * 4;
-    this.buf[idx] = color[0];
-    this.buf[idx + 1] = color[1];
-    this.buf[idx + 2] = color[2];
-    this.buf[idx + 3] = color[3];
-  }
-
-  rect(x, y, w, h, color) {
-    for (let dy = 0; dy < h; dy += 1) {
-      for (let dx = 0; dx < w; dx += 1) {
-        this.set(x + dx, y + dy, color);
-      }
+  blend(x, y, color) {
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    if (ix < 0 || iy < 0 || ix >= this.w || iy >= this.h) return;
+    const a = color[3] / 255;
+    if (a <= 0) return;
+    const idx = (iy * this.w + ix) * 4;
+    if (a >= 1 || this.buf[idx + 3] === 0) {
+      this.buf[idx] = color[0];
+      this.buf[idx + 1] = color[1];
+      this.buf[idx + 2] = color[2];
+      this.buf[idx + 3] = color[3];
+      return;
     }
+    const dstA = this.buf[idx + 3] / 255;
+    const outA = a + dstA * (1 - a);
+    this.buf[idx] = Math.round((color[0] * a + this.buf[idx] * dstA * (1 - a)) / outA);
+    this.buf[idx + 1] = Math.round((color[1] * a + this.buf[idx + 1] * dstA * (1 - a)) / outA);
+    this.buf[idx + 2] = Math.round((color[2] * a + this.buf[idx + 2] * dstA * (1 - a)) / outA);
+    this.buf[idx + 3] = Math.round(outA * 255);
   }
 
-  /**
-   * Mirrors a pixel across all 4 corners symmetrically!
-   */
   sym4(x, y, color) {
-    this.set(x, y, color);
-    this.set(this.w - 1 - x, y, color);
-    this.set(x, this.h - 1 - y, color);
-    this.set(this.w - 1 - x, this.h - 1 - y, color);
+    this.blend(x, y, color);
+    this.blend(this.w - 1 - x, y, color);
+    this.blend(x, this.h - 1 - y, color);
+    this.blend(this.w - 1 - x, this.h - 1 - y, color);
   }
 
-  save(name) {
+  save(filename) {
     fs.mkdirSync(OUT_DIR, { recursive: true });
     fs.writeFileSync(
-      path.join(OUT_DIR, name),
+      path.join(OUT_DIR, filename),
       encodePng(this.w, this.h, this.buf)
     );
   }
 }
 
 /**
- * Helper to draw an ornate stepped-corner RPG pixel frame with
- * beveled metallic edges, corner clasps/rivets, subtle stone texture, and dark outline.
+ * Generates an intricate 64-bit hi-bit sculpted frame with:
+ * - Chamfered multi-step corners (organic silhouette, no harsh box corners)
+ * - Smooth brushed-metal / carved-stone directional lighting bevel
+ * - Subtle 1px micro-grain & inlaid filigree channel
+ * - Faceted glowing crystal corner gems set into ornate metallic clasps
  */
-function buildOrnateFrame(size, palette, options = {}) {
-  const img = new PixelImg(size, size);
-  const ink = hex('#06070d');
-  const outer = hex(palette.outer);
-  const mid = hex(palette.mid);
-  const hi = hex(palette.hi);
-  const shade = hex(palette.shade);
-  const rivet = hex(palette.rivet);
-  const rivetHi = hex(palette.rivetHi);
-  const fill = palette.fill ? hex(palette.fill, palette.fillAlpha ?? 232) : null;
-  const fillAlt = palette.fillAlt
-    ? hex(palette.fillAlt, palette.fillAlpha ?? 232)
-    : null;
-  const notch = options.notch ?? 3;
-  const borderW = options.borderW ?? 6;
+function buildHiBitFrame(size, pal, opts = {}) {
+  const img = new HiBitImg(size, size);
+  const ink = hex('#05060b');
+  const dark = hex(pal.dark);
+  const mid = hex(pal.mid);
+  const light = hex(pal.light);
+  const spec = hex(pal.spec);
+  const trim = hex(pal.trim);
+  const gemDark = hex(pal.gemDark ?? pal.trim);
+  const gemMid = hex(pal.gemMid ?? pal.spec);
+  const gemHi = hex('#ffffff');
 
-  // 1. Interior fill (optional dithered dungeon stone texture)
-  if (fill) {
-    for (let y = borderW; y < size - borderW; y += 1) {
-      for (let x = borderW; x < size - borderW; x += 1) {
-        const useAlt = fillAlt && ((x + y) % 4 === 0 || (x * 3 + y * 5) % 11 === 0);
-        img.set(x, y, useAlt ? fillAlt : fill);
-      }
-    }
-  }
+  const borderW = opts.borderW ?? 11;
+  const notch = opts.notch ?? 7;
+  const hasFill = Boolean(pal.fillTop);
+  const fillTop = hasFill ? hex(pal.fillTop, pal.fillAlpha ?? 238) : null;
+  const fillBot = hasFill ? hex(pal.fillBot ?? pal.fillTop, pal.fillAlpha ?? 238) : null;
 
-  // 2. Stepped bevel outer bands (leaving rounded/notched pixel corners transparent!)
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const dx = Math.min(x, size - 1 - x);
       const dy = Math.min(y, size - 1 - y);
-      const cornerDist = dx + dy;
-      if (cornerDist < notch) continue; // chamfered pixel corner!
+      const cDist = dx + dy;
+
+      if (cDist < notch) continue;
 
       const inBorder = dx < borderW || dy < borderW;
-      if (!inBorder) continue;
-
-      // Outer 1px ink outline + chamfer diagonal outline
-      if (dx === 0 || dy === 0 || cornerDist === notch) {
-        img.set(x, y, ink);
+      if (!inBorder) {
+        if (hasFill) {
+          const v = y / (size - 1);
+          let col = mix(fillTop, fillBot, v);
+          // Fine hi-bit stone/slate micro-dither texture
+          const n = (hash2d(x, y) - 0.5) * 14;
+          // Soft inner ambient occlusion shadow right inside the carved frame
+          const innerDist = Math.min(dx - borderW, dy - borderW);
+          const ao = innerDist < 6 ? (6 - innerDist) * 4.5 : 0;
+          col = [
+            Math.max(0, Math.min(255, Math.round(col[0] + n - ao))),
+            Math.max(0, Math.min(255, Math.round(col[1] + n - ao))),
+            Math.max(0, Math.min(255, Math.round(col[2] + n - ao))),
+            col[3],
+          ];
+          img.blend(x, y, col);
+        }
         continue;
       }
 
-      // Inner 1px ink trim separating frame from content
+      // Crisp 1px dark outer & inner outline
+      if (dx === 0 || dy === 0 || cDist === notch) {
+        img.blend(x, y, ink);
+        continue;
+      }
       if (dx === borderW - 1 || dy === borderW - 1) {
-        img.set(x, y, ink);
+        img.blend(x, y, ink);
         continue;
       }
 
-      // Metallic bevel shading (top/left brighter, bottom/right shaded)
-      const isTopOrLeft = y < borderW || x < borderW;
-      const isSecondRing = dx === 1 || dy === 1;
-      const isInnerEdge = dx === borderW - 2 || dy === borderW - 2;
+      const dEdge = Math.min(dx, dy);
+      const isTopLeft = y < borderW || x < borderW;
+      const grain = (hash2d(x, y) - 0.5) * 16;
 
-      if (isSecondRing) {
-        img.set(x, y, isTopOrLeft ? hi : shade);
-      } else if (isInnerEdge) {
-        img.set(x, y, isTopOrLeft ? shade : outer);
-      } else {
-        // Textured iron/stone mid-band with periodic pixel rivets/grooves
+      // Sculpted multi-ring metallic/stone bevel
+      let base;
+      if (dEdge === 1) {
+        base = isTopLeft ? spec : dark;
+      } else if (dEdge === 2) {
+        base = isTopLeft ? light : mix(dark, mid, 0.4);
+      } else if (dEdge === borderW - 2) {
+        base = isTopLeft ? dark : light;
+      } else if (dEdge === Math.floor(borderW / 2)) {
+        // Recessed filigree inlay channel with fine rhythmic notches
         const along = dx < dy ? y : x;
-        if (along % 6 === 0) {
-          img.set(x, y, shade);
-        } else if (along % 6 === 1) {
-          img.set(x, y, outer);
+        base = along % 8 < 2 ? dark : trim;
+      } else {
+        const t = dEdge / borderW;
+        base = mix(isTopLeft ? light : mid, dark, t * 0.65);
+      }
+
+      img.blend(x, y, [
+        Math.max(0, Math.min(255, Math.round(base[0] + grain))),
+        Math.max(0, Math.min(255, Math.round(base[1] + grain))),
+        Math.max(0, Math.min(255, Math.round(base[2] + grain))),
+        255,
+      ]);
+    }
+  }
+
+  // Ornate sculpted corner medallions & faceted glowing crystal gems
+  if (opts.cornerGems !== false) {
+    const cx = borderW - 1;
+    const cy = borderW - 1;
+    const claspR = opts.claspRadius ?? 7;
+
+    for (let y = 1; y <= cx + claspR; y += 1) {
+      for (let x = 1; x <= cy + claspR; x += 1) {
+        if (x + y <= notch) continue;
+        const dist = Math.hypot(x - cx, y - cy);
+        if (dist > claspR) continue;
+
+        if (dist > claspR - 1.1) {
+          img.sym4(x, y, ink);
+        } else if (dist > claspR - 2.6) {
+          const hiSide = x + y < cx + cy;
+          img.sym4(x, y, hiSide ? spec : trim);
+        } else if (dist > claspR - 3.6) {
+          img.sym4(x, y, ink);
         } else {
-          img.set(x, y, mid);
+          // Faceted glowing jewel inside the corner clasp
+          const facet = (x - cx) + (y - cy);
+          if (facet < -1.5) img.sym4(x, y, gemHi);
+          else if (facet < 1.2) img.sym4(x, y, gemMid);
+          else img.sym4(x, y, gemDark);
         }
       }
     }
   }
 
-  // 3. Ornate forged corner clasps + gleaming corner studs/gems
-  if (options.ornateCorners !== false) {
-    const clasp = borderW + 3;
-    for (let cy = 1; cy < clasp; cy += 1) {
-      for (let cx = 1; cx < clasp; cx += 1) {
-        if (cx + cy <= notch) continue;
-        if (cx + cy > clasp + 2) continue;
-        if (cx === clasp - 1 || cy === clasp - 1 || cx + cy === clasp + 2) {
-          img.sym4(cx, cy, ink);
-        } else if (cx === 2 || cy === 2) {
-          img.sym4(cx, cy, rivetHi);
-        } else {
-          img.sym4(cx, cy, rivet);
-        }
-      }
-    }
-    // Bright pixel gem / rivet highlight right at the corner boss
-    img.sym4(3, 3, rivetHi);
-    img.sym4(4, 3, rivetHi);
-    img.sym4(3, 4, rivet);
-    img.sym4(4, 4, shade);
-  }
-
-  // 4. Optional glowing rune dots along the carved stone frame (for Arena & Targets)
-  if (options.runeColor) {
-    const rune = hex(options.runeColor);
-    const runeBright = hex('#ffffff');
+  // Fine engraved rune accents along the center of each border side
+  if (opts.edgeRuneColor) {
+    const rune = hex(opts.edgeRuneColor);
+    const runeGlow = hex(opts.edgeRuneColor, 110);
     const midPt = Math.floor(size / 2);
-    for (const offset of [-1, 0, 1]) {
-      img.set(midPt + offset, Math.floor(borderW / 2), rune);
-      img.set(midPt + offset, size - 1 - Math.floor(borderW / 2), rune);
-      img.set(Math.floor(borderW / 2), midPt + offset, rune);
-      img.set(size - 1 - Math.floor(borderW / 2), midPt + offset, rune);
+    const band = Math.floor(borderW / 2);
+    for (let k = -4; k <= 4; k += 1) {
+      const col = Math.abs(k) <= 2 ? rune : runeGlow;
+      img.blend(midPt + k, band, col);
+      img.blend(midPt + k, size - 1 - band, col);
+      img.blend(band, midPt + k, col);
+      img.blend(size - 1 - band, midPt + k, col);
     }
-    img.set(midPt, Math.floor(borderW / 2), runeBright);
-    img.set(midPt, size - 1 - Math.floor(borderW / 2), runeBright);
-    img.set(Math.floor(borderW / 2), midPt, runeBright);
-    img.set(size - 1 - Math.floor(borderW / 2), midPt, runeBright);
+    img.blend(midPt, band, hex('#ffffff'));
+    img.blend(midPt, size - 1 - band, hex('#ffffff'));
+    img.blend(band, midPt, hex('#ffffff'));
+    img.blend(size - 1 - band, midPt, hex('#ffffff'));
   }
 
   return img;
 }
 
-// 1. Standard Dark-Iron LitRPG Window Panel (48x48, slice 14)
-buildOrnateFrame(
-  48,
+// 1. Hi-Bit Carved Obsidian & Antique Gold Colosseum Arena Frame (128x128, hollow center)
+buildHiBitFrame(
+  128,
   {
-    outer: '#3a466b',
-    mid: '#566796',
-    hi: '#9eb1e3',
-    shade: '#212942',
-    rivet: '#c99732',
-    rivetHi: '#ffe58a',
-    fill: '#14192b',
-    fillAlt: '#1a2036',
-    fillAlpha: 242,
+    dark: '#1b2033',
+    mid: '#3e4a6e',
+    light: '#7e90bf',
+    spec: '#c9d7fa',
+    trim: '#c9932e',
+    gemDark: '#104f9e',
+    gemMid: '#3ad4ff',
   },
-  { notch: 3, borderW: 6 }
-).save('panel_iron.png');
-
-// 2. Gilded Champion Gold Window Panel (48x48, slice 14)
-buildOrnateFrame(
-  48,
-  {
-    outer: '#8f6014',
-    mid: '#d49a2a',
-    hi: '#fff0a6',
-    shade: '#543508',
-    rivet: '#ffcf4d',
-    rivetHi: '#ffffff',
-    fill: '#181c30',
-    fillAlt: '#1f253d',
-    fillAlpha: 245,
-  },
-  { notch: 3, borderW: 6, runeColor: '#3df2ff' }
-).save('panel_gold.png');
-
-// 3. Colosseum Carved Obsidian & Brass Arena Border (64x64, slice 18, hollow center!)
-buildOrnateFrame(
-  64,
-  {
-    outer: '#3f4969',
-    mid: '#5d6b94',
-    hi: '#a3b3de',
-    shade: '#1d2236',
-    rivet: '#d99e2b',
-    rivetHi: '#fff1ad',
-    fill: null, // transparent center so the arena dungeon backdrop shows through!
-  },
-  { notch: 5, borderW: 8, runeColor: '#ffd24a' }
+  { borderW: 15, notch: 10, claspRadius: 9, edgeRuneColor: '#ffd454' }
 ).save('arena_frame.png');
 
-// 4. Empty Dungeon Summoning Tile (48x48, slice 14, recessed carved stone)
-buildOrnateFrame(
-  48,
+// 2. Hi-Bit Forged Iron RPG Window Panel (96x96)
+buildHiBitFrame(
+  96,
   {
-    outer: '#2a3352',
-    mid: '#3e4c75',
-    hi: '#6e81b8',
-    shade: '#161b2e',
-    rivet: '#5b70a8',
-    rivetHi: '#a4b9f0',
-    fill: '#0e1324',
-    fillAlt: '#13192e',
-    fillAlpha: 175,
+    dark: '#1a2033',
+    mid: '#3b476b',
+    light: '#7889b8',
+    spec: '#b8c8f2',
+    trim: '#b88628',
+    gemDark: '#164d8f',
+    gemMid: '#4cc9ff',
+    fillTop: '#171c2e',
+    fillBot: '#0e1220',
+    fillAlpha: 242,
   },
-  { notch: 4, borderW: 5, runeColor: '#4e78c9' }
+  { borderW: 10, notch: 6, claspRadius: 6.5 }
+).save('panel_iron.png');
+
+// 3. Hi-Bit Gilded Champion Panel (96x96)
+buildHiBitFrame(
+  96,
+  {
+    dark: '#4a2e08',
+    mid: '#b8821d',
+    light: '#f5c956',
+    spec: '#fff7c2',
+    trim: '#ffd866',
+    gemDark: '#0f6a9e',
+    gemMid: '#5cf0ff',
+    fillTop: '#1d2136',
+    fillBot: '#111424',
+    fillAlpha: 245,
+  },
+  { borderW: 10, notch: 6, claspRadius: 6.5, edgeRuneColor: '#5cf0ff' }
+).save('panel_gold.png');
+
+// 4. Hi-Bit Carved Obsidian Summoning Altar Tile (96x96 — recessed stone with arcane corners)
+buildHiBitFrame(
+  96,
+  {
+    dark: '#121626',
+    mid: '#2b3554',
+    light: '#596b9e',
+    spec: '#94a8de',
+    trim: '#3a578f',
+    gemDark: '#143b73',
+    gemMid: '#4da3ff',
+    fillTop: '#0d1221',
+    fillBot: '#090c17',
+    fillAlpha: 165,
+  },
+  { borderW: 8, notch: 7, claspRadius: 5.5, edgeRuneColor: '#4da3ff' }
 ).save('slot_empty.png');
 
-// 5. Glowing Emerald/Gold Valid Target Summoning Tile (48x48, slice 14)
-buildOrnateFrame(
-  48,
+// 5. Hi-Bit Luminous Emerald/Gold Target Rune Tile (96x96)
+buildHiBitFrame(
+  96,
   {
-    outer: '#1a7a36',
-    mid: '#38d964',
-    hi: '#c4ffd0',
-    shade: '#0d451d',
-    rivet: '#ffd24a',
-    rivetHi: '#ffffff',
-    fill: '#12331f',
-    fillAlt: '#194529',
+    dark: '#0c401c',
+    mid: '#239e46',
+    light: '#69f088',
+    spec: '#d6ffde',
+    trim: '#ffd859',
+    gemDark: '#a67408',
+    gemMid: '#ffe866',
+    fillTop: '#123620',
+    fillBot: '#0a1f13',
     fillAlpha: 185,
   },
-  { notch: 4, borderW: 5, runeColor: '#ffe966' }
+  { borderW: 8, notch: 7, claspRadius: 5.5, edgeRuneColor: '#ffe866' }
 ).save('slot_target.png');
 
-// 6. Collectible Card Frame — Iron (48x48, slice 12, hollow center for faction gradient)
-buildOrnateFrame(
-  48,
+// 6. Hi-Bit Collectible Card Frame — Forged Steel (96x96, hollow center)
+buildHiBitFrame(
+  96,
   {
-    outer: '#3b4463',
-    mid: '#64739e',
-    hi: '#b5c4eb',
-    shade: '#1c2133',
-    rivet: '#99a8d4',
-    rivetHi: '#ffffff',
-    fill: null,
+    dark: '#181e2e',
+    mid: '#445175',
+    light: '#8b9cc9',
+    spec: '#d4e0ff',
+    trim: '#6e7da8',
+    gemDark: '#233b6e',
+    gemMid: '#6ea8ff',
   },
-  { notch: 3, borderW: 5 }
+  { borderW: 8, notch: 6, claspRadius: 5.2 }
 ).save('card_frame_iron.png');
 
-// 7. Collectible Card Frame — Playable Gold (48x48, slice 12, hollow center)
-buildOrnateFrame(
-  48,
+// 7. Hi-Bit Collectible Card Frame — Ornate Gold (96x96, hollow center)
+buildHiBitFrame(
+  96,
   {
-    outer: '#946314',
-    mid: '#e0a52b',
-    hi: '#fff2a6',
-    shade: '#4f3207',
-    rivet: '#ffd454',
-    rivetHi: '#ffffff',
-    fill: null,
+    dark: '#4d3007',
+    mid: '#c48b20',
+    light: '#fad05c',
+    spec: '#fff7c4',
+    trim: '#ffdf73',
+    gemDark: '#14629c',
+    gemMid: '#59ecff',
   },
-  { notch: 3, borderW: 5 }
+  { borderW: 8, notch: 6, claspRadius: 5.5 }
 ).save('card_frame_gold.png');
 
-// 8. Pixel Button — Steel (32x32, slice 8)
-buildOrnateFrame(
-  32,
+// 8–11. Hi-Bit Sculpted Metallic Buttons (64x64)
+buildHiBitFrame(
+  64,
   {
-    outer: '#2d375c',
-    mid: '#4d5d91',
-    hi: '#9eb2eb',
-    shade: '#191f36',
-    rivet: '#7b8fc7',
-    rivetHi: '#dce6ff',
-    fill: '#232c4d',
-    fillAlt: '#2a3459',
+    dark: '#14192b',
+    mid: '#34426e',
+    light: '#768bc7',
+    spec: '#c7d6ff',
+    trim: '#566aa3',
+    fillTop: '#293459',
+    fillBot: '#18203b',
     fillAlpha: 255,
   },
-  { notch: 2, borderW: 4, ornateCorners: false }
+  { borderW: 6, notch: 4, cornerGems: false }
 ).save('btn_steel.png');
 
-// 9. Pixel Button — Combat Crimson (32x32, slice 8)
-buildOrnateFrame(
-  32,
+buildHiBitFrame(
+  64,
   {
-    outer: '#7d1620',
-    mid: '#cc2938',
-    hi: '#ff9ca6',
-    shade: '#470a10',
-    rivet: '#ff6675',
-    rivetHi: '#ffe0e4',
-    fill: '#b31f2e',
-    fillAlt: '#c42737',
+    dark: '#470a11',
+    mid: '#b01c2c',
+    light: '#f56271',
+    spec: '#ffc7cd',
+    trim: '#e03a4b',
+    fillTop: '#cc2334',
+    fillBot: '#80111c',
     fillAlpha: 255,
   },
-  { notch: 2, borderW: 4, ornateCorners: false }
+  { borderW: 6, notch: 4, cornerGems: false }
 ).save('btn_crimson.png');
 
-// 10. Pixel Button — End Turn Gold (32x32, slice 8)
-buildOrnateFrame(
-  32,
+buildHiBitFrame(
+  64,
   {
-    outer: '#8f5d0e',
-    mid: '#dea126',
-    hi: '#fff2a8',
-    shade: '#543305',
-    rivet: '#ffcf4d',
-    rivetHi: '#ffffff',
-    fill: '#d9981e',
-    fillAlt: '#e6a829',
+    dark: '#4f3004',
+    mid: '#c78816',
+    light: '#ffe06e',
+    spec: '#fff8cf',
+    trim: '#f0b835',
+    fillTop: '#f0b735',
+    fillBot: '#b3750e',
     fillAlpha: 255,
   },
-  { notch: 2, borderW: 4, ornateCorners: false }
+  { borderW: 6, notch: 4, cornerGems: false }
 ).save('btn_gold.png');
 
-// 11. Pixel Button — Confirm Emerald (32x32, slice 8)
-buildOrnateFrame(
-  32,
+buildHiBitFrame(
+  64,
   {
-    outer: '#14662a',
-    mid: '#2eb84f',
-    hi: '#a6ffba',
-    shade: '#0a3b17',
-    rivet: '#54e877',
-    rivetHi: '#e3ffe9',
-    fill: '#21943d',
-    fillAlt: '#27a846',
+    dark: '#0a3b17',
+    mid: '#1f963d',
+    light: '#6bf088',
+    spec: '#d4ffdd',
+    trim: '#36c959',
+    fillTop: '#2db84e',
+    fillBot: '#166e2c',
     fillAlpha: 255,
   },
-  { notch: 2, borderW: 4, ornateCorners: false }
+  { borderW: 6, notch: 4, cornerGems: false }
 ).save('btn_emerald.png');
 
-console.log('Generated 11 ornate 9-slice pixel-art UI frames in src/assets/ui/');
+console.log('Generated 11 hi-bit 64-bit sculpted UI frames in src/assets/ui/');

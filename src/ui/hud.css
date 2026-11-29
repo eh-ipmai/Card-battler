@@ -83,16 +83,15 @@ button:focus-visible {
   position: relative;
 }
 
-/* 9-Slice Pixel-Art RPG Window Frames (replaces plain CSS lines!) */
+/* Hi-Bit 64-Bit 9-Slice Sculpted RPG Window Frames (1:1 crisp filigree & corner gems) */
 .px-panel {
   background: transparent;
-  border: 10px solid transparent;
+  border: 12px solid transparent;
   border-image-source: url('../assets/ui/panel_iron.png');
-  border-image-slice: 11 fill;
-  border-image-width: 22px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+  border-image-slice: 20 fill;
+  border-image-width: 20px;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
 }
 
 /* Top Command Strip */
@@ -126,14 +125,13 @@ button:focus-visible {
   font-family: var(--font-ui);
   font-weight: 700;
   font-size: 0.76rem;
-  padding: 2px 10px;
+  padding: 2px 12px;
   letter-spacing: 0.06em;
-  border: 6px solid transparent;
+  border: 7px solid transparent;
   border-image-source: url('../assets/ui/btn_gold.png');
-  border-image-slice: 7 fill;
+  border-image-slice: 12 fill;
   border-image-width: 12px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
+  border-image-repeat: stretch;
   color: #171105;
 }
 
@@ -154,22 +152,21 @@ button:focus-visible {
   }
 }
 
-/* 9-Slice Pixel-Art Forged Buttons */
+/* Hi-Bit Sculpted Metallic RPG Buttons */
 .px-btn {
   min-height: 36px;
-  padding: 2px 10px;
+  padding: 3px 12px;
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border: 7px solid transparent;
+  border: 8px solid transparent;
   border-image-source: url('../assets/ui/btn_steel.png');
-  border-image-slice: 7 fill;
-  border-image-width: 14px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
+  border-image-slice: 12 fill;
+  border-image-width: 12px;
+  border-image-repeat: stretch;
   text-shadow: 0 1px 2px #000;
-  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.7));
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.75));
   transition: transform 0.08s ease, filter 0.12s ease;
 }
 
@@ -234,15 +231,14 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 2px 8px 2px 2px;
-  border: 7px solid transparent;
+  padding: 3px 10px 3px 4px;
+  border: 9px solid transparent;
   border-image-source: url('../assets/ui/panel_iron.png');
-  border-image-slice: 11 fill;
+  border-image-slice: 18 fill;
   border-image-width: 16px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
+  border-image-repeat: stretch;
   text-align: left;
-  min-height: 62px;
+  min-height: 64px;
   transition: transform 0.14s ease, filter 0.14s ease;
 }
 
@@ -252,13 +248,13 @@ button:focus-visible {
 }
 
 .mage-avatar-frame {
-  width: 56px;
-  height: 56px;
-  border: 5px solid transparent;
+  width: 58px;
+  height: 58px;
+  border: 6px solid transparent;
   border-image-source: url('../assets/ui/card_frame_gold.png');
-  border-image-slice: 10;
-  border-image-width: 10px;
-  border-image-repeat: round;
+  border-image-slice: 16;
+  border-image-width: 12px;
+  border-image-repeat: stretch;
   background: #090b12;
   overflow: hidden;
   flex-shrink: 0;
@@ -335,14 +331,13 @@ button:focus-visible {
 }
 
 .rpg-meter {
-  min-width: 148px;
-  padding: 2px 6px;
-  border: 6px solid transparent;
+  min-width: 150px;
+  padding: 2px 7px;
+  border: 7px solid transparent;
   border-image-source: url('../assets/ui/slot_empty.png');
-  border-image-slice: 10 fill;
+  border-image-slice: 16 fill;
   border-image-width: 14px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
+  border-image-repeat: stretch;
 }
 
 .rpg-meter-head {
@@ -415,36 +410,35 @@ button:focus-visible {
   font-weight: 700;
   font-size: 0.74rem;
   color: var(--text-muted);
-  border: 6px solid transparent;
+  border: 7px solid transparent;
   border-image-source: url('../assets/ui/slot_empty.png');
-  border-image-slice: 10 fill;
+  border-image-slice: 16 fill;
   border-image-width: 12px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
+  border-image-repeat: stretch;
 }
 
-/* Equipped Relic Slot (9-Slice Pixel Frame) */
+/* Equipped Relic Slot (Hi-Bit Ornate Frame) */
 .relic-slot {
   min-width: 175px;
-  max-width: 250px;
+  max-width: 255px;
   min-height: 58px;
-  padding: 2px 8px;
+  padding: 2px 9px;
   display: flex;
   align-items: center;
   gap: 8px;
   text-align: left;
-  border: 7px solid transparent;
+  border: 8px solid transparent;
   border-image-source: url('../assets/ui/slot_empty.png');
-  border-image-slice: 11 fill;
-  border-image-width: 16px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
+  border-image-slice: 16 fill;
+  border-image-width: 15px;
+  border-image-repeat: stretch;
   font-size: 0.74rem;
 }
 
 .relic-slot.equipped {
   border-image-source: url('../assets/ui/panel_gold.png');
-  filter: drop-shadow(0 0 10px rgba(255, 212, 84, 0.35));
+  border-image-slice: 20 fill;
+  filter: drop-shadow(0 0 12px rgba(255, 212, 84, 0.35));
 }
 
 .relic-slot.is-valid-target {
@@ -453,15 +447,14 @@ button:focus-visible {
 }
 
 .relic-thumb {
-  width: 40px;
-  height: 40px;
-  border: 4px solid transparent;
+  width: 42px;
+  height: 42px;
+  border: 5px solid transparent;
   border-image-source: url('../assets/ui/card_frame_gold.png');
-  border-image-slice: 10;
-  border-image-width: 8px;
+  border-image-slice: 16;
+  border-image-width: 10px;
   flex-shrink: 0;
   object-fit: cover;
-  image-rendering: auto;
 }
 
 .relic-slot-label {
@@ -514,20 +507,23 @@ button:focus-visible {
   gap: 12px;
   padding: 16px 14px;
   position: relative;
-  border: 16px solid transparent;
+  border: 18px solid transparent;
   border-image-source: url('../assets/ui/arena_frame.png');
-  border-image-slice: 16;
-  border-image-width: 32px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
+  border-image-slice: 28;
+  border-image-width: 28px;
+  border-image-repeat: stretch;
   background:
-    radial-gradient(ellipse at 50% 50%, rgba(12, 16, 30, 0.22) 38%, rgba(7, 9, 16, 0.88) 100%),
+    radial-gradient(circle at 6% 8%, rgba(255, 148, 46, 0.22) 0%, transparent 28%),
+    radial-gradient(circle at 94% 8%, rgba(255, 148, 46, 0.22) 0%, transparent 28%),
+    radial-gradient(circle at 6% 92%, rgba(255, 148, 46, 0.2) 0%, transparent 28%),
+    radial-gradient(circle at 94% 92%, rgba(255, 148, 46, 0.2) 0%, transparent 28%),
+    radial-gradient(ellipse at 50% 50%, rgba(40, 178, 255, 0.12) 0%, rgba(10, 14, 28, 0.35) 52%, rgba(5, 7, 14, 0.9) 100%),
     var(--arena-bg-image, none) center / cover no-repeat,
     #0b0f1c;
   background-clip: padding-box;
   box-shadow:
-    inset 0 0 42px 12px rgba(6, 8, 16, 0.92),
-    0 12px 28px rgba(0, 0, 0, 0.85);
+    inset 0 0 48px 14px rgba(5, 7, 14, 0.92),
+    0 14px 32px rgba(0, 0, 0, 0.88);
 }
 
 .arena-row {
@@ -536,9 +532,9 @@ button:focus-visible {
   gap: 10px;
 }
 
-/* Carved Dungeon Stone Summoning Tile (replaces dashed line boxes!) */
+/* Carved Obsidian Summoning Altar Tile (Hi-Bit 64-bit Frame) */
 .arena-slot {
-  min-height: 188px;
+  min-height: 190px;
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -548,10 +544,9 @@ button:focus-visible {
   overflow: visible;
   border: 10px solid transparent;
   border-image-source: url('../assets/ui/slot_empty.png');
-  border-image-slice: 11 fill;
-  border-image-width: 20px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
+  border-image-slice: 16 fill;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
   transition: transform 0.14s ease, filter 0.14s ease;
 }
 
@@ -580,18 +575,17 @@ button:focus-visible {
   background: transparent;
 }
 
-/* Glowing Elemental Pixel-Framed Card Pedestal Underneath Living Standee */
+/* Glowing Elemental Hi-Bit Card Pedestal Underneath Living Standee */
 .unit-card-pedestal {
   position: absolute;
   inset: 38px 0 0 0;
   border: 10px solid transparent;
   border-image-source: url('../assets/ui/card_frame_iron.png');
-  border-image-slice: 10;
-  border-image-width: 18px;
-  border-image-repeat: round;
+  border-image-slice: 16;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
   background-clip: padding-box;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.8));
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.85));
   overflow: hidden;
   z-index: 1;
 }
@@ -669,15 +663,14 @@ button:focus-visible {
 }
 
 .unit-standee-crest {
-  width: 106px;
-  height: 106px;
+  width: 108px;
+  height: 108px;
   position: relative;
-  border: 8px solid transparent;
+  border: 9px solid transparent;
   border-image-source: url('../assets/ui/card_frame_gold.png');
-  border-image-slice: 10;
-  border-image-width: 14px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
+  border-image-slice: 16;
+  border-image-width: 15px;
+  border-image-repeat: stretch;
   overflow: hidden;
   background: #0a0c14;
   background-clip: padding-box;
@@ -864,11 +857,10 @@ button:focus-visible {
   font-weight: 700;
   letter-spacing: 0.05em;
   color: #171004;
-  border: 5px solid transparent;
+  border: 6px solid transparent;
   border-image-source: url('../assets/ui/btn_gold.png');
-  border-image-slice: 7 fill;
+  border-image-slice: 12 fill;
   border-image-width: 10px;
-  image-rendering: pixelated;
   filter: drop-shadow(0 0 8px rgba(255, 212, 84, 0.7));
 }
 
@@ -876,12 +868,11 @@ button:focus-visible {
   position: relative;
   z-index: 5;
   width: 100%;
-  padding: 3px 5px 2px;
-  border: 5px solid transparent;
+  padding: 3px 6px 2px;
+  border: 6px solid transparent;
   border-image-source: url('../assets/ui/slot_empty.png');
-  border-image-slice: 10 fill;
-  border-image-width: 10px;
-  image-rendering: pixelated;
+  border-image-slice: 16 fill;
+  border-image-width: 11px;
 }
 
 /* Elemental Faction Interior Backdrops */
@@ -1010,15 +1001,14 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 2px 10px;
-  border: 9px solid transparent;
+  padding: 3px 12px;
+  border: 10px solid transparent;
   border-image-source: url('../assets/ui/panel_iron.png');
-  border-image-slice: 11 fill;
+  border-image-slice: 20 fill;
   border-image-width: 18px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
+  border-image-repeat: stretch;
   font-size: 0.82rem;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.85));
 }
 
 .prompt-text {
@@ -1050,20 +1040,19 @@ button:focus-visible {
 
 .hand-card {
   min-height: 218px;
-  padding: 6px;
+  padding: 7px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   text-align: left;
   position: relative;
-  border: 9px solid transparent;
+  border: 10px solid transparent;
   border-image-source: url('../assets/ui/card_frame_iron.png');
-  border-image-slice: 10;
+  border-image-slice: 16;
   border-image-width: 16px;
-  border-image-repeat: round;
+  border-image-repeat: stretch;
   background-clip: padding-box;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.7));
+  filter: drop-shadow(0 7px 10px rgba(0, 0, 0, 0.75));
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
 }
 
@@ -1094,10 +1083,10 @@ button:focus-visible {
 .card-art-frame {
   width: 100%;
   aspect-ratio: 16 / 10;
-  border: 4px solid transparent;
+  border: 5px solid transparent;
   border-image-source: url('../assets/ui/card_frame_iron.png');
-  border-image-slice: 10;
-  border-image-width: 8px;
+  border-image-slice: 16;
+  border-image-width: 9px;
   background: #090b12;
   overflow: hidden;
   margin: 5px 0;
@@ -1311,12 +1300,11 @@ button:focus-visible {
   top: 46%;
   transform: translate(-50%, -50%);
   padding: 10px 30px;
-  border: 12px solid transparent;
+  border: 14px solid transparent;
   border-image-source: url('../assets/ui/panel_gold.png');
-  border-image-slice: 11 fill;
+  border-image-slice: 20 fill;
   border-image-width: 22px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
+  border-image-repeat: stretch;
   filter: drop-shadow(0 0 24px rgba(0, 0, 0, 0.95));
   text-align: center;
   display: flex;

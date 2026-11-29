@@ -3,7 +3,7 @@
 ## 1. Product Vision & MVP Scope
 
 - **Core Concept:** A 1v1 browser-based animated tactical card battler where two opposing Mages summon creatures, equip relics, and cast spells into a central arena.
-- **Visual Direction:** **Slay the Spire–inspired LitRPG Dark-Fantasy Aesthetic** — bold, high-contrast illustrated character art, forged-iron & gold card frames, glowing Mana energy orbs, and a **60fps HTML5 `<canvas>` elemental VFX & particle engine** (flickering flames, branching lightning, frost crystals, shadow mist, hit-stop impacts, and sweeping weapon slashes).
+- **Visual Direction:** **64-Bit / Hi-Bit Pixel-Driven LitRPG Aesthetic** (*Octopath Traveler* / *Sea of Stars* / *Slay the Spire* fusion) — crisp high-resolution pixel-driven character art (`256×256`+ detail), finely sculpted 1:1 filigree iron & antique-gold 9-slice frames with faceted corner gems, warm HD-2D colosseum torchlight atmosphere, glowing Mana energy orbs, and a **60fps HTML5 `<canvas>` elemental VFX & particle engine**.
 - **Live Summoned Units:** Cards exist as collectible cards in the Hand; once summoned into an Arena Slot, creatures come alive as **animated Living Character Standees standing on top of their glowing elemental rune pedestal** (`breathe`, `hover`, `stalk`, or `heavy` 60fps motion profiles + continuous elemental Canvas particles + attack wind-up/lunge/projectile/shatter animations). Supports plug-and-play transparent character PNGs (`standee_asset`, e.g., kids' drawings or free itch.io packs) or optional multi-frame sprite sheets.
 - **Target Platform & Input:** Browser-first (optimized for **iPad Safari touchscreens** and desktop browsers). All interactions use **tap-to-select, tap-to-target** logic (no drag-and-drop physics).
 - **In-Scope for v1 (MVP):**

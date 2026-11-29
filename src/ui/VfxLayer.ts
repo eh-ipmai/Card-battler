@@ -99,6 +99,7 @@ export class VfxLayer {
   private rafId: number | null = null;
   private lastTimestamp = 0;
   private auraAccumulator = 0;
+  private ambientAccumulator = 0;
   private hitStopMs = 0;
   private boundResize: () => void;
 
@@ -287,7 +288,50 @@ export class VfxLayer {
     this.bolts.push({ points: pts, color, life: 0, maxLife: 0.14 });
   }
 
+  private emitColosseumAtmosphere(dt: number): void {
+    this.ambientAccumulator += dt;
+    if (this.ambientAccumulator < 0.16) {
+      return;
+    }
+    this.ambientAccumulator = 0;
+
+    const arena = document.querySelector('.arena-center');
+    if (!arena) return;
+    const rect = arena.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    // Warm torchlight embers rising near colosseum corners + subtle arcane motes
+    const isCornerEmber = Math.random() < 0.55;
+    const x = isCornerEmber
+      ? Math.random() < 0.5
+        ? rect.left + 18 + Math.random() * 60
+        : rect.right - 18 - Math.random() * 60
+      : rect.left + rect.width * (0.12 + Math.random() * 0.76);
+    const y = isCornerEmber
+      ? rect.bottom - 16 - Math.random() * 55
+      : rect.top + rect.height * (0.15 + Math.random() * 0.75);
+
+    this.pushParticle({
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 16,
+      vy: -16 - Math.random() * 22,
+      size: isCornerEmber ? 1.8 + Math.random() * 1.8 : 1.4 + Math.random() * 1.6,
+      color: isCornerEmber ? '#ffaa3b' : '#63d8ff',
+      alpha: isCornerEmber ? 0.65 : 0.4,
+      life: 0,
+      maxLife: 1.4 + Math.random() * 1.1,
+      gravity: -6,
+      drag: 0.985,
+      shape: isCornerEmber ? 'circle' : 'diamond',
+      rot: Math.random() * Math.PI,
+      vrot: (Math.random() - 0.5) * 2,
+      glow: true,
+    });
+  }
+
   private update(dt: number): void {
+    this.emitColosseumAtmosphere(dt);
     this.emitAmbientAuras(dt);
 
     // Update particles
