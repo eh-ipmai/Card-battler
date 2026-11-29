@@ -1,0 +1,394 @@
+{
+  "cards": [
+    {
+      "id": "fire_001",
+      "name": "Ember Imp",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 1,
+      "attack": 2,
+      "health": 1,
+      "keywords": ["Haste"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/fire_001.png",
+      "animation_cue": "pixel_flame_dash",
+      "flavor_text": "Strikes before the smoke even clears."
+    },
+    {
+      "id": "fire_002",
+      "name": "Cinder Archer",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 2,
+      "attack": 2,
+      "health": 2,
+      "keywords": ["Ranged"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/fire_002.png",
+      "animation_cue": "pixel_fire_arrow",
+      "flavor_text": "Looses blazing bolts from safely behind the front line."
+    },
+    {
+      "id": "fire_003",
+      "name": "Magma Rhino",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 4,
+      "attack": 5,
+      "health": 4,
+      "keywords": ["Pierce"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/fire_003.png",
+      "animation_cue": "pixel_lava_charge",
+      "flavor_text": "Tramples straight through weak shields."
+    },
+    {
+      "id": "fire_004",
+      "name": "Firebolt",
+      "type": "Spell",
+      "faction": "Fire",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "single_enemy",
+        "value": 3
+      },
+      "art_asset": "assets/cards/fire_004.png",
+      "animation_cue": "pixel_fireball_burst",
+      "flavor_text": "Direct heat, zero hesitation."
+    },
+    {
+      "id": "fire_005",
+      "name": "Ember Crown",
+      "type": "Relic",
+      "faction": "Fire",
+      "mana_cost": 3,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
+      },
+      "art_asset": "assets/cards/fire_005.png",
+      "animation_cue": "pixel_crown_spark",
+      "flavor_text": "Scorches the rival Mage at the start of every turn."
+    },
+    {
+      "id": "tech_001",
+      "name": "Tin Sentinel",
+      "type": "Creature",
+      "faction": "Tech",
+      "mana_cost": 2,
+      "attack": 1,
+      "health": 4,
+      "keywords": ["Guard"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/tech_001.png",
+      "animation_cue": "pixel_shield_clang",
+      "flavor_text": "Bolted down to block every path."
+    },
+    {
+      "id": "tech_002",
+      "name": "Spark Drone",
+      "type": "Creature",
+      "faction": "Tech",
+      "mana_cost": 3,
+      "attack": 2,
+      "health": 2,
+      "keywords": ["Ranged"],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "draw",
+        "target": "self",
+        "value": 1
+      },
+      "art_asset": "assets/cards/tech_002.png",
+      "animation_cue": "pixel_radar_ping",
+      "flavor_text": "Scans the arena and relays fresh blueprints."
+    },
+    {
+      "id": "tech_003",
+      "name": "Overclock",
+      "type": "Spell",
+      "faction": "Tech",
+      "mana_cost": 1,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "buff_atk",
+        "target": "friendly_creature",
+        "value": 2
+      },
+      "art_asset": "assets/cards/tech_003.png",
+      "animation_cue": "pixel_gear_surge",
+      "flavor_text": "Cranks attack output to maximum voltage."
+    },
+    {
+      "id": "shadow_001",
+      "name": "Dusk Stalker",
+      "type": "Creature",
+      "faction": "Shadow",
+      "mana_cost": 3,
+      "attack": 3,
+      "health": 2,
+      "keywords": ["Haste"],
+      "trigger": "onDestroy",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 2
+      },
+      "art_asset": "assets/cards/shadow_001.png",
+      "animation_cue": "pixel_shadow_burst",
+      "flavor_text": "Leaves a parting curse when banished."
+    },
+    {
+      "id": "water_001",
+      "name": "Tide Crab",
+      "type": "Creature",
+      "faction": "Water",
+      "mana_cost": 1,
+      "attack": 1,
+      "health": 3,
+      "keywords": ["Guard"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/water_001.png",
+      "animation_cue": "pixel_bubble_wall",
+      "flavor_text": "Small shell, stubborn stance."
+    },
+    {
+      "id": "water_002",
+      "name": "Frost Sniper",
+      "type": "Creature",
+      "faction": "Water",
+      "mana_cost": 3,
+      "attack": 3,
+      "health": 2,
+      "keywords": ["Ranged"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/water_002.png",
+      "animation_cue": "pixel_ice_lance",
+      "flavor_text": "Never steps into melee range."
+    },
+    {
+      "id": "water_003",
+      "name": "Tidal Wave",
+      "type": "Spell",
+      "faction": "Water",
+      "mana_cost": 3,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "all_enemies",
+        "value": 2
+      },
+      "art_asset": "assets/cards/water_003.png",
+      "animation_cue": "pixel_wave_sweep",
+      "flavor_text": "Sweeps across every enemy slot at once."
+    },
+    {
+      "id": "nature_001",
+      "name": "Briar Golem",
+      "type": "Creature",
+      "faction": "Nature",
+      "mana_cost": 3,
+      "attack": 2,
+      "health": 5,
+      "keywords": ["Guard"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/nature_001.png",
+      "animation_cue": "pixel_vine_slam",
+      "flavor_text": "Rooted deep into the arena stones."
+    },
+    {
+      "id": "nature_002",
+      "name": "Oak Behemoth",
+      "type": "Creature",
+      "faction": "Nature",
+      "mana_cost": 5,
+      "attack": 6,
+      "health": 5,
+      "keywords": ["Pierce"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/nature_002.png",
+      "animation_cue": "pixel_timber_crush",
+      "flavor_text": "Its swing shakes the whole battlefield."
+    },
+    {
+      "id": "nature_003",
+      "name": "Spring Sprout",
+      "type": "Creature",
+      "faction": "Nature",
+      "mana_cost": 2,
+      "attack": 2,
+      "health": 2,
+      "keywords": [],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 2
+      },
+      "art_asset": "assets/cards/nature_003.png",
+      "animation_cue": "pixel_leaf_heal",
+      "flavor_text": "Restores its Mage as soon as it blooms."
+    },
+    {
+      "id": "nature_004",
+      "name": "Mossy Amulet",
+      "type": "Relic",
+      "faction": "Nature",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 1
+      },
+      "art_asset": "assets/cards/nature_004.png",
+      "animation_cue": "pixel_emerald_glow",
+      "flavor_text": "Mends your Mage by 1 HP every turn."
+    },
+    {
+      "id": "nature_005",
+      "name": "Wild Growth",
+      "type": "Spell",
+      "faction": "Nature",
+      "mana_cost": 1,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "buff_hp",
+        "target": "friendly_creature",
+        "value": 3
+      },
+      "art_asset": "assets/cards/nature_005.png",
+      "animation_cue": "pixel_root_shield",
+      "flavor_text": "Wraps an ally in sturdy bark."
+    },
+    {
+      "id": "water_004",
+      "name": "Storm Sprite",
+      "type": "Creature",
+      "faction": "Water",
+      "mana_cost": 2,
+      "attack": 3,
+      "health": 1,
+      "keywords": ["Haste"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/water_004.png",
+      "animation_cue": "pixel_bolt_zip",
+      "flavor_text": "Darts in like summer lightning."
+    }
+  ],
+  "starter_decks": [
+    {
+      "id": "starter_blaze_tech",
+      "name": "Blaze & Tech (Prototype)",
+      "mage_name": "Pyro Mage",
+      "avatar_asset": "assets/mages/p1_mage.png",
+      "card_ids": [
+        "fire_001",
+        "fire_001",
+        "tech_003",
+        "tech_003",
+        "fire_002",
+        "fire_002",
+        "fire_004",
+        "fire_004",
+        "tech_001",
+        "tech_001",
+        "tech_002",
+        "shadow_001",
+        "shadow_001",
+        "fire_005",
+        "fire_003"
+      ]
+    },
+    {
+      "id": "starter_tide_grove",
+      "name": "Tide & Grove (Prototype)",
+      "mage_name": "Grove Mage",
+      "avatar_asset": "assets/mages/p2_mage.png",
+      "card_ids": [
+        "water_001",
+        "water_001",
+        "nature_005",
+        "nature_005",
+        "water_004",
+        "water_004",
+        "nature_003",
+        "nature_003",
+        "nature_004",
+        "water_002",
+        "water_002",
+        "nature_001",
+        "nature_001",
+        "water_003",
+        "nature_002"
+      ]
+    }
+  ]
+}
