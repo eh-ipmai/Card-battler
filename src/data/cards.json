@@ -15,7 +15,7 @@
         "target": null,
         "value": null
       },
-      "art_asset": "assets/cards/fire_001.png",
+      "art_asset": "assets/cards/fire_001.jpg",
       "animation_cue": "pixel_flame_dash",
       "flavor_text": "Strikes before the smoke even clears."
     },
@@ -34,7 +34,7 @@
         "target": null,
         "value": null
       },
-      "art_asset": "assets/cards/fire_002.png",
+      "art_asset": "assets/cards/fire_002.jpg",
       "animation_cue": "pixel_fire_arrow",
       "flavor_text": "Looses blazing bolts from safely behind the front line."
     },
@@ -53,7 +53,7 @@
         "target": null,
         "value": null
       },
-      "art_asset": "assets/cards/fire_003.png",
+      "art_asset": "assets/cards/fire_003.jpg",
       "animation_cue": "pixel_lava_charge",
       "flavor_text": "Tramples straight through weak shields."
     },
@@ -72,7 +72,7 @@
         "target": "single_enemy",
         "value": 3
       },
-      "art_asset": "assets/cards/fire_004.png",
+      "art_asset": "assets/cards/fire_004.jpg",
       "animation_cue": "pixel_fireball_burst",
       "flavor_text": "Direct heat, zero hesitation."
     },
@@ -91,7 +91,7 @@
         "target": "enemy_mage",
         "value": 1
       },
-      "art_asset": "assets/cards/fire_005.png",
+      "art_asset": "assets/cards/fire_005.jpg",
       "animation_cue": "pixel_crown_spark",
       "flavor_text": "Scorches the rival Mage at the start of every turn."
     },
@@ -110,7 +110,7 @@
         "target": null,
         "value": null
       },
-      "art_asset": "assets/cards/tech_001.png",
+      "art_asset": "assets/cards/tech_001.jpg",
       "animation_cue": "pixel_shield_clang",
       "flavor_text": "Bolted down to block every path."
     },
@@ -129,7 +129,7 @@
         "target": "self",
         "value": 1
       },
-      "art_asset": "assets/cards/tech_002.png",
+      "art_asset": "assets/cards/tech_002.jpg",
       "animation_cue": "pixel_radar_ping",
       "flavor_text": "Scans the arena and relays fresh blueprints."
     },
@@ -148,7 +148,7 @@
         "target": "friendly_creature",
         "value": 2
       },
-      "art_asset": "assets/cards/tech_003.png",
+      "art_asset": "assets/cards/tech_003.jpg",
       "animation_cue": "pixel_gear_surge",
       "flavor_text": "Cranks attack output to maximum voltage."
     },
@@ -167,7 +167,7 @@
         "target": "enemy_mage",
         "value": 2
       },
-      "art_asset": "assets/cards/shadow_001.png",
+      "art_asset": "assets/cards/shadow_001.jpg",
       "animation_cue": "pixel_shadow_burst",
       "flavor_text": "Leaves a parting curse when banished."
     },
@@ -186,7 +186,7 @@
         "target": null,
         "value": null
       },
-      "art_asset": "assets/cards/water_001.png",
+      "art_asset": "assets/cards/water_001.jpg",
       "animation_cue": "pixel_bubble_wall",
       "flavor_text": "Small shell, stubborn stance."
     },
@@ -348,7 +348,7 @@
       "id": "starter_blaze_tech",
       "name": "Blaze & Tech (Prototype)",
       "mage_name": "Pyro Mage",
-      "avatar_asset": "assets/mages/p1_mage.png",
+      "avatar_asset": "assets/mages/p1_mage.jpg",
       "card_ids": [
         "fire_001",
         "fire_001",
@@ -371,7 +371,7 @@
       "id": "starter_tide_grove",
       "name": "Tide & Grove (Prototype)",
       "mage_name": "Grove Mage",
-      "avatar_asset": "assets/mages/p2_mage.png",
+      "avatar_asset": "assets/mages/p2_mage.jpg",
       "card_ids": [
         "water_001",
         "water_001",

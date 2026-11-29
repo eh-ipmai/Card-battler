@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildDeckCards, getCardCatalog, getCardsDataset } from './cardLoader';
 import { EventBus } from './EventBus';
@@ -53,7 +55,13 @@ describe('cards.json dataset and starter decks', () => {
       const cards = buildDeckCards(deck, catalog);
       expect(cards.length).toBeGreaterThanOrEqual(15);
       expect(cards.length).toBeLessThanOrEqual(20);
+      expect(fs.existsSync(path.resolve('public', deck.avatar_asset))).toBe(true);
     }
+
+    for (const card of dataset.cards) {
+      expect(fs.existsSync(path.resolve('public', card.art_asset))).toBe(true);
+    }
+    expect(fs.existsSync(path.resolve('public/assets/arena_bg.jpg'))).toBe(true);
   });
 });
 

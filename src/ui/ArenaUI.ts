@@ -8,15 +8,20 @@ import {
   CardDefinition,
   CardPlayTarget,
   CombatTarget,
+  Faction,
   GameEventName,
   MageEntity,
   PlayerId,
 } from '../engine/types';
+import { RetroAudio } from './RetroAudio';
+import { VfxLayer } from './VfxLayer';
 
 type SelectionState =
   | { kind: 'none' }
   | { kind: 'hand_card'; handIndex: number }
   | { kind: 'attacker'; slotIndex: number };
+
+type PendingVfxAction = () => void;
 
 function escapeHtml(value: string): string {
   return value
@@ -24,6 +29,10 @@ function escapeHtml(value: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function assetUrl(relativePath: string): string {
+  return `./${relativePath.replace(/^\.?\//, '')}`;
 }
 
 function describeCardEffect(card: CardDefinition): string {
@@ -38,7 +47,7 @@ function describeCardEffect(card: CardDefinition): string {
       : trigger === 'onDestroy'
         ? 'On Destroy: '
         : trigger === 'startOfTurn'
-          ? 'Start of Turn: '
+          ? 'Start Turn: '
           : '';
 
   const targetText =
@@ -47,16 +56,16 @@ function describeCardEffect(card: CardDefinition): string {
       : effect.target === 'single_enemy'
         ? 'an enemy'
         : effect.target === 'all_enemies'
-          ? 'all enemy creatures'
+          ? 'all enemy units'
           : effect.target === 'friendly_creature'
-            ? 'a friendly creature'
+            ? 'a friendly unit'
             : 'your Mage';
 
   switch (effect.action) {
     case 'damage':
       return `${prefix}Deal ${effect.value} dmg to ${targetText}.`;
     case 'heal':
-      return `${prefix}Heal ${targetText} for ${effect.value} HP.`;
+      return `${prefix}Heal ${targetText} +${effect.value} HP.`;
     case 'draw':
       return `${prefix}Draw ${effect.value} card${effect.value === 1 ? '' : 's'}.`;
     case 'buff_atk':
@@ -72,14 +81,23 @@ export class ArenaUI {
   private root: HTMLElement;
   private engine: GameEngine;
   private onRestart: () => void;
+  private audio: RetroAudio;
+  private vfx: VfxLayer;
 
   private selection: SelectionState = { kind: 'none' };
   private statusNotice = '';
-  private showLogs = true;
+  private showLogs = false;
   private privacyScreenEnabled = false;
   private awaitingPassConfirm = false;
   private eventFeed: string[] = [];
   private unsubscribers: (() => void)[] = [];
+  private pendingVfx: PendingVfxAction[] = [];
+
+  // Lookup cache for VFX targeting when units are destroyed mid-resolution.
+  private entityMeta = new Map<
+    string,
+    { owner: PlayerId; slotIndex: number | null; faction: Faction; ranged: boolean }
+  >();
 
   private boundKeyDown: (e: KeyboardEvent) => void;
   private boundClick: (e: Event) => void;
@@ -92,6 +110,8 @@ export class ArenaUI {
     this.root = root;
     this.engine = engine;
     this.onRestart = onRestart;
+    this.audio = new RetroAudio();
+    this.vfx = new VfxLayer(document.body);
 
     this.subscribeToEngineEvents();
 
@@ -107,6 +127,7 @@ export class ArenaUI {
     this.root.addEventListener('click', this.boundClick);
 
     this.render();
+    this.syncEntityMeta();
   }
 
   destroy(): void {
@@ -116,6 +137,55 @@ export class ArenaUI {
       unsub();
     }
     this.unsubscribers = [];
+    this.vfx.destroy();
+  }
+
+  private syncEntityMeta(): void {
+    const state = this.engine.getState();
+    for (const pid of ['p1', 'p2'] as PlayerId[]) {
+      const player = state.players[pid];
+      for (const creature of player.arena) {
+        if (creature) {
+          this.entityMeta.set(creature.entity_id, {
+            owner: pid,
+            slotIndex: creature.slot_index,
+            faction: creature.card.faction,
+            ranged: creature.keywords.includes('Ranged'),
+          });
+        }
+      }
+      if (player.relic) {
+        this.entityMeta.set(player.relic.entity_id, {
+          owner: pid,
+          slotIndex: null,
+          faction: player.relic.card.faction,
+          ranged: false,
+        });
+      }
+    }
+  }
+
+  private findElementByEntityId(entityId: string): Element | null {
+    if (entityId === 'mage_p1' || entityId === 'mage_p2') {
+      const pid = entityId === 'mage_p1' ? 'p1' : 'p2';
+      return this.root.querySelector(`[data-action="tap-mage"][data-player="${pid}"]`);
+    }
+    const direct = this.root.querySelector(`[data-entity-id="${entityId}"]`);
+    if (direct) return direct;
+    const meta = this.entityMeta.get(entityId);
+    if (meta && meta.slotIndex !== null) {
+      return this.root.querySelector(
+        `[data-action="tap-slot"][data-player="${meta.owner}"][data-slot="${meta.slotIndex}"]`
+      );
+    }
+    return null;
+  }
+
+  private flushPendingVfx(): void {
+    const queue = this.pendingVfx.splice(0, this.pendingVfx.length);
+    for (const run of queue) {
+      run();
+    }
   }
 
   private subscribeToEngineEvents(): void {
@@ -131,13 +201,49 @@ export class ArenaUI {
         const where =
           slot_index !== null ? `slot ${slot_index + 1}` : card.type;
         record('ON_CARD_PLAYED', `${player} played ${card.name} (${where})`);
+        this.syncEntityMeta();
+
+        if (card.type === 'Creature' && slot_index !== null) {
+          this.audio.playSummon();
+          this.pendingVfx.push(() => {
+            const slotEl = this.root.querySelector(
+              `[data-action="tap-slot"][data-player="${player}"][data-slot="${slot_index}"]`
+            );
+            this.vfx.spawnSummonBurst(slotEl, card.faction);
+          });
+        } else if (card.type === 'Relic') {
+          this.audio.playRelic();
+          this.pendingVfx.push(() => {
+            const relicEl = this.root.querySelector(
+              `[data-action="tap-relic-slot"][data-player="${player}"]`
+            );
+            this.vfx.spawnSummonBurst(relicEl, card.faction);
+          });
+        } else {
+          this.audio.playSpell();
+          this.pendingVfx.push(() => {
+            this.vfx.spawnSpellBanner(card.name, card.faction);
+          });
+        }
       }),
+
       this.engine.events.on(
         'ON_ATTACK_DECLARED',
         ({ attacker_id, target_id }) => {
           record('ON_ATTACK_DECLARED', `${attacker_id} -> ${target_id}`);
+          const meta = this.entityMeta.get(attacker_id);
+          const isRanged = meta?.ranged ?? false;
+          const faction: Faction = meta?.faction ?? 'Fire';
+          this.audio.playAttack(isRanged);
+
+          this.pendingVfx.push(() => {
+            const attackerEl = this.findElementByEntityId(attacker_id);
+            const targetEl = this.findElementByEntityId(target_id);
+            this.vfx.spawnAttackEffect(attackerEl, targetEl, isRanged, faction);
+          });
         }
       ),
+
       this.engine.events.on(
         'ON_DAMAGE_DEALT',
         ({ target_id, amount, is_lethal }) => {
@@ -145,8 +251,22 @@ export class ArenaUI {
             'ON_DAMAGE_DEALT',
             `${target_id} took ${amount}${is_lethal ? ' (LETHAL)' : ''}`
           );
+          this.audio.playDamage(is_lethal);
+
+          this.pendingVfx.push(() => {
+            const targetEl = this.findElementByEntityId(target_id);
+            this.vfx.spawnDamagePopup(targetEl, amount, is_lethal);
+          });
+
+          if (
+            is_lethal &&
+            (target_id === 'mage_p1' || target_id === 'mage_p2')
+          ) {
+            this.audio.playVictory();
+          }
         }
       ),
+
       this.engine.events.on(
         'ON_ENTITY_DESTROYED',
         ({ entity_id, slot_index }) => {
@@ -154,12 +274,26 @@ export class ArenaUI {
             'ON_ENTITY_DESTROYED',
             `${entity_id}${slot_index !== null ? ` @ slot ${slot_index + 1}` : ''}`
           );
+          const meta = this.entityMeta.get(entity_id);
+          this.audio.playDestroy();
+
+          this.pendingVfx.push(() => {
+            const targetEl = this.findElementByEntityId(entity_id);
+            this.vfx.spawnShatterBurst(targetEl, meta?.faction ?? 'Fire');
+          });
         }
       ),
+
       this.engine.events.on(
         'ON_TURN_CHANGE',
         ({ active_player, turn_number }) => {
           record('ON_TURN_CHANGE', `Turn ${turn_number} -> ${active_player}`);
+          const mageName = this.engine.getPlayer(active_player).mage_name;
+          this.audio.playTurnChange();
+
+          this.pendingVfx.push(() => {
+            this.vfx.spawnTurnBanner(mageName, turn_number);
+          });
         }
       )
     );
@@ -168,6 +302,12 @@ export class ArenaUI {
   private clearSelection(): void {
     this.selection = { kind: 'none' };
     this.statusNotice = '';
+  }
+
+  private renderAndPlayVfx(): void {
+    this.render();
+    this.flushPendingVfx();
+    this.syncEntityMeta();
   }
 
   private handleClick(event: Event): void {
@@ -187,41 +327,56 @@ export class ArenaUI {
 
     switch (action) {
       case 'restart': {
+        this.audio.playSelect();
         this.onRestart();
         return;
       }
 
+      case 'toggle-sfx': {
+        this.audio.setEnabled(!this.audio.isEnabled());
+        if (this.audio.isEnabled()) {
+          this.audio.playSelect();
+        }
+        this.render();
+        return;
+      }
+
       case 'toggle-logs': {
+        this.audio.playSelect();
         this.showLogs = !this.showLogs;
         this.render();
         return;
       }
 
       case 'toggle-privacy': {
+        this.audio.playSelect();
         this.privacyScreenEnabled = !this.privacyScreenEnabled;
         this.render();
         return;
       }
 
       case 'confirm-pass': {
+        this.audio.playSelect();
         this.awaitingPassConfirm = false;
         this.render();
         return;
       }
 
       case 'cancel-selection': {
+        this.audio.playSelect();
         this.clearSelection();
         this.render();
         return;
       }
 
       case 'enter-combat': {
+        this.audio.playSelect();
         const res = this.engine.enterCombatPhase();
         this.clearSelection();
         if (!res.ok && res.error) {
           this.statusNotice = res.error;
         }
-        this.render();
+        this.renderAndPlayVfx();
         return;
       }
 
@@ -236,14 +391,15 @@ export class ArenaUI {
         ) {
           this.awaitingPassConfirm = true;
         }
-        this.render();
+        this.renderAndPlayVfx();
         return;
       }
 
       case 'select-hand': {
         const index = Number(targetEl.dataset.index);
         if (state.phase !== 'MAIN' || state.winner !== null) {
-          this.statusNotice = 'Switch to a new turn — cards are played in Main Phase.';
+          this.statusNotice =
+            'Cards can only be played during the Main Phase.';
           this.render();
           return;
         }
@@ -252,6 +408,7 @@ export class ArenaUI {
           this.selection.kind === 'hand_card' &&
           this.selection.handIndex === index
         ) {
+          this.audio.playSelect();
           this.clearSelection();
           this.render();
           return;
@@ -264,11 +421,12 @@ export class ArenaUI {
         }
 
         if (activePlayer.current_mana < cardInstance.card.mana_cost) {
-          this.statusNotice = `Need ${cardInstance.card.mana_cost} Mana (you have ${activePlayer.current_mana}).`;
+          this.statusNotice = `Need ${cardInstance.card.mana_cost} MP (you have ${activePlayer.current_mana}).`;
           this.render();
           return;
         }
 
+        this.audio.playSelect();
         this.selection = { kind: 'hand_card', handIndex: index };
         this.statusNotice = '';
         this.render();
@@ -284,7 +442,7 @@ export class ArenaUI {
         if (!res.ok && res.error) {
           this.statusNotice = res.error;
         }
-        this.render();
+        this.renderAndPlayVfx();
         return;
       }
 
@@ -302,7 +460,7 @@ export class ArenaUI {
             if (!res.ok && res.error) {
               this.statusNotice = res.error;
             }
-            this.render();
+            this.renderAndPlayVfx();
           }
         }
         return;
@@ -331,7 +489,6 @@ export class ArenaUI {
 
     const activeId = state.active_player;
 
-    // 1. Playing a selected card from Hand
     if (this.selection.kind === 'hand_card' && state.phase === 'MAIN') {
       const activePlayer = this.engine.getPlayer(activeId);
       const selected = activePlayer.hand[this.selection.handIndex];
@@ -347,7 +504,7 @@ export class ArenaUI {
         if (!res.ok && res.error) {
           this.statusNotice = res.error;
         }
-        this.render();
+        this.renderAndPlayVfx();
         return;
       }
 
@@ -369,18 +526,18 @@ export class ArenaUI {
         if (!res.ok && res.error) {
           this.statusNotice = res.error;
         }
-        this.render();
+        this.renderAndPlayVfx();
         return;
       }
     }
 
-    // 2. Combat Phase: select attacker or assign target
     if (state.phase === 'COMBAT') {
       if (owner === activeId) {
         if (
           this.selection.kind === 'attacker' &&
           this.selection.slotIndex === slotIndex
         ) {
+          this.audio.playSelect();
           this.clearSelection();
           this.render();
           return;
@@ -391,16 +548,17 @@ export class ArenaUI {
           return;
         }
         if (creature.summoning_sickness) {
-          this.statusNotice = `${creature.card.name} has summoning sickness (needs Haste to attack immediately).`;
+          this.statusNotice = `${creature.card.name} has summoning sickness (needs Haste to strike on Turn 1).`;
           this.render();
           return;
         }
         if (creature.has_attacked) {
-          this.statusNotice = `${creature.card.name} already attacked this turn.`;
+          this.statusNotice = `${creature.card.name} already struck this turn.`;
           this.render();
           return;
         }
 
+        this.audio.playSelect();
         this.selection = { kind: 'attacker', slotIndex };
         this.statusNotice = '';
         this.render();
@@ -418,7 +576,7 @@ export class ArenaUI {
         if (!res.ok && res.error) {
           this.statusNotice = res.error;
         }
-        this.render();
+        this.renderAndPlayVfx();
       }
     }
   }
@@ -449,7 +607,7 @@ export class ArenaUI {
         if (!res.ok && res.error) {
           this.statusNotice = res.error;
         }
-        this.render();
+        this.renderAndPlayVfx();
         return;
       }
     }
@@ -467,7 +625,7 @@ export class ArenaUI {
       if (!res.ok && res.error) {
         this.statusNotice = res.error;
       }
-      this.render();
+      this.renderAndPlayVfx();
     }
   }
 
@@ -526,17 +684,20 @@ export class ArenaUI {
       <div class="arena-shell">
         <header class="px-panel top-strip">
           <div class="top-strip-left">
-            <strong>CARD-BATTLER [M1 PIXEL PROTOTYPE]</strong>
+            <span class="game-logo">[SYSTEM] CARD-BATTLER</span>
             <span class="phase-pill ${state.phase === 'COMBAT' ? 'combat' : ''}">
-              TURN ${state.turn_number} · ${state.phase} PHASE
+              TURN ${state.turn_number} · ${state.phase}
             </span>
           </div>
           <div class="top-strip-right">
+            <button class="px-btn" data-action="toggle-sfx">
+              SFX: ${this.audio.isEnabled() ? 'ON' : 'OFF'}
+            </button>
             <button class="px-btn" data-action="toggle-privacy">
               Privacy: ${this.privacyScreenEnabled ? 'ON' : 'OFF'}
             </button>
             <button class="px-btn" data-action="toggle-logs">
-              ${this.showLogs ? 'Hide' : 'Show'} Event Bus
+              ${this.showLogs ? 'Hide' : 'Show'} Log
             </button>
             <button class="px-btn" data-action="restart">New Duel</button>
           </div>
@@ -544,7 +705,11 @@ export class ArenaUI {
 
         ${this.renderMageBar(opponent, false, opponentMageValidTarget, false)}
 
-        <main class="arena-center" aria-label="Battle Arena">
+        <main
+          class="arena-center"
+          aria-label="Battle Arena"
+          style="--arena-bg-image: url('${escapeHtml(assetUrl('assets/arena_bg.jpg'))}');"
+        >
           <section class="arena-row" aria-label="Opponent Arena Row">
             ${opponent.arena
               .map((creature, idx) =>
@@ -573,7 +738,7 @@ export class ArenaUI {
           </section>
 
           <div class="battle-line">
-            <span class="prompt-text">${escapeHtml(promptMessage)}</span>
+            <span class="prompt-text">&gt; ${escapeHtml(promptMessage)}</span>
             <div class="prompt-actions">
               ${
                 isUntargetedSpellSelected
@@ -592,13 +757,13 @@ export class ArenaUI {
               }
               ${
                 state.phase === 'MAIN' && state.winner === null
-                  ? `<button class="px-btn px-btn-combat" data-action="enter-combat">Combat Phase</button>`
+                  ? `<button class="px-btn px-btn-combat" data-action="enter-combat">⚔ Combat</button>`
                   : ''
               }
               <button class="px-btn px-btn-end" data-action="end-turn" ${
                 state.winner !== null ? 'disabled' : ''
               }>
-                End Turn
+                End Turn ⏭
               </button>
             </div>
           </div>
@@ -670,18 +835,26 @@ export class ArenaUI {
                               <span class="card-cost-pill">${card.mana_cost}</span>
                             </div>
                             <div class="card-type-line">${card.faction} · ${card.type}</div>
+                            <div class="card-art-frame">
+                              <img
+                                class="card-art-img"
+                                src="${escapeHtml(assetUrl(card.art_asset))}"
+                                alt="${escapeHtml(card.name)}"
+                                loading="eager"
+                              />
+                            </div>
                             ${this.renderKeywordTags(card.keywords)}
                             <p class="card-effect-text">${escapeHtml(describeCardEffect(card))}</p>
                           </div>
                           ${
                             card.type === 'Creature'
                               ? `<div class="unit-stats-bar">
-                                   <span class="atk-val">ATK ${card.attack ?? 0}</span>
-                                   <span class="hp-val">HP ${card.health ?? 0}</span>
+                                   <span class="stat-chip atk">⚔ ${card.attack ?? 0}</span>
+                                   <span class="stat-chip hp">♥ ${card.health ?? 0}</span>
                                  </div>`
                               : `<div class="unit-stats-bar">
-                                   <span class="mage-sub">${card.type === 'Relic' ? 'MAGE RELIC' : 'SPELL'}</span>
-                                   <span class="mage-sub">${card.animation_cue}</span>
+                                   <span class="mage-sub">${card.type === 'Relic' ? '★ MAGE RELIC' : '✦ SPELL'}</span>
+                                   <span class="mage-sub">MP ${card.mana_cost}</span>
                                  </div>`
                           }
                         </button>
@@ -705,7 +878,7 @@ export class ArenaUI {
                        </ul>
                      </div>
                      <div>
-                       <div class="log-heading">Event Bus Hooks (Section 5)</div>
+                       <div class="log-heading">Event Bus Hooks</div>
                        <ul class="log-list">
                          ${this.eventFeed
                            .slice(0, 8)
@@ -730,7 +903,10 @@ export class ArenaUI {
     isValidMageTarget: boolean,
     isRelicSlotTarget: boolean
   ): string {
-    const manaPips = Array.from({ length: mage.max_mana }, (_, idx) => {
+    const hpPct = Math.max(0, Math.min(100, (mage.hp / mage.max_hp) * 100));
+    const lowHp = mage.hp <= 6;
+
+    const manaPips = Array.from({ length: Math.max(mage.max_mana, 1) }, (_, idx) => {
       const filled = idx < mage.current_mana;
       return `<span class="mana-pip ${filled ? 'filled' : ''}"></span>`;
     }).join('');
@@ -743,9 +919,16 @@ export class ArenaUI {
           data-player="${mage.player_id}"
           title="${escapeHtml(describeCardEffect(mage.relic.card))}"
         >
-          <span class="relic-slot-label">Mage Relic</span>
-          <span class="relic-slot-name">${escapeHtml(mage.relic.card.name)}</span>
-          <span class="mage-sub"> — ${escapeHtml(describeCardEffect(mage.relic.card))}</span>
+          <img
+            class="relic-thumb"
+            src="${escapeHtml(assetUrl(mage.relic.card.art_asset))}"
+            alt="${escapeHtml(mage.relic.card.name)}"
+          />
+          <div>
+            <span class="relic-slot-label">Equipped Relic</span>
+            <span class="relic-slot-name">${escapeHtml(mage.relic.card.name)}</span>
+            <span class="relic-slot-desc">${escapeHtml(describeCardEffect(mage.relic.card))}</span>
+          </div>
         </button>
       `
       : `
@@ -754,13 +937,15 @@ export class ArenaUI {
           data-action="tap-relic-slot"
           data-player="${mage.player_id}"
         >
-          <span class="relic-slot-label">Mage Relic Slot</span>
-          <span class="mage-sub">${isRelicSlotTarget ? 'Tap to Equip Relic' : 'Empty'}</span>
+          <div>
+            <span class="relic-slot-label">Mage Relic Slot</span>
+            <span class="mage-sub">${isRelicSlotTarget ? 'TAP TO EQUIP RELIC!' : 'Empty Slot'}</span>
+          </div>
         </button>
       `;
 
     const handSummary = isActive
-      ? `<span class="stat-badge">DECK ${mage.deck.length} · DISC ${mage.discard.length}</span>`
+      ? `<span class="stat-badge">DECK ${mage.deck.length} · GRAVE ${mage.discard.length}</span>`
       : `
         <div class="opponent-hand-backs" title="Opponent Hand (${mage.hand.length} cards)">
           ${Array.from({ length: mage.hand.length }, () => `<span class="card-back-mini"></span>`).join('')}
@@ -769,7 +954,7 @@ export class ArenaUI {
       `;
 
     return `
-      <section class="px-panel mage-bar" aria-label="${escapeHtml(mage.mage_name)} Status">
+      <section class="px-panel mage-bar ${isActive ? 'active-mage-bar' : ''}" aria-label="${escapeHtml(mage.mage_name)} Status">
         <div class="mage-identity">
           <button
             class="mage-portrait-btn ${isValidMageTarget ? 'is-valid-target' : ''}"
@@ -777,15 +962,20 @@ export class ArenaUI {
             data-player="${mage.player_id}"
             aria-label="${escapeHtml(mage.mage_name)} (${mage.hp} HP)"
           >
-            <div class="mage-avatar-box ${mage.player_id}">
-              ${mage.player_id.toUpperCase()}
+            <div class="mage-avatar-frame ${mage.player_id}">
+              <img
+                class="mage-avatar-img"
+                src="${escapeHtml(assetUrl(mage.avatar_asset))}"
+                alt="${escapeHtml(mage.mage_name)}"
+              />
             </div>
             <div>
+              <div class="mage-class-tag">[LVL ${mage.max_mana} · ${mage.player_id.toUpperCase()}]</div>
               <div class="mage-name">
                 ${escapeHtml(mage.mage_name)} ${isActive ? '★' : ''}
               </div>
               <div class="mage-sub">
-                ${isValidMageTarget ? 'TAP TO TARGET MAGE!' : isActive ? 'Active Mage' : 'Opponent Mage'}
+                ${isValidMageTarget ? '⚔ TAP TO STRIKE MAGE!' : isActive ? 'ACTIVE DUELIST' : 'RIVAL MAGE'}
               </div>
             </div>
           </button>
@@ -793,11 +983,25 @@ export class ArenaUI {
         </div>
 
         <div class="mage-stats">
-          <span class="stat-badge hp">HP ${mage.hp}/${mage.max_hp}</span>
-          <span class="stat-badge mana">
-            MANA ${mage.current_mana}/${mage.max_mana}
-            <span class="mana-pips">${manaPips}</span>
-          </span>
+          <div class="rpg-meter hp ${lowHp ? 'low-hp' : ''}">
+            <div class="rpg-meter-head">
+              <span>♥ HP</span>
+              <span>${mage.hp}/${mage.max_hp}</span>
+            </div>
+            <div class="hp-bar-track">
+              <div class="hp-bar-fill" style="width: ${hpPct}%"></div>
+              <div class="hp-bar-segments"></div>
+            </div>
+          </div>
+
+          <div class="rpg-meter mana">
+            <div class="rpg-meter-head">
+              <span>✦ MP</span>
+              <span>${mage.current_mana}/${mage.max_mana}</span>
+            </div>
+            <div class="mana-pips">${manaPips}</div>
+          </div>
+
           ${handSummary}
         </div>
       </section>
@@ -813,9 +1017,11 @@ export class ArenaUI {
     isValidTarget: boolean,
     isEligibleAttacker: boolean
   ): string {
+    const hasGuard = creature !== null && creature.keywords.includes('Guard');
     const classes = [
       'arena-slot',
       creature ? `occupied faction-${creature.card.faction}` : 'empty-label',
+      hasGuard ? 'has-guard' : '',
       isSelected ? 'is-selected' : '',
       isValidTarget ? 'is-valid-target' : '',
       isEligibleAttacker ? 'is-eligible-attacker' : '',
@@ -832,20 +1038,23 @@ export class ArenaUI {
           data-slot="${slotIndex}"
           aria-label="${isFriendly ? 'Your' : 'Opponent'} Slot ${slotIndex + 1} Empty"
         >
-          <span>${isValidTarget ? 'TAP TO SUMMON' : `SLOT ${slotIndex + 1}`}</span>
+          <span>${isValidTarget ? '✦ SUMMON HERE' : `SLOT ${slotIndex + 1}`}</span>
         </button>
       `;
     }
 
     const statusLabel = isFriendly
       ? creature.summoning_sickness
-        ? 'ZZZ SICK'
+        ? 'ZZZ'
         : creature.has_attacked
-          ? 'ATTACKED'
+          ? 'DONE'
           : 'READY'
       : isValidTarget
-        ? 'TAP TARGET!'
+        ? 'TARGET!'
         : '';
+
+    const atkBuffed = creature.current_attack > (creature.card.attack ?? 0);
+    const hpBuffed = creature.max_health > (creature.card.health ?? 0);
 
     return `
       <button
@@ -853,19 +1062,36 @@ export class ArenaUI {
         data-action="tap-slot"
         data-player="${owner}"
         data-slot="${slotIndex}"
+        data-entity-id="${escapeHtml(creature.entity_id)}"
         aria-label="${escapeHtml(creature.card.name)} ${creature.current_attack} attack ${creature.current_health} health"
       >
         <div>
           <div class="unit-header">
             <span class="unit-name">${escapeHtml(creature.card.name)}</span>
-            <span class="unit-status ${statusLabel === 'READY' ? 'ready' : ''}">${statusLabel}</span>
           </div>
-          <div class="unit-meta">${creature.card.faction}</div>
+          <div class="card-art-frame">
+            <img
+              class="card-art-img"
+              src="${escapeHtml(assetUrl(creature.card.art_asset))}"
+              alt="${escapeHtml(creature.card.name)}"
+            />
+            ${
+              statusLabel
+                ? `<span class="unit-status-chip ${
+                    statusLabel === 'READY'
+                      ? 'ready'
+                      : statusLabel === 'TARGET!'
+                        ? 'target-chip'
+                        : ''
+                  }">${statusLabel}</span>`
+                : ''
+            }
+          </div>
           ${this.renderKeywordTags(creature.keywords)}
         </div>
         <div class="unit-stats-bar">
-          <span class="atk-val">ATK ${creature.current_attack}</span>
-          <span class="hp-val">HP ${creature.current_health}/${creature.max_health}</span>
+          <span class="stat-chip atk ${atkBuffed ? 'buffed' : ''}">⚔ ${creature.current_attack}</span>
+          <span class="stat-chip hp ${hpBuffed ? 'buffed' : ''}">♥ ${creature.current_health}/${creature.max_health}</span>
         </div>
       </button>
     `;
@@ -875,10 +1101,19 @@ export class ArenaUI {
     if (keywords.length === 0) {
       return '';
     }
+    const icons: Record<string, string> = {
+      Guard: '🛡',
+      Haste: '⚡',
+      Ranged: '🎯',
+      Pierce: '🔱',
+    };
     return `
       <div class="keyword-row">
         ${keywords
-          .map((kw) => `<span class="kw-tag ${kw}">${escapeHtml(kw)}</span>`)
+          .map(
+            (kw) =>
+              `<span class="kw-tag ${kw}">${icons[kw] ?? ''} ${escapeHtml(kw)}</span>`
+          )
           .join('')}
       </div>
     `;
@@ -892,9 +1127,9 @@ export class ArenaUI {
       return `
         <div class="overlay-backdrop" role="dialog" aria-modal="true">
           <div class="px-panel overlay-card">
-            <div class="overlay-title">VICTORY!</div>
-            <p>${escapeHtml(winnerMage.mage_name)} (${state.winner.toUpperCase()}) wins on Turn ${state.turn_number}!</p>
-            <button class="px-btn px-btn-primary" data-action="restart">Play Again</button>
+            <div class="overlay-title">[ VICTORY! ]</div>
+            <p><strong>${escapeHtml(winnerMage.mage_name)}</strong> triumphs in the Colosseum on Turn ${state.turn_number}!</p>
+            <button class="px-btn px-btn-primary" data-action="restart">⚔ Play Again</button>
           </div>
         </div>
       `;
@@ -905,9 +1140,9 @@ export class ArenaUI {
       return `
         <div class="overlay-backdrop" role="dialog" aria-modal="true">
           <div class="px-panel overlay-card">
-            <div class="overlay-title">PASS DEVICE</div>
-            <p>Next up: <strong>${escapeHtml(activeMage.mage_name)}</strong> (Turn ${state.turn_number})</p>
-            <button class="px-btn px-btn-confirm" data-action="confirm-pass">Ready — Show My Hand</button>
+            <div class="overlay-title">[ PASS DEVICE ]</div>
+            <p>Hand over to <strong>${escapeHtml(activeMage.mage_name)}</strong> (Turn ${state.turn_number})</p>
+            <button class="px-btn px-btn-confirm" data-action="confirm-pass">Ready — Reveal Hand</button>
           </div>
         </div>
       `;
@@ -928,20 +1163,20 @@ export class ArenaUI {
 
     const state = this.engine.getState();
     if (state.winner !== null) {
-      return `${state.players[state.winner].mage_name} wins!`;
+      return `${state.players[state.winner].mage_name} wins the duel!`;
     }
 
     if (this.selection.kind === 'hand_card' && selectedCard) {
       if (selectedCard.type === 'Creature') {
-        return `Selected ${selectedCard.name}: tap any glowing green Arena Slot to summon.`;
+        return `SUMMON ${selectedCard.name}: tap any glowing green Arena Slot!`;
       }
       if (selectedCard.type === 'Relic') {
-        return `Selected Relic ${selectedCard.name}: tap your glowing Mage Relic Slot or "Equip".`;
+        return `EQUIP ${selectedCard.name}: tap your glowing Mage Relic Slot or "Equip"!`;
       }
       if (cardNeedsPlayTarget(selectedCard)) {
-        return `Selected Spell ${selectedCard.name}: tap a glowing target.`;
+        return `CAST ${selectedCard.name}: tap a glowing target!`;
       }
-      return `Selected Spell ${selectedCard.name}: tap "Cast ${selectedCard.name}" to resolve.`;
+      return `CAST ${selectedCard.name}: tap "Cast ${selectedCard.name}" to unleash!`;
     }
 
     if (this.selection.kind === 'attacker') {
@@ -949,13 +1184,13 @@ export class ArenaUI {
         (c) => c !== null && c.keywords.includes('Guard')
       );
       if (hasGuard) {
-        return `GUARD ACTIVE! Tap a glowing Guard creature to attack (${validCombatTargets.length} valid).`;
+        return `GUARD BLOCKING! Strike a glowing Guard defender first (${validCombatTargets.length} valid).`;
       }
-      return 'Attacker ready: tap a glowing enemy creature or the Opponent Mage!';
+      return 'ATTACK READY: tap a glowing enemy creature or strike the Rival Mage!';
     }
 
     if (state.phase === 'MAIN') {
-      return `${activePlayer.mage_name}: Tap a highlighted card in hand to play, or tap "Combat Phase".`;
+      return `${activePlayer.mage_name}: Tap a gold-framed card to summon/cast, or enter Combat!`;
     }
 
     if (state.phase === 'COMBAT') {
@@ -963,9 +1198,9 @@ export class ArenaUI {
         activePlayer.player_id
       ).length;
       if (eligibleCount === 0) {
-        return 'Combat Phase: No eligible attackers left. Tap "End Turn".';
+        return 'COMBAT PHASE: No units ready to strike. Tap "End Turn".';
       }
-      return `Combat Phase: Tap a glowing friendly creature (${eligibleCount} ready) to attack.`;
+      return `COMBAT PHASE: Tap a glowing unit (${eligibleCount} ready) to declare an attack!`;
     }
 
     return `${activePlayer.mage_name}'s turn.`;
