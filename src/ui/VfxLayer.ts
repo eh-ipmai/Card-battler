@@ -57,8 +57,20 @@ interface SlashArc {
 interface LightningBolt {
   points: { x: number; y: number }[];
   color: string;
+  coreWidth?: number;
   life: number;
   maxLife: number;
+}
+
+interface CrackleZone {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  palette: Palette;
+  elapsed: number;
+  duration: number;
+  tickAccum: number;
 }
 
 interface Projectile {
@@ -93,6 +105,7 @@ export class VfxLayer {
   private rings: ShockwaveRing[] = [];
   private slashes: SlashArc[] = [];
   private bolts: LightningBolt[] = [];
+  private crackleZones: CrackleZone[] = [];
   private projectiles: Projectile[] = [];
   private trackedUnits: TrackedUnitAura[] = [];
 
@@ -139,6 +152,7 @@ export class VfxLayer {
     this.rings = [];
     this.slashes = [];
     this.bolts = [];
+    this.crackleZones = [];
     this.projectiles = [];
     this.trackedUnits = [];
     this.stage.remove();
@@ -273,19 +287,115 @@ export class VfxLayer {
     y0: number,
     x1: number,
     y1: number,
-    color: string
+    color: string,
+    jitter = 14,
+    maxLife = 0.14
   ): void {
-    const segments = 5;
+    const segments = 6;
     const pts: { x: number; y: number }[] = [{ x: x0, y: y0 }];
     for (let i = 1; i < segments; i += 1) {
       const t = i / segments;
       pts.push({
-        x: x0 + (x1 - x0) * t + (Math.random() - 0.5) * 14,
-        y: y0 + (y1 - y0) * t + (Math.random() - 0.5) * 14,
+        x: x0 + (x1 - x0) * t + (Math.random() - 0.5) * jitter,
+        y: y0 + (y1 - y0) * t + (Math.random() - 0.5) * jitter,
       });
     }
     pts.push({ x: x1, y: y1 });
-    this.bolts.push({ points: pts, color, life: 0, maxLife: 0.14 });
+    this.bolts.push({ points: pts, color, life: 0, maxLife });
+
+    // Forked arcane sub-branch for authentic electric crackle
+    if (Math.random() < 0.65 && pts.length >= 4) {
+      const mid = pts[2 + Math.floor(Math.random() * 2)];
+      const branchAngle = Math.random() * Math.PI * 2;
+      const branchLen = 14 + Math.random() * 24;
+      const bPts = [
+        { x: mid.x, y: mid.y },
+        {
+          x: mid.x + Math.cos(branchAngle) * branchLen * 0.5 + (Math.random() - 0.5) * 8,
+          y: mid.y + Math.sin(branchAngle) * branchLen * 0.5 + (Math.random() - 0.5) * 8,
+        },
+        {
+          x: mid.x + Math.cos(branchAngle) * branchLen,
+          y: mid.y + Math.sin(branchAngle) * branchLen,
+        },
+      ];
+      this.bolts.push({
+        points: bPts,
+        color: '#ffffff',
+        coreWidth: 1,
+        life: 0,
+        maxLife: maxLife * 0.8,
+      });
+    }
+  }
+
+  private updateCrackleZones(dt: number): void {
+    for (let i = this.crackleZones.length - 1; i >= 0; i -= 1) {
+      const z = this.crackleZones[i];
+      z.elapsed += dt;
+      if (z.elapsed >= z.duration) {
+        this.crackleZones.splice(i, 1);
+        continue;
+      }
+
+      z.tickAccum += dt;
+      const intensity = 1 - z.elapsed / z.duration;
+      if (z.tickAccum < 0.042) {
+        continue;
+      }
+      z.tickAccum = 0;
+
+      // Perimeter crackle arcs jumping along the played card/slot edges!
+      const halfW = z.w * 0.52;
+      const halfH = z.h * 0.52;
+      const arcCount = intensity > 0.45 ? 2 : 1;
+      for (let a = 0; a < arcCount; a += 1) {
+        const a1 = Math.random() * Math.PI * 2;
+        const a2 = a1 + (0.6 + Math.random() * 1.4) * (Math.random() < 0.5 ? 1 : -1);
+        const x0 = z.x + Math.cos(a1) * halfW * (0.65 + Math.random() * 0.4);
+        const y0 = z.y + Math.sin(a1) * halfH * (0.65 + Math.random() * 0.4);
+        const x1 = z.x + Math.cos(a2) * halfW * (0.65 + Math.random() * 0.45);
+        const y1 = z.y + Math.sin(a2) * halfH * (0.65 + Math.random() * 0.45);
+        const arcColor =
+          Math.random() < 0.55
+            ? z.palette.secondary
+            : Math.random() < 0.7
+              ? '#5cf2ff'
+              : z.palette.primary;
+        this.spawnMiniLightning(x0, y0, x1, y1, arcColor, 18, 0.13);
+      }
+
+      // Sizzling micro-sparks popping off the arcane surface
+      const sparkCount = Math.ceil(4 * intensity) + 1;
+      for (let s = 0; s < sparkCount; s += 1) {
+        const sx = z.x + (Math.random() - 0.5) * z.w * 1.1;
+        const sy = z.y + (Math.random() - 0.5) * z.h * 1.05;
+        const outAngle = Math.atan2(sy - z.y, sx - z.x) + (Math.random() - 0.5) * 0.9;
+        const speed = 55 + Math.random() * 135;
+        this.pushParticle({
+          x: sx,
+          y: sy,
+          vx: Math.cos(outAngle) * speed,
+          vy: Math.sin(outAngle) * speed - 24,
+          size: 1.6 + Math.random() * 2.4,
+          color:
+            s % 3 === 0
+              ? '#ffffff'
+              : s % 2 === 0
+                ? z.palette.secondary
+                : '#5cf2ff',
+          alpha: 1,
+          life: 0,
+          maxLife: 0.22 + Math.random() * 0.24,
+          gravity: 120,
+          drag: 0.91,
+          shape: s % 2 === 0 ? 'diamond' : 'shard',
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 16,
+          glow: true,
+        });
+      }
+    }
   }
 
   private emitColosseumAtmosphere(dt: number): void {
@@ -333,6 +443,7 @@ export class VfxLayer {
   private update(dt: number): void {
     this.emitColosseumAtmosphere(dt);
     this.emitAmbientAuras(dt);
+    this.updateCrackleZones(dt);
 
     // Update particles
     for (let i = this.particles.length - 1; i >= 0; i -= 1) {
@@ -641,6 +752,7 @@ export class VfxLayer {
 
   spawnSummonBurst(targetEl: Element | null, faction: Faction): void {
     if (!targetEl) return;
+    const rect = targetEl.getBoundingClientRect();
     const { x, y } = this.getCenter(targetEl);
     const palette = FACTION_PALETTE[faction];
 
@@ -650,37 +762,68 @@ export class VfxLayer {
     beam.style.top = `${y}px`;
     beam.style.background = `linear-gradient(180deg, transparent 0%, ${palette.primary} 45%, ${palette.core} 75%, ${palette.primary} 100%)`;
     this.stage.appendChild(beam);
-    this.schedule(() => beam.remove(), 440);
+    this.schedule(() => beam.remove(), 460);
 
     this.rings.push({
       x,
       y,
       radius: 6,
-      maxRadius: 96,
+      maxRadius: 108,
       color: palette.primary,
       lineWidth: 7,
       life: 0,
-      maxLife: 0.45,
+      maxLife: 0.48,
     });
     this.rings.push({
       x,
       y,
       radius: 4,
-      maxRadius: 60,
-      color: palette.core,
+      maxRadius: 72,
+      color: '#5cf2ff',
       lineWidth: 4,
       life: 0,
-      maxLife: 0.35,
+      maxLife: 0.36,
     });
 
-    this.spawnImpactBurst(x, y, palette, 28);
+    this.spawnImpactBurst(x, y, palette, 32);
+
+    // Sustained arcane crackle & sizzle wrapping the played card!
+    this.crackleZones.push({
+      x,
+      y,
+      w: Math.max(96, rect.width),
+      h: Math.max(120, rect.height),
+      palette,
+      elapsed: 0,
+      duration: 0.95,
+      tickAccum: 0.05,
+    });
+
+    // Immediate opening lightning flare across the slot
+    for (let i = 0; i < 4; i += 1) {
+      const angle = (Math.PI * 2 * i) / 4 + Math.random() * 0.5;
+      this.spawnMiniLightning(
+        x,
+        y,
+        x + Math.cos(angle) * 74,
+        y + Math.sin(angle) * 74,
+        i % 2 === 0 ? palette.secondary : '#5cf2ff',
+        22,
+        0.18
+      );
+    }
+
+    targetEl.classList.remove('vfx-arcane-sizzle');
+    void (targetEl as HTMLElement).offsetWidth;
+    targetEl.classList.add('vfx-arcane-sizzle');
+    this.schedule(() => targetEl.classList.remove('vfx-arcane-sizzle'), 780);
 
     const rig = targetEl.querySelector('.unit-standee-rig');
     if (rig) {
       rig.classList.remove('vfx-summon-drop');
       void (rig as HTMLElement).offsetWidth;
       rig.classList.add('vfx-summon-drop');
-      this.schedule(() => rig.classList.remove('vfx-summon-drop'), 540);
+      this.schedule(() => rig.classList.remove('vfx-summon-drop'), 560);
     }
   }
 
@@ -770,19 +913,42 @@ export class VfxLayer {
 
   spawnSpellBanner(spellName: string, faction: Faction): void {
     const palette = FACTION_PALETTE[faction];
-    const banner = document.createElement('div');
-    banner.className = 'vfx-center-banner spell';
-    banner.style.borderColor = palette.primary;
-    banner.innerHTML = `<span class="vfx-banner-tag">✦ SPELL UNLEASHED ✦</span><strong>${spellName.toUpperCase()}!</strong>`;
-    this.stage.appendChild(banner);
-    this.schedule(() => banner.remove(), 980);
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight * 0.46;
 
-    this.spawnImpactBurst(
-      window.innerWidth / 2,
-      window.innerHeight * 0.46,
+    const banner = document.createElement('div');
+    banner.className = 'vfx-center-banner spell vfx-arcane-sizzle';
+    banner.style.borderColor = palette.primary;
+    banner.innerHTML = `<span class="vfx-banner-tag">✦ ARCANE SPELL UNLEASHED ✦</span><strong>${spellName.toUpperCase()}!</strong>`;
+    this.stage.appendChild(banner);
+    this.schedule(() => banner.remove(), 1020);
+
+    this.spawnImpactBurst(cx, cy, palette, 42);
+
+    // Intense crackling arcane lightning halo & sizzling sparks around the cast spell
+    this.crackleZones.push({
+      x: cx,
+      y: cy,
+      w: 280,
+      h: 96,
       palette,
-      36
-    );
+      elapsed: 0,
+      duration: 0.9,
+      tickAccum: 0.05,
+    });
+
+    for (let i = 0; i < 6; i += 1) {
+      const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.4;
+      this.spawnMiniLightning(
+        cx,
+        cy,
+        cx + Math.cos(angle) * (120 + Math.random() * 50),
+        cy + Math.sin(angle) * (70 + Math.random() * 40),
+        i % 2 === 0 ? palette.secondary : '#5cf2ff',
+        26,
+        0.22
+      );
+    }
   }
 
   spawnTurnBanner(mageName: string, turnNumber: number): void {

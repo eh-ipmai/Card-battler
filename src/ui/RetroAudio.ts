@@ -91,6 +91,53 @@ export class RetroAudio {
     src.start(now);
   }
 
+  /**
+   * High-pass filtered electric crackle & sizzling fizzle burst for arcane card plays!
+   */
+  private playArcaneCrackle(duration = 0.55, volume = 0.08): void {
+    const ctx = this.getContext();
+    if (!ctx) return;
+
+    const sampleRate = ctx.sampleRate;
+    const frameCount = Math.max(1, Math.floor(sampleRate * duration));
+    const buffer = ctx.createBuffer(1, frameCount, sampleRate);
+    const data = buffer.getChannelData(0);
+
+    // Sparse sharp pops (electric crackle) + continuous high-frequency sizzle bed
+    for (let i = 0; i < frameCount; i += 1) {
+      const progress = i / frameCount;
+      const env = Math.pow(1 - progress, 1.4);
+      const sizzle = (Math.random() * 2 - 1) * 0.35;
+      const snap = Math.random() < 0.018 ? (Math.random() * 2 - 1) * 1.9 : 0;
+      data[i] = Math.max(-1, Math.min(1, (sizzle + snap) * env));
+    }
+
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(3400, now);
+    filter.frequency.exponentialRampToValueAtTime(1600, now + duration);
+    filter.Q.setValueAtTime(1.1, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(now);
+
+    // Rapid glittering high-pitched arcane spark pings
+    for (let k = 0; k < 4; k += 1) {
+      const f = 920 + Math.random() * 1400;
+      this.tone(f, f * 1.35, 0.045, 'triangle', 0.032, k * 0.065);
+    }
+  }
+
   playSelect(): void {
     this.tone(520, 680, 0.06, 'square', 0.05);
   }
@@ -99,12 +146,13 @@ export class RetroAudio {
     this.tone(130, 65, 0.14, 'triangle', 0.14);
     this.tone(330, 520, 0.09, 'square', 0.06, 0.04);
     this.tone(520, 780, 0.12, 'square', 0.06, 0.1);
+    this.playArcaneCrackle(0.58, 0.09);
   }
 
   playSpell(): void {
     this.tone(440, 1280, 0.18, 'sawtooth', 0.06);
     this.tone(880, 320, 0.2, 'triangle', 0.07, 0.08);
-    this.noise(0.14, 0.05, 0.06);
+    this.playArcaneCrackle(0.68, 0.11);
   }
 
   playRelic(): void {
@@ -112,6 +160,7 @@ export class RetroAudio {
     this.tone(659.25, 659.25, 0.08, 'square', 0.06, 0.07);
     this.tone(783.99, 783.99, 0.1, 'square', 0.06, 0.14);
     this.tone(1046.5, 1046.5, 0.18, 'triangle', 0.09, 0.21);
+    this.playArcaneCrackle(0.52, 0.08);
   }
 
   playAttack(isRanged: boolean): void {
