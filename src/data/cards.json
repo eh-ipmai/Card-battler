@@ -17,6 +17,7 @@
       },
       "art_asset": "assets/cards/fire_001.jpg",
       "sprite_sheet": "assets/sprites/fire_001_sheet.png",
+      "motion_profile": "stalk",
       "animation_cue": "pixel_flame_dash",
       "flavor_text": "Strikes before the smoke even clears."
     },
@@ -37,6 +38,7 @@
       },
       "art_asset": "assets/cards/fire_002.jpg",
       "sprite_sheet": "assets/sprites/fire_002_sheet.png",
+      "motion_profile": "breathe",
       "animation_cue": "pixel_fire_arrow",
       "flavor_text": "Looses blazing bolts from safely behind the front line."
     },
@@ -57,6 +59,7 @@
       },
       "art_asset": "assets/cards/fire_003.jpg",
       "sprite_sheet": "assets/sprites/fire_003_sheet.png",
+      "motion_profile": "heavy",
       "animation_cue": "pixel_lava_charge",
       "flavor_text": "Tramples straight through weak shields."
     },
@@ -115,6 +118,7 @@
       },
       "art_asset": "assets/cards/tech_001.jpg",
       "sprite_sheet": "assets/sprites/tech_001_sheet.png",
+      "motion_profile": "heavy",
       "animation_cue": "pixel_shield_clang",
       "flavor_text": "Bolted down to block every path."
     },
@@ -135,6 +139,7 @@
       },
       "art_asset": "assets/cards/tech_002.jpg",
       "sprite_sheet": "assets/sprites/tech_002_sheet.png",
+      "motion_profile": "hover",
       "animation_cue": "pixel_radar_ping",
       "flavor_text": "Scans the arena and relays fresh blueprints."
     },
@@ -174,6 +179,7 @@
       },
       "art_asset": "assets/cards/shadow_001.jpg",
       "sprite_sheet": "assets/sprites/shadow_001_sheet.png",
+      "motion_profile": "stalk",
       "animation_cue": "pixel_shadow_burst",
       "flavor_text": "Leaves a parting curse when banished."
     },
@@ -194,6 +200,7 @@
       },
       "art_asset": "assets/cards/water_001.jpg",
       "sprite_sheet": "assets/sprites/water_001_sheet.png",
+      "motion_profile": "breathe",
       "animation_cue": "pixel_bubble_wall",
       "flavor_text": "Small shell, stubborn stance."
     },
@@ -214,6 +221,7 @@
       },
       "art_asset": "assets/cards/water_002.png",
       "sprite_sheet": "assets/sprites/water_002_sheet.png",
+      "motion_profile": "breathe",
       "animation_cue": "pixel_ice_lance",
       "flavor_text": "Never steps into melee range."
     },
@@ -253,6 +261,7 @@
       },
       "art_asset": "assets/cards/nature_001.png",
       "sprite_sheet": "assets/sprites/nature_001_sheet.png",
+      "motion_profile": "heavy",
       "animation_cue": "pixel_vine_slam",
       "flavor_text": "Rooted deep into the arena stones."
     },
@@ -273,6 +282,7 @@
       },
       "art_asset": "assets/cards/nature_002.png",
       "sprite_sheet": "assets/sprites/nature_002_sheet.png",
+      "motion_profile": "heavy",
       "animation_cue": "pixel_timber_crush",
       "flavor_text": "Its swing shakes the whole battlefield."
     },
@@ -293,6 +303,7 @@
       },
       "art_asset": "assets/cards/nature_003.png",
       "sprite_sheet": "assets/sprites/nature_003_sheet.png",
+      "motion_profile": "breathe",
       "animation_cue": "pixel_leaf_heal",
       "flavor_text": "Restores its Mage as soon as it blooms."
     },
@@ -351,6 +362,7 @@
       },
       "art_asset": "assets/cards/water_004.png",
       "sprite_sheet": "assets/sprites/water_004_sheet.png",
+      "motion_profile": "hover",
       "animation_cue": "pixel_bolt_zip",
       "flavor_text": "Darts in like summer lightning."
     }

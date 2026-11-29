@@ -32,6 +32,8 @@ export interface CardEffect {
   value: number | null;
 }
 
+export type MotionProfile = 'breathe' | 'hover' | 'stalk' | 'heavy';
+
 export interface CardDefinition {
   id: string;
   name: string;
@@ -44,7 +46,9 @@ export interface CardDefinition {
   trigger: CardTrigger;
   effect: CardEffect;
   art_asset: string;
+  standee_asset?: string | null;
   sprite_sheet?: string | null;
+  motion_profile?: MotionProfile;
   animation_cue: string;
   flavor_text: string;
 }

@@ -1,40 +1,178 @@
 import { Faction } from '../engine/types';
 
-const FACTION_COLORS: Record<Faction, string> = {
-  Fire: '#ff5d2e',
-  Water: '#38a8ff',
-  Nature: '#42e368',
-  Tech: '#ffbf2e',
-  Shadow: '#b066ff',
+interface Palette {
+  primary: string;
+  secondary: string;
+  core: string;
+}
+
+const FACTION_PALETTE: Record<Faction, Palette> = {
+  Fire: { primary: '#ff5a1f', secondary: '#ffb703', core: '#fff3b0' },
+  Water: { primary: '#22a7ff', secondary: '#7ce8ff', core: '#e6fcff' },
+  Nature: { primary: '#2fd657', secondary: '#a8ff60', core: '#f0ffd6' },
+  Tech: { primary: '#ffb81c', secondary: '#38f2ff', core: '#ffffff' },
+  Shadow: { primary: '#9d4edd', secondary: '#ff4df2', core: '#f8d7ff' },
 };
 
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  alpha: number;
+  life: number;
+  maxLife: number;
+  gravity: number;
+  drag: number;
+  shape: 'circle' | 'shard' | 'diamond';
+  rot: number;
+  vrot: number;
+  glow: boolean;
+}
+
+interface ShockwaveRing {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  color: string;
+  lineWidth: number;
+  life: number;
+  maxLife: number;
+}
+
+interface SlashArc {
+  x: number;
+  y: number;
+  angle: number;
+  radius: number;
+  color: string;
+  core: string;
+  life: number;
+  maxLife: number;
+}
+
+interface LightningBolt {
+  points: { x: number; y: number }[];
+  color: string;
+  life: number;
+  maxLife: number;
+}
+
+interface Projectile {
+  fromX: number;
+  fromY: number;
+  ctrlX: number;
+  ctrlY: number;
+  toX: number;
+  toY: number;
+  elapsed: number;
+  duration: number;
+  palette: Palette;
+}
+
+export interface TrackedUnitAura {
+  el: Element;
+  faction: Faction;
+  hasGuard: boolean;
+}
+
 /**
- * Purely visual VFX & pixel particle layer driven exclusively by EventBus hooks.
- * Never calculates damage or modifies game state.
+ * 60fps HTML5 Canvas + DOM overlay VFX engine inspired by Slay the Spire.
+ * Driven strictly by Rules Engine EventBus hooks; never mutates game state.
  */
 export class VfxLayer {
   private stage: HTMLElement;
+  private canvas: HTMLCanvasElement;
+  private ctx: CanvasRenderingContext2D | null;
   private activeTimers = new Set<number>();
+
+  private particles: Particle[] = [];
+  private rings: ShockwaveRing[] = [];
+  private slashes: SlashArc[] = [];
+  private bolts: LightningBolt[] = [];
+  private projectiles: Projectile[] = [];
+  private trackedUnits: TrackedUnitAura[] = [];
+
+  private rafId: number | null = null;
+  private lastTimestamp = 0;
+  private auraAccumulator = 0;
+  private hitStopMs = 0;
+  private boundResize: () => void;
 
   constructor(container: HTMLElement) {
     this.stage = document.createElement('div');
     this.stage.className = 'vfx-stage';
     this.stage.setAttribute('aria-hidden', 'true');
+
+    this.canvas = document.createElement('canvas');
+    this.canvas.className = 'vfx-canvas';
+    this.stage.appendChild(this.canvas);
+    this.ctx = this.canvas.getContext('2d');
+
     container.appendChild(this.stage);
+
+    this.boundResize = () => this.resizeCanvas();
+    window.addEventListener('resize', this.boundResize);
+    this.resizeCanvas();
+    this.startLoop();
   }
 
-  attachTo(container: HTMLElement): void {
-    if (this.stage.parentElement !== container) {
-      container.appendChild(this.stage);
-    }
+  syncUnitAuras(units: TrackedUnitAura[]): void {
+    this.trackedUnits = units;
   }
 
   destroy(): void {
+    if (this.rafId !== null) {
+      window.cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    window.removeEventListener('resize', this.boundResize);
     for (const id of this.activeTimers) {
       window.clearTimeout(id);
     }
     this.activeTimers.clear();
+    this.particles = [];
+    this.rings = [];
+    this.slashes = [];
+    this.bolts = [];
+    this.projectiles = [];
+    this.trackedUnits = [];
     this.stage.remove();
+  }
+
+  private resizeCanvas(): void {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    this.canvas.width = Math.max(1, Math.floor(w * dpr));
+    this.canvas.height = Math.max(1, Math.floor(h * dpr));
+    this.canvas.style.width = `${w}px`;
+    this.canvas.style.height = `${h}px`;
+    if (this.ctx) {
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  private startLoop(): void {
+    this.lastTimestamp = performance.now();
+    const tick = (now: number) => {
+      const rawDt = Math.min(0.05, Math.max(0.001, (now - this.lastTimestamp) / 1000));
+      this.lastTimestamp = now;
+
+      if (this.hitStopMs > 0) {
+        this.hitStopMs = Math.max(0, this.hitStopMs - rawDt * 1000);
+        this.renderCanvas();
+      } else {
+        this.update(rawDt);
+        this.renderCanvas();
+      }
+
+      this.rafId = window.requestAnimationFrame(tick);
+    };
+    this.rafId = window.requestAnimationFrame(tick);
   }
 
   private schedule(fn: () => void, ms: number): void {
@@ -51,6 +189,359 @@ export class VfxLayer {
       x: rect.left + rect.width / 2,
       y: rect.top + rect.height / 2,
     };
+  }
+
+  private pushParticle(p: Particle): void {
+    if (this.particles.length >= 260) {
+      this.particles.shift();
+    }
+    this.particles.push(p);
+  }
+
+  private emitAmbientAuras(dt: number): void {
+    this.auraAccumulator += dt;
+    if (this.auraAccumulator < 0.085) {
+      return;
+    }
+    this.auraAccumulator = 0;
+
+    for (const unit of this.trackedUnits) {
+      if (!unit.el.isConnected) continue;
+      const rect = unit.el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+
+      const palette = FACTION_PALETTE[unit.faction];
+      const cx = rect.left + rect.width * (0.2 + Math.random() * 0.6);
+      const cy = rect.top + rect.height * (0.35 + Math.random() * 0.45);
+
+      if (unit.faction === 'Tech' && Math.random() < 0.45) {
+        this.spawnMiniLightning(
+          rect.left + rect.width * 0.2,
+          rect.top + rect.height * (0.25 + Math.random() * 0.35),
+          rect.left + rect.width * 0.8,
+          rect.top + rect.height * (0.25 + Math.random() * 0.35),
+          palette.secondary
+        );
+      }
+
+      const isShadow = unit.faction === 'Shadow';
+      const isWater = unit.faction === 'Water';
+
+      this.pushParticle({
+        x: cx,
+        y: cy,
+        vx: (Math.random() - 0.5) * (isShadow ? 28 : 18),
+        vy: isWater ? -18 - Math.random() * 20 : -28 - Math.random() * 34,
+        size: isShadow ? 4 + Math.random() * 4 : 2.5 + Math.random() * 3,
+        color: Math.random() < 0.55 ? palette.primary : palette.secondary,
+        alpha: 0.9,
+        life: 0,
+        maxLife: 0.55 + Math.random() * 0.45,
+        gravity: isWater ? 10 : -14,
+        drag: 0.96,
+        shape: unit.faction === 'Water' || unit.faction === 'Nature' ? 'diamond' : 'circle',
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 4,
+        glow: true,
+      });
+
+      if (unit.hasGuard && Math.random() < 0.35) {
+        this.pushParticle({
+          x: rect.left + rect.width * (0.15 + Math.random() * 0.7),
+          y: rect.bottom - 14,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -22 - Math.random() * 14,
+          size: 3,
+          color: '#ffd24a',
+          alpha: 0.95,
+          life: 0,
+          maxLife: 0.5,
+          gravity: 0,
+          drag: 0.95,
+          shape: 'diamond',
+          rot: 0,
+          vrot: 3,
+          glow: true,
+        });
+      }
+    }
+  }
+
+  private spawnMiniLightning(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    color: string
+  ): void {
+    const segments = 5;
+    const pts: { x: number; y: number }[] = [{ x: x0, y: y0 }];
+    for (let i = 1; i < segments; i += 1) {
+      const t = i / segments;
+      pts.push({
+        x: x0 + (x1 - x0) * t + (Math.random() - 0.5) * 14,
+        y: y0 + (y1 - y0) * t + (Math.random() - 0.5) * 14,
+      });
+    }
+    pts.push({ x: x1, y: y1 });
+    this.bolts.push({ points: pts, color, life: 0, maxLife: 0.14 });
+  }
+
+  private update(dt: number): void {
+    this.emitAmbientAuras(dt);
+
+    // Update particles
+    for (let i = this.particles.length - 1; i >= 0; i -= 1) {
+      const p = this.particles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+      p.vx *= p.drag;
+      p.vy *= p.drag;
+      p.vy += p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
+      p.alpha = 1 - p.life / p.maxLife;
+    }
+
+    // Update shockwave rings
+    for (let i = this.rings.length - 1; i >= 0; i -= 1) {
+      const r = this.rings[i];
+      r.life += dt;
+      if (r.life >= r.maxLife) {
+        this.rings.splice(i, 1);
+        continue;
+      }
+      const progress = r.life / r.maxLife;
+      const eased = 1 - Math.pow(1 - progress, 3);
+      r.radius = r.maxRadius * eased;
+    }
+
+    // Update melee slash arcs
+    for (let i = this.slashes.length - 1; i >= 0; i -= 1) {
+      const s = this.slashes[i];
+      s.life += dt;
+      if (s.life >= s.maxLife) {
+        this.slashes.splice(i, 1);
+      }
+    }
+
+    // Update lightning bolts
+    for (let i = this.bolts.length - 1; i >= 0; i -= 1) {
+      const b = this.bolts[i];
+      b.life += dt;
+      if (b.life >= b.maxLife) {
+        this.bolts.splice(i, 1);
+      }
+    }
+
+    // Update arcing ranged projectiles
+    for (let i = this.projectiles.length - 1; i >= 0; i -= 1) {
+      const proj = this.projectiles[i];
+      proj.elapsed += dt;
+      const t = Math.min(1, proj.elapsed / proj.duration);
+      const inv = 1 - t;
+      const x =
+        inv * inv * proj.fromX +
+        2 * inv * t * proj.ctrlX +
+        t * t * proj.toX;
+      const y =
+        inv * inv * proj.fromY +
+        2 * inv * t * proj.ctrlY +
+        t * t * proj.toY;
+
+      // Dense glowing particle trail
+      for (let k = 0; k < 3; k += 1) {
+        this.pushParticle({
+          x: x + (Math.random() - 0.5) * 6,
+          y: y + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 45,
+          vy: (Math.random() - 0.5) * 45,
+          size: 3 + Math.random() * 4,
+          color: k === 0 ? proj.palette.core : proj.palette.primary,
+          alpha: 1,
+          life: 0,
+          maxLife: 0.24 + Math.random() * 0.14,
+          gravity: 20,
+          drag: 0.92,
+          shape: 'diamond',
+          rot: Math.random() * Math.PI,
+          vrot: 6,
+          glow: true,
+        });
+      }
+
+      if (t >= 1) {
+        this.spawnImpactBurst(proj.toX, proj.toY, proj.palette, 22);
+        this.projectiles.splice(i, 1);
+      }
+    }
+  }
+
+  private renderCanvas(): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    // Additive glow effects
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (const r of this.rings) {
+      const alpha = Math.max(0, 1 - r.life / r.maxLife);
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = r.color;
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.lineWidth = r.lineWidth * alpha;
+      ctx.stroke();
+    }
+
+    for (const s of this.slashes) {
+      const t = s.life / s.maxLife;
+      const alpha = Math.max(0, 1 - t);
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.angle);
+      const sweep = Math.PI * 0.85;
+      const start = -sweep / 2 + t * 0.35;
+      const end = start + sweep * (1 - t * 0.3);
+
+      // Outer elemental glow arc
+      ctx.beginPath();
+      ctx.arc(0, 0, s.radius, start, end);
+      ctx.strokeStyle = s.color;
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.lineWidth = 14 * alpha;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // White-hot blade core
+      ctx.beginPath();
+      ctx.arc(0, 0, s.radius, start + 0.08, end - 0.08);
+      ctx.strokeStyle = s.core;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 5 * alpha;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const b of this.bolts) {
+      const alpha = Math.max(0, 1 - b.life / b.maxLife);
+      ctx.beginPath();
+      b.points.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.strokeStyle = b.color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    // Active projectiles
+    for (const proj of this.projectiles) {
+      const t = Math.min(1, proj.elapsed / proj.duration);
+      const inv = 1 - t;
+      const x =
+        inv * inv * proj.fromX +
+        2 * inv * t * proj.ctrlX +
+        t * t * proj.toX;
+      const y =
+        inv * inv * proj.fromY +
+        2 * inv * t * proj.ctrlY +
+        t * t * proj.toY;
+
+      ctx.beginPath();
+      ctx.arc(x, y, 11, 0, Math.PI * 2);
+      ctx.fillStyle = proj.palette.primary;
+      ctx.globalAlpha = 0.85;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = proj.palette.core;
+      ctx.globalAlpha = 1;
+      ctx.fill();
+    }
+
+    // Particles
+    for (const p of this.particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.fillStyle = p.color;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'diamond') {
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size * 1.3);
+        ctx.lineTo(p.size * 0.9, 0);
+        ctx.lineTo(0, p.size * 1.3);
+        ctx.lineTo(-p.size * 0.9, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.size, -p.size * 0.6, p.size * 2, p.size * 1.2);
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  private spawnImpactBurst(
+    x: number,
+    y: number,
+    palette: Palette,
+    count: number
+  ): void {
+    this.rings.push({
+      x,
+      y,
+      radius: 8,
+      maxRadius: 72,
+      color: palette.secondary,
+      lineWidth: 6,
+      life: 0,
+      maxLife: 0.34,
+    });
+    for (let i = 0; i < count; i += 1) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const speed = 110 + Math.random() * 220;
+      this.pushParticle({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 2.5 + Math.random() * 4,
+        color:
+          i % 3 === 0
+            ? palette.core
+            : i % 2 === 0
+              ? palette.primary
+              : palette.secondary,
+        alpha: 1,
+        life: 0,
+        maxLife: 0.38 + Math.random() * 0.3,
+        gravity: 240,
+        drag: 0.93,
+        shape: i % 2 === 0 ? 'shard' : 'diamond',
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 12,
+        glow: true,
+      });
+    }
   }
 
   screenShake(heavy = false): void {
@@ -71,63 +562,99 @@ export class VfxLayer {
     if (!targetEl) return;
     const { x, y } = this.getCenter(targetEl);
 
-    targetEl.classList.remove('vfx-hit-flash');
-    void (targetEl as HTMLElement).offsetWidth;
-    targetEl.classList.add('vfx-hit-flash');
-    this.schedule(() => targetEl.classList.remove('vfx-hit-flash'), 280);
+    // Hit-stop punch on big or lethal blows!
+    if (isLethal || amount >= 4) {
+      this.hitStopMs = isLethal ? 65 : 42;
+    }
+
+    const rig = targetEl.querySelector('.unit-standee-rig') ?? targetEl;
+    rig.classList.remove('vfx-hit-flash');
+    void (rig as HTMLElement).offsetWidth;
+    rig.classList.add('vfx-hit-flash');
+    this.schedule(() => rig.classList.remove('vfx-hit-flash'), 300);
 
     const popup = document.createElement('div');
-    popup.className = `vfx-dmg-popup ${isLethal ? 'lethal' : ''}`;
+    popup.className = `vfx-dmg-popup ${isLethal ? 'lethal' : amount >= 4 ? 'heavy' : ''}`;
     popup.textContent = isLethal ? `KO! -${amount}` : `-${amount}`;
-    popup.style.left = `${x}px`;
-    popup.style.top = `${y - 10}px`;
+    popup.style.left = `${x + (Math.random() - 0.5) * 16}px`;
+    popup.style.top = `${y - 16}px`;
     this.stage.appendChild(popup);
 
-    this.schedule(() => popup.remove(), 820);
+    this.rings.push({
+      x,
+      y,
+      radius: 10,
+      maxRadius: isLethal ? 90 : 54,
+      color: isLethal ? '#ffd24a' : '#ff4757',
+      lineWidth: isLethal ? 8 : 5,
+      life: 0,
+      maxLife: 0.3,
+    });
+
+    this.schedule(() => popup.remove(), 900);
     this.screenShake(isLethal || amount >= 4);
   }
 
   spawnSummonBurst(targetEl: Element | null, faction: Faction): void {
     if (!targetEl) return;
     const { x, y } = this.getCenter(targetEl);
-    const color = FACTION_COLORS[faction];
+    const palette = FACTION_PALETTE[faction];
 
-    // Vertical elemental summon beam
     const beam = document.createElement('div');
     beam.className = 'vfx-summon-beam';
     beam.style.left = `${x}px`;
     beam.style.top = `${y}px`;
-    beam.style.background = `linear-gradient(180deg, transparent 0%, ${color} 45%, #ffffff 75%, ${color} 100%)`;
+    beam.style.background = `linear-gradient(180deg, transparent 0%, ${palette.primary} 45%, ${palette.core} 75%, ${palette.primary} 100%)`;
     this.stage.appendChild(beam);
-    this.schedule(() => beam.remove(), 420);
+    this.schedule(() => beam.remove(), 440);
 
-    // Expanding summon rune ring
-    const ring = document.createElement('div');
-    ring.className = 'vfx-summon-ring';
-    ring.style.left = `${x}px`;
-    ring.style.top = `${y}px`;
-    ring.style.borderColor = color;
-    this.stage.appendChild(ring);
-    this.schedule(() => ring.remove(), 460);
+    this.rings.push({
+      x,
+      y,
+      radius: 6,
+      maxRadius: 96,
+      color: palette.primary,
+      lineWidth: 7,
+      life: 0,
+      maxLife: 0.45,
+    });
+    this.rings.push({
+      x,
+      y,
+      radius: 4,
+      maxRadius: 60,
+      color: palette.core,
+      lineWidth: 4,
+      life: 0,
+      maxLife: 0.35,
+    });
 
-    // Bouncy materialize animation on the live sprite standing on the card
-    const spriteRig = targetEl.querySelector('.unit-sprite-rig');
-    if (spriteRig) {
-      spriteRig.classList.remove('vfx-summon-drop');
-      void (spriteRig as HTMLElement).offsetWidth;
-      spriteRig.classList.add('vfx-summon-drop');
-      this.schedule(() => spriteRig.classList.remove('vfx-summon-drop'), 520);
+    this.spawnImpactBurst(x, y, palette, 28);
+
+    const rig = targetEl.querySelector('.unit-standee-rig');
+    if (rig) {
+      rig.classList.remove('vfx-summon-drop');
+      void (rig as HTMLElement).offsetWidth;
+      rig.classList.add('vfx-summon-drop');
+      this.schedule(() => rig.classList.remove('vfx-summon-drop'), 540);
     }
-
-    this.spawnPixelSparks(x, y, color, 14);
   }
 
   spawnShatterBurst(targetEl: Element | null, faction: Faction = 'Fire'): void {
     if (!targetEl) return;
     const { x, y } = this.getCenter(targetEl);
-    const color = FACTION_COLORS[faction];
-    this.spawnPixelSparks(x, y, color, 18);
-    this.spawnPixelSparks(x, y, '#ffffff', 6);
+    const palette = FACTION_PALETTE[faction];
+    this.spawnImpactBurst(x, y, palette, 34);
+    this.rings.push({
+      x,
+      y,
+      radius: 10,
+      maxRadius: 115,
+      color: '#ffffff',
+      lineWidth: 6,
+      life: 0,
+      maxLife: 0.38,
+    });
   }
 
   spawnAttackEffect(
@@ -139,80 +666,86 @@ export class VfxLayer {
     if (!attackerEl || !targetEl) return;
     const from = this.getCenter(attackerEl);
     const to = this.getCenter(targetEl);
-    const color = FACTION_COLORS[faction];
+    const palette = FACTION_PALETTE[faction];
 
     if (isRanged) {
-      const bolt = document.createElement('div');
-      bolt.className = 'vfx-projectile';
-      bolt.style.left = `${from.x}px`;
-      bolt.style.top = `${from.y}px`;
-      bolt.style.background = color;
-      bolt.style.boxShadow = `0 0 0 2px #fff, 0 0 12px ${color}`;
-      bolt.style.setProperty('--dx', `${to.x - from.x}px`);
-      bolt.style.setProperty('--dy', `${to.y - from.y}px`);
-      this.stage.appendChild(bolt);
-      this.schedule(() => bolt.remove(), 260);
-    } else {
-      const dx = (to.x - from.x) * 0.55;
-      const dy = (to.y - from.y) * 0.55;
-      const slash = document.createElement('div');
-      slash.className = 'vfx-melee-slash';
-      slash.style.left = `${to.x}px`;
-      slash.style.top = `${to.y}px`;
-      slash.style.borderColor = color;
-      this.stage.appendChild(slash);
+      const midX = (from.x + to.x) / 2;
+      const midY = Math.min(from.y, to.y) - 65;
+      this.projectiles.push({
+        fromX: from.x,
+        fromY: from.y,
+        ctrlX: midX,
+        ctrlY: midY,
+        toX: to.x,
+        toY: to.y,
+        elapsed: 0,
+        duration: 0.24,
+        palette,
+      });
 
-      // Lunge the standing animated sprite right off its card pedestal!
-      const spriteRig = (attackerEl.querySelector('.unit-sprite-rig') ??
+      const rig = (attackerEl.querySelector('.unit-standee-rig') ??
         attackerEl) as HTMLElement;
-      spriteRig.style.setProperty('--lunge-x', `${dx}px`);
-      spriteRig.style.setProperty('--lunge-y', `${dy}px`);
-      spriteRig.classList.add('vfx-lunge');
-      this.schedule(() => {
-        spriteRig.classList.remove('vfx-lunge');
-        slash.remove();
-      }, 280);
+      rig.classList.add('vfx-recoil');
+      this.schedule(() => rig.classList.remove('vfx-recoil'), 240);
+    } else {
+      const dx = (to.x - from.x) * 0.62;
+      const dy = (to.y - from.y) * 0.62;
+      const angle = Math.atan2(to.y - from.y, to.x - from.x);
+
+      const rig = (attackerEl.querySelector('.unit-standee-rig') ??
+        attackerEl) as HTMLElement;
+      rig.style.setProperty('--lunge-x', `${dx}px`);
+      rig.style.setProperty('--lunge-y', `${dy}px`);
+      rig.classList.add('vfx-lunge');
+      this.schedule(() => rig.classList.remove('vfx-lunge'), 320);
+
+      // Sweeping double-arc weapon slash on target!
+      this.slashes.push({
+        x: to.x,
+        y: to.y,
+        angle: angle - 0.4,
+        radius: 56,
+        color: palette.primary,
+        core: palette.core,
+        life: 0,
+        maxLife: 0.28,
+      });
+      this.slashes.push({
+        x: to.x,
+        y: to.y,
+        angle: angle + 0.8,
+        radius: 44,
+        color: palette.secondary,
+        core: '#ffffff',
+        life: 0,
+        maxLife: 0.24,
+      });
+      this.spawnImpactBurst(to.x, to.y, palette, 20);
     }
   }
 
   spawnSpellBanner(spellName: string, faction: Faction): void {
+    const palette = FACTION_PALETTE[faction];
     const banner = document.createElement('div');
     banner.className = 'vfx-center-banner spell';
-    banner.style.borderColor = FACTION_COLORS[faction];
-    banner.innerHTML = `<span class="vfx-banner-tag">[ SPELL CAST ]</span><strong>${spellName.toUpperCase()}!</strong>`;
+    banner.style.borderColor = palette.primary;
+    banner.innerHTML = `<span class="vfx-banner-tag">✦ SPELL UNLEASHED ✦</span><strong>${spellName.toUpperCase()}!</strong>`;
     this.stage.appendChild(banner);
-    this.schedule(() => banner.remove(), 950);
+    this.schedule(() => banner.remove(), 980);
+
+    this.spawnImpactBurst(
+      window.innerWidth / 2,
+      window.innerHeight * 0.46,
+      palette,
+      36
+    );
   }
 
   spawnTurnBanner(mageName: string, turnNumber: number): void {
     const banner = document.createElement('div');
     banner.className = 'vfx-center-banner turn';
-    banner.innerHTML = `<span class="vfx-banner-tag">[ SYSTEM // TURN ${turnNumber} ]</span><strong>${mageName.toUpperCase()}'S TURN</strong>`;
+    banner.innerHTML = `<span class="vfx-banner-tag">TURN ${turnNumber}</span><strong>${mageName.toUpperCase()}'S TURN</strong>`;
     this.stage.appendChild(banner);
     this.schedule(() => banner.remove(), 1050);
-  }
-
-  private spawnPixelSparks(
-    x: number,
-    y: number,
-    color: string,
-    count: number
-  ): void {
-    for (let i = 0; i < count; i += 1) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-      const dist = 28 + Math.random() * 54;
-      const dx = Math.cos(angle) * dist;
-      const dy = Math.sin(angle) * dist;
-
-      const p = document.createElement('div');
-      p.className = 'vfx-pixel-spark';
-      p.style.left = `${x}px`;
-      p.style.top = `${y}px`;
-      p.style.background = color;
-      p.style.setProperty('--dx', `${dx}px`);
-      p.style.setProperty('--dy', `${dy}px`);
-      this.stage.appendChild(p);
-      this.schedule(() => p.remove(), 520);
-    }
   }
 }

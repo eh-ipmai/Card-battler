@@ -128,6 +128,7 @@ export class ArenaUI {
 
     this.render();
     this.syncEntityMeta();
+    this.syncCanvasAuras();
   }
 
   destroy(): void {
@@ -138,6 +139,27 @@ export class ArenaUI {
     }
     this.unsubscribers = [];
     this.vfx.destroy();
+  }
+
+  private syncCanvasAuras(): void {
+    const state = this.engine.getState();
+    const tracked: { el: Element; faction: Faction; hasGuard: boolean }[] = [];
+    for (const pid of ['p1', 'p2'] as PlayerId[]) {
+      state.players[pid].arena.forEach((creature, slotIndex) => {
+        if (!creature) return;
+        const slotEl = this.root.querySelector(
+          `[data-action="tap-slot"][data-player="${pid}"][data-slot="${slotIndex}"]`
+        );
+        if (slotEl) {
+          tracked.push({
+            el: slotEl,
+            faction: creature.card.faction,
+            hasGuard: creature.keywords.includes('Guard'),
+          });
+        }
+      });
+    }
+    this.vfx.syncUnitAuras(tracked);
   }
 
   private syncEntityMeta(): void {
@@ -306,6 +328,7 @@ export class ArenaUI {
 
   private renderAndPlayVfx(): void {
     this.render();
+    this.syncCanvasAuras();
     this.flushPendingVfx();
     this.syncEntityMeta();
   }
@@ -994,12 +1017,17 @@ export class ArenaUI {
             </div>
           </div>
 
-          <div class="rpg-meter mana">
-            <div class="rpg-meter-head">
-              <span>✦ MP</span>
+          <div class="energy-orb-wrap" title="Mana (${mage.current_mana}/${mage.max_mana})">
+            <div class="energy-orb">
               <span>${mage.current_mana}/${mage.max_mana}</span>
             </div>
-            <div class="mana-pips">${manaPips}</div>
+            <div class="rpg-meter mana">
+              <div class="rpg-meter-head">
+                <span>✦ MANA</span>
+                <span>${mage.current_mana}/${mage.max_mana}</span>
+              </div>
+              <div class="mana-pips">${manaPips}</div>
+            </div>
           </div>
 
           ${handSummary}
@@ -1055,9 +1083,11 @@ export class ArenaUI {
 
     const atkBuffed = creature.current_attack > (creature.card.attack ?? 0);
     const hpBuffed = creature.max_health > (creature.card.health ?? 0);
-    const spriteUrl = creature.card.sprite_sheet
-      ? assetUrl(creature.card.sprite_sheet)
-      : null;
+    const hasTransparentStandee = Boolean(creature.card.standee_asset);
+    const standeeUrl = assetUrl(
+      creature.card.standee_asset || creature.card.art_asset
+    );
+    const motionProfile = creature.card.motion_profile ?? 'breathe';
 
     return `
       <button
@@ -1071,35 +1101,30 @@ export class ArenaUI {
         aria-label="${escapeHtml(creature.card.name)} ${creature.current_attack} attack ${creature.current_health} health"
       >
         <div class="unit-card-pedestal faction-${creature.card.faction}">
-          <div
-            class="pedestal-card-inlay"
-            style="background-image: url('${escapeHtml(assetUrl(creature.card.art_asset))}');"
-          ></div>
           <div class="pedestal-rune-ring"></div>
         </div>
 
-        <div class="unit-sprite-rig">
+        <div class="unit-standee-rig motion-${motionProfile}">
           ${
             creature.summoning_sickness
               ? `<span class="sprite-zzz" aria-hidden="true">Z z</span>`
               : ''
           }
-          <div class="unit-aura-motes faction-motes-${creature.card.faction}" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
           ${
-            spriteUrl
-              ? `<div
-                   class="unit-sprite-anim"
-                   style="background-image: url('${escapeHtml(spriteUrl)}');"
-                   role="img"
-                   aria-label="${escapeHtml(creature.card.name)} animated sprite"
-                 ></div>`
-              : `<img
-                   class="unit-sprite-fallback"
-                   src="${escapeHtml(assetUrl(creature.card.art_asset))}"
+            hasTransparentStandee
+              ? `<img
+                   class="unit-standee-cutout"
+                   src="${escapeHtml(standeeUrl)}"
                    alt="${escapeHtml(creature.card.name)}"
                  />`
+              : `<div class="unit-standee-crest faction-rim-${creature.card.faction}">
+                   <img
+                     class="unit-standee-art"
+                     src="${escapeHtml(standeeUrl)}"
+                     alt="${escapeHtml(creature.card.name)}"
+                   />
+                   <div class="standee-sheen" aria-hidden="true"></div>
+                 </div>`
           }
           <div class="unit-ground-shadow" aria-hidden="true"></div>
         </div>

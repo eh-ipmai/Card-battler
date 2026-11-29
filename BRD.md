@@ -3,8 +3,8 @@
 ## 1. Product Vision & MVP Scope
 
 - **Core Concept:** A 1v1 browser-based animated tactical card battler where two opposing Mages summon creatures, equip relics, and cast spells into a central arena.
-- **Visual Direction:** **32-bit pixel-dominated aesthetic** (SNES/PS1/GBA era) — crisp nearest-neighbor pixel rendering (`image-rendering: pixelated`), integer-scaled sprites, stepped pixel borders, and snappy hit-flash / particle VFX.
-- **Live Summoned Units:** Cards exist as collectible cards in the Hand; once summoned into an Arena Slot, creatures materialize as **continuously animated 32-bit pixel sprites standing on top of their glowing elemental card pedestal** (idle animations, summoning beam entrance, attack lunges/projectiles, hit recoil, and shatter bursts).
+- **Visual Direction:** **Slay the Spire–inspired LitRPG Dark-Fantasy Aesthetic** — bold, high-contrast illustrated character art, forged-iron & gold card frames, glowing Mana energy orbs, and a **60fps HTML5 `<canvas>` elemental VFX & particle engine** (flickering flames, branching lightning, frost crystals, shadow mist, hit-stop impacts, and sweeping weapon slashes).
+- **Live Summoned Units:** Cards exist as collectible cards in the Hand; once summoned into an Arena Slot, creatures come alive as **animated Living Character Standees standing on top of their glowing elemental rune pedestal** (`breathe`, `hover`, `stalk`, or `heavy` 60fps motion profiles + continuous elemental Canvas particles + attack wind-up/lunge/projectile/shatter animations). Supports plug-and-play transparent character PNGs (`standee_asset`, e.g., kids' drawings or free itch.io packs) or optional multi-frame sprite sheets.
 - **Target Platform & Input:** Browser-first (optimized for **iPad Safari touchscreens** and desktop browsers). All interactions use **tap-to-select, tap-to-target** logic (no drag-and-drop physics).
 - **In-Scope for v1 (MVP):**
   - 1v1 local Pass-and-Play and 1P vs. Rule-Based AI (AI in Milestone 2).
@@ -98,8 +98,9 @@ All cards designed on the kids' worksheets are stored in `src/data/cards.json` u
     "target": "enemy_mage | single_enemy | all_enemies | friendly_creature | self | null",
     "value": 2
   },
-  "art_asset": "assets/cards/fire_001.png",
-  "sprite_sheet": "assets/sprites/fire_001_sheet.png",
+  "art_asset": "assets/cards/fire_001.jpg",
+  "standee_asset": "assets/standees/fire_001.png (optional transparent character cutout)",
+  "motion_profile": "breathe | hover | stalk | heavy",
   "animation_cue": "string (visual direction for VFX)",
   "flavor_text": "string"
 }
