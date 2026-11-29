@@ -60,6 +60,12 @@ describe('cards.json dataset and starter decks', () => {
 
     for (const card of dataset.cards) {
       expect(fs.existsSync(path.resolve('public', card.art_asset))).toBe(true);
+      if (card.type === 'Creature') {
+        expect(card.sprite_sheet).toBeTruthy();
+        expect(
+          fs.existsSync(path.resolve('public', card.sprite_sheet as string))
+        ).toBe(true);
+      }
     }
     expect(fs.existsSync(path.resolve('public/assets/arena_bg.jpg'))).toBe(true);
   });

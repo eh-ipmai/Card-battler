@@ -4,6 +4,7 @@
 
 - **Core Concept:** A 1v1 browser-based animated tactical card battler where two opposing Mages summon creatures, equip relics, and cast spells into a central arena.
 - **Visual Direction:** **32-bit pixel-dominated aesthetic** (SNES/PS1/GBA era) — crisp nearest-neighbor pixel rendering (`image-rendering: pixelated`), integer-scaled sprites, stepped pixel borders, and snappy hit-flash / particle VFX.
+- **Live Summoned Units:** Cards exist as collectible cards in the Hand; once summoned into an Arena Slot, creatures materialize as **continuously animated 32-bit pixel sprites standing on top of their glowing elemental card pedestal** (idle animations, summoning beam entrance, attack lunges/projectiles, hit recoil, and shatter bursts).
 - **Target Platform & Input:** Browser-first (optimized for **iPad Safari touchscreens** and desktop browsers). All interactions use **tap-to-select, tap-to-target** logic (no drag-and-drop physics).
 - **In-Scope for v1 (MVP):**
   - 1v1 local Pass-and-Play and 1P vs. Rule-Based AI (AI in Milestone 2).
@@ -98,6 +99,7 @@ All cards designed on the kids' worksheets are stored in `src/data/cards.json` u
     "value": 2
   },
   "art_asset": "assets/cards/fire_001.png",
+  "sprite_sheet": "assets/sprites/fire_001_sheet.png",
   "animation_cue": "string (visual direction for VFX)",
   "flavor_text": "string"
 }

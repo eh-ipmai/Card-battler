@@ -1055,29 +1055,63 @@ export class ArenaUI {
 
     const atkBuffed = creature.current_attack > (creature.card.attack ?? 0);
     const hpBuffed = creature.max_health > (creature.card.health ?? 0);
+    const spriteUrl = creature.card.sprite_sheet
+      ? assetUrl(creature.card.sprite_sheet)
+      : null;
 
     return `
       <button
-        class="${classes}"
+        class="${classes} is-live-unit ${creature.summoning_sickness ? 'is-sick' : ''} ${
+          isFriendly ? 'facing-friendly' : 'facing-opponent'
+        }"
         data-action="tap-slot"
         data-player="${owner}"
         data-slot="${slotIndex}"
         data-entity-id="${escapeHtml(creature.entity_id)}"
         aria-label="${escapeHtml(creature.card.name)} ${creature.current_attack} attack ${creature.current_health} health"
       >
-        <div>
+        <div class="unit-card-pedestal faction-${creature.card.faction}">
+          <div
+            class="pedestal-card-inlay"
+            style="background-image: url('${escapeHtml(assetUrl(creature.card.art_asset))}');"
+          ></div>
+          <div class="pedestal-rune-ring"></div>
+        </div>
+
+        <div class="unit-sprite-rig">
+          ${
+            creature.summoning_sickness
+              ? `<span class="sprite-zzz" aria-hidden="true">Z z</span>`
+              : ''
+          }
+          <div class="unit-aura-motes faction-motes-${creature.card.faction}" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          ${
+            spriteUrl
+              ? `<div
+                   class="unit-sprite-anim"
+                   style="background-image: url('${escapeHtml(spriteUrl)}');"
+                   role="img"
+                   aria-label="${escapeHtml(creature.card.name)} animated sprite"
+                 ></div>`
+              : `<img
+                   class="unit-sprite-fallback"
+                   src="${escapeHtml(assetUrl(creature.card.art_asset))}"
+                   alt="${escapeHtml(creature.card.name)}"
+                 />`
+          }
+          <div class="unit-ground-shadow" aria-hidden="true"></div>
+        </div>
+
+        ${hasGuard ? `<div class="guard-barrier" aria-hidden="true">🛡 GUARD</div>` : ''}
+
+        <div class="unit-plate">
           <div class="unit-header">
             <span class="unit-name">${escapeHtml(creature.card.name)}</span>
-          </div>
-          <div class="card-art-frame">
-            <img
-              class="card-art-img"
-              src="${escapeHtml(assetUrl(creature.card.art_asset))}"
-              alt="${escapeHtml(creature.card.name)}"
-            />
             ${
               statusLabel
-                ? `<span class="unit-status-chip ${
+                ? `<span class="unit-status-chip inline ${
                     statusLabel === 'READY'
                       ? 'ready'
                       : statusLabel === 'TARGET!'
@@ -1088,10 +1122,10 @@ export class ArenaUI {
             }
           </div>
           ${this.renderKeywordTags(creature.keywords)}
-        </div>
-        <div class="unit-stats-bar">
-          <span class="stat-chip atk ${atkBuffed ? 'buffed' : ''}">⚔ ${creature.current_attack}</span>
-          <span class="stat-chip hp ${hpBuffed ? 'buffed' : ''}">♥ ${creature.current_health}/${creature.max_health}</span>
+          <div class="unit-stats-bar">
+            <span class="stat-chip atk ${atkBuffed ? 'buffed' : ''}">⚔ ${creature.current_attack}</span>
+            <span class="stat-chip hp ${hpBuffed ? 'buffed' : ''}">♥ ${creature.current_health}/${creature.max_health}</span>
+          </div>
         </div>
       </button>
     `;

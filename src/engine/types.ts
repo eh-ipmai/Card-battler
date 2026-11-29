@@ -44,6 +44,7 @@ export interface CardDefinition {
   trigger: CardTrigger;
   effect: CardEffect;
   art_asset: string;
+  sprite_sheet?: string | null;
   animation_cue: string;
   flavor_text: string;
 }

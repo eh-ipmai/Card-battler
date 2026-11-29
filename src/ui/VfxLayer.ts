@@ -92,6 +92,16 @@ export class VfxLayer {
     const { x, y } = this.getCenter(targetEl);
     const color = FACTION_COLORS[faction];
 
+    // Vertical elemental summon beam
+    const beam = document.createElement('div');
+    beam.className = 'vfx-summon-beam';
+    beam.style.left = `${x}px`;
+    beam.style.top = `${y}px`;
+    beam.style.background = `linear-gradient(180deg, transparent 0%, ${color} 45%, #ffffff 75%, ${color} 100%)`;
+    this.stage.appendChild(beam);
+    this.schedule(() => beam.remove(), 420);
+
+    // Expanding summon rune ring
     const ring = document.createElement('div');
     ring.className = 'vfx-summon-ring';
     ring.style.left = `${x}px`;
@@ -100,7 +110,16 @@ export class VfxLayer {
     this.stage.appendChild(ring);
     this.schedule(() => ring.remove(), 460);
 
-    this.spawnPixelSparks(x, y, color, 10);
+    // Bouncy materialize animation on the live sprite standing on the card
+    const spriteRig = targetEl.querySelector('.unit-sprite-rig');
+    if (spriteRig) {
+      spriteRig.classList.remove('vfx-summon-drop');
+      void (spriteRig as HTMLElement).offsetWidth;
+      spriteRig.classList.add('vfx-summon-drop');
+      this.schedule(() => spriteRig.classList.remove('vfx-summon-drop'), 520);
+    }
+
+    this.spawnPixelSparks(x, y, color, 14);
   }
 
   spawnShatterBurst(targetEl: Element | null, faction: Faction = 'Fire'): void {
@@ -134,8 +153,8 @@ export class VfxLayer {
       this.stage.appendChild(bolt);
       this.schedule(() => bolt.remove(), 260);
     } else {
-      const dx = (to.x - from.x) * 0.35;
-      const dy = (to.y - from.y) * 0.35;
+      const dx = (to.x - from.x) * 0.55;
+      const dy = (to.y - from.y) * 0.55;
       const slash = document.createElement('div');
       slash.className = 'vfx-melee-slash';
       slash.style.left = `${to.x}px`;
@@ -143,14 +162,16 @@ export class VfxLayer {
       slash.style.borderColor = color;
       this.stage.appendChild(slash);
 
-      const el = attackerEl as HTMLElement;
-      el.style.setProperty('--lunge-x', `${dx}px`);
-      el.style.setProperty('--lunge-y', `${dy}px`);
-      el.classList.add('vfx-lunge');
+      // Lunge the standing animated sprite right off its card pedestal!
+      const spriteRig = (attackerEl.querySelector('.unit-sprite-rig') ??
+        attackerEl) as HTMLElement;
+      spriteRig.style.setProperty('--lunge-x', `${dx}px`);
+      spriteRig.style.setProperty('--lunge-y', `${dy}px`);
+      spriteRig.classList.add('vfx-lunge');
       this.schedule(() => {
-        el.classList.remove('vfx-lunge');
+        spriteRig.classList.remove('vfx-lunge');
         slash.remove();
-      }, 260);
+      }, 280);
     }
   }
 
