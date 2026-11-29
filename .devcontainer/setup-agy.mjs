@@ -191,8 +191,7 @@ export function configureAuthFromEnv(homeDir, env = process.env, log = console.l
 
   if (configured.length === 0) {
     log(
-      '[agy-setup] No Codespaces auth secret detected (GEMINI_API_KEY / AGY_ADC_AUTH). ' +
-        'Existing Codespace OAuth sessions persist across restarts; for automatic login on brand-new Codespaces, see AGY_SETUP.md.'
+      '[agy-setup] Ready for Google account sign-in (existing Codespace sessions persist automatically across restarts).'
     );
   }
 

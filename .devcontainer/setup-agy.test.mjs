@@ -32,7 +32,7 @@ describe('.devcontainer/devcontainer.json', () => {
     expect(parsed.postCreateCommand.agy).toBe('node .devcontainer/setup-agy.mjs');
     expect(parsed.postStartCommand).toBe('node .devcontainer/setup-agy.mjs');
     expect(parsed.remoteEnv.PATH).toContain('/home/node/.local/bin');
-    expect(parsed.secrets.GEMINI_API_KEY).toBeDefined();
+    expect(parsed.secrets).toBeUndefined();
   });
 });
 

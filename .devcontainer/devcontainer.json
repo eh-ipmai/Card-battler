@@ -9,12 +9,6 @@
       "onAutoForward": "openBrowser"
     }
   },
-  "secrets": {
-    "GEMINI_API_KEY": {
-      "description": "Optional Google AI Studio Gemini API key so Antigravity CLI (agy) starts logged in automatically in every new Codespace.",
-      "documentationUrl": "https://aistudio.google.com/apikey"
-    }
-  },
   "postCreateCommand": {
     "deps": "[ -f package.json ] && npm install || true",
     "agy": "node .devcontainer/setup-agy.mjs"
