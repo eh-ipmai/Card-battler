@@ -8,10 +8,11 @@
       "onAutoForward": "openBrowser"
     }
   },
-  "postCreateCommand": {
-    "npm": "npm install",
-    "agy": "[ -x \"$HOME/.local/bin/agy\" ] || command -v agy >/dev/null 2>&1 || curl -fsSL https://antigravity.google/cli/install.sh | bash"
-  },
+  "postCreateCommand":{                                                                    
+        "deps": "[ -f package.json ] && npm install || true",                                   
+        "agy": "[ -x \"$HOME/.local/bin/agy\" ] || command -v agy >/dev/null 2>&1 || curl -fsSL 
+        https://antigravity.google/cli/install.sh | bash"                                       
+      },
   "remoteEnv": {
     "PATH": "${containerEnv:PATH}:/home/node/.local/bin"
   },
