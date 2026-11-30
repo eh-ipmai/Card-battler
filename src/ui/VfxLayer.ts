@@ -1,4 +1,4 @@
-import { Faction } from '../engine/types';
+import { CardDefinition, Faction } from '../engine/types';
 
 interface Palette {
   primary: string;
@@ -14,6 +14,16 @@ const FACTION_PALETTE: Record<Faction, Palette> = {
   Shadow: { primary: '#9d4edd', secondary: '#ff4df2', core: '#f8d7ff' },
 };
 
+type ParticleShape =
+  | 'circle'
+  | 'shard'
+  | 'diamond'
+  | 'ring'
+  | 'leaf'
+  | 'plus'
+  | 'spark'
+  | 'star';
+
 interface Particle {
   x: number;
   y: number;
@@ -26,7 +36,7 @@ interface Particle {
   maxLife: number;
   gravity: number;
   drag: number;
-  shape: 'circle' | 'shard' | 'diamond';
+  shape: ParticleShape;
   rot: number;
   vrot: number;
   glow: boolean;
@@ -73,6 +83,17 @@ interface CrackleZone {
   tickAccum: number;
 }
 
+type ProjectileStyle =
+  | 'orb'
+  | 'fireball'
+  | 'fire_arrow'
+  | 'ice_lance'
+  | 'shadow_bolt'
+  | 'heal_orb'
+  | 'pierce_lance'
+  | 'mana_wisp'
+  | 'card_draw';
+
 interface Projectile {
   fromX: number;
   fromY: number;
@@ -83,6 +104,53 @@ interface Projectile {
   elapsed: number;
   duration: number;
   palette: Palette;
+  style: ProjectileStyle;
+  onArrive?: () => void;
+}
+
+interface EnergyBeam {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  color: string;
+  core: string;
+  width: number;
+  life: number;
+  maxLife: number;
+}
+
+type RuneKind = 'gear' | 'vines' | 'radar' | 'shield' | 'vortex' | 'crown';
+
+interface SpinningRune {
+  x: number;
+  y: number;
+  radius: number;
+  kind: RuneKind;
+  color: string;
+  secondary: string;
+  life: number;
+  maxLife: number;
+  spin: number;
+}
+
+interface WaveSweep {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  life: number;
+  maxLife: number;
+}
+
+interface TargetingState {
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  color: string;
+  secondary: string;
+  active: boolean;
 }
 
 export interface TrackedUnitAura {
@@ -107,12 +175,28 @@ export class VfxLayer {
   private bolts: LightningBolt[] = [];
   private crackleZones: CrackleZone[] = [];
   private projectiles: Projectile[] = [];
+  private beams: EnergyBeam[] = [];
+  private runes: SpinningRune[] = [];
+  private waves: WaveSweep[] = [];
   private trackedUnits: TrackedUnitAura[] = [];
+
+  private targeting: TargetingState = {
+    fromX: 0,
+    fromY: 0,
+    toX: 0,
+    toY: 0,
+    color: '#3df2ff',
+    secondary: '#ffd454',
+    active: false,
+  };
 
   private rafId: number | null = null;
   private lastTimestamp = 0;
+  private elapsedClock = 0;
   private auraAccumulator = 0;
   private ambientAccumulator = 0;
+  private fireworkAccumulator = 0;
+  private victoryFireworksActive = false;
   private hitStopMs = 0;
   private boundResize: () => void;
 
@@ -138,6 +222,64 @@ export class VfxLayer {
     this.trackedUnits = units;
   }
 
+  setTargetingArc(
+    fromEl: Element | null,
+    toX: number,
+    toY: number,
+    mode: 'attack' | 'spell' | 'summon'
+  ): void {
+    if (!fromEl || !fromEl.isConnected) {
+      this.targeting.active = false;
+      return;
+    }
+    const from = this.getCenter(fromEl);
+    this.targeting.fromX = from.x;
+    this.targeting.fromY = from.y;
+    this.targeting.toX = toX;
+    this.targeting.toY = toY;
+    this.targeting.color =
+      mode === 'attack'
+        ? '#ff4757'
+        : mode === 'spell'
+          ? '#3df2ff'
+          : '#57f074';
+    this.targeting.secondary =
+      mode === 'attack' ? '#ffd454' : '#ffffff';
+    this.targeting.active = true;
+  }
+
+  clearTargetingArc(): void {
+    this.targeting.active = false;
+  }
+
+  startVictoryCelebration(defeatedMageEl: Element | null): void {
+    this.victoryFireworksActive = true;
+    this.fireworkAccumulator = 0.25;
+    if (defeatedMageEl) {
+      const { x, y } = this.getCenter(defeatedMageEl);
+      this.hitStopMs = 85;
+      this.spawnImpactBurst(x, y, FACTION_PALETTE.Fire, 48);
+      this.rings.push({
+        x,
+        y,
+        radius: 12,
+        maxRadius: 170,
+        color: '#ffd454',
+        lineWidth: 9,
+        life: 0,
+        maxLife: 0.65,
+      });
+      this.screenShake(true);
+    }
+    // Immediate celebratory twin fireworks
+    this.launchFirework(window.innerWidth * 0.25, window.innerHeight * 0.32);
+    this.launchFirework(window.innerWidth * 0.75, window.innerHeight * 0.28);
+  }
+
+  stopVictoryCelebration(): void {
+    this.victoryFireworksActive = false;
+  }
+
   destroy(): void {
     if (this.rafId !== null) {
       window.cancelAnimationFrame(this.rafId);
@@ -154,7 +296,12 @@ export class VfxLayer {
     this.bolts = [];
     this.crackleZones = [];
     this.projectiles = [];
+    this.beams = [];
+    this.runes = [];
+    this.waves = [];
     this.trackedUnits = [];
+    this.victoryFireworksActive = false;
+    this.targeting.active = false;
     this.stage.remove();
   }
 
@@ -181,6 +328,7 @@ export class VfxLayer {
         this.hitStopMs = Math.max(0, this.hitStopMs - rawDt * 1000);
         this.renderCanvas();
       } else {
+        this.elapsedClock += rawDt;
         this.update(rawDt);
         this.renderCanvas();
       }
@@ -207,10 +355,50 @@ export class VfxLayer {
   }
 
   private pushParticle(p: Particle): void {
-    if (this.particles.length >= 260) {
+    if (this.particles.length >= 380) {
       this.particles.shift();
     }
     this.particles.push(p);
+  }
+
+  private launchFirework(x: number, y: number): void {
+    const colors = ['#ffd454', '#3df2ff', '#57f074', '#ff6b7a', '#c77dff'];
+    const c1 = colors[Math.floor(Math.random() * colors.length)];
+    const c2 = colors[Math.floor(Math.random() * colors.length)];
+
+    this.rings.push({
+      x,
+      y,
+      radius: 6,
+      maxRadius: 96,
+      color: c1,
+      lineWidth: 5,
+      life: 0,
+      maxLife: 0.55,
+    });
+
+    const count = 28;
+    for (let i = 0; i < count; i += 1) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+      const speed = 90 + Math.random() * 190;
+      this.pushParticle({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 35,
+        size: 3 + Math.random() * 3.2,
+        color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? c1 : c2,
+        alpha: 1,
+        life: 0,
+        maxLife: 0.7 + Math.random() * 0.5,
+        gravity: 165,
+        drag: 0.96,
+        shape: i % 2 === 0 ? 'star' : 'spark',
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 9,
+        glow: true,
+      });
+    }
   }
 
   private emitAmbientAuras(dt: number): void {
@@ -226,8 +414,8 @@ export class VfxLayer {
       if (rect.width === 0 || rect.height === 0) continue;
 
       const palette = FACTION_PALETTE[unit.faction];
-      const cx = rect.left + rect.width * (0.2 + Math.random() * 0.6);
-      const cy = rect.top + rect.height * (0.35 + Math.random() * 0.45);
+      const cx = rect.left + rect.width * (0.18 + Math.random() * 0.64);
+      const cy = rect.top + rect.height * (0.32 + Math.random() * 0.48);
 
       if (unit.faction === 'Tech' && Math.random() < 0.45) {
         this.spawnMiniLightning(
@@ -241,41 +429,50 @@ export class VfxLayer {
 
       const isShadow = unit.faction === 'Shadow';
       const isWater = unit.faction === 'Water';
+      const isNature = unit.faction === 'Nature';
+
+      const shape: ParticleShape = isWater
+        ? 'ring'
+        : isNature
+          ? 'leaf'
+          : unit.faction === 'Tech'
+            ? 'diamond'
+            : 'circle';
 
       this.pushParticle({
         x: cx,
         y: cy,
-        vx: (Math.random() - 0.5) * (isShadow ? 28 : 18),
-        vy: isWater ? -18 - Math.random() * 20 : -28 - Math.random() * 34,
-        size: isShadow ? 4 + Math.random() * 4 : 2.5 + Math.random() * 3,
+        vx: (Math.random() - 0.5) * (isShadow ? 34 : isNature ? 26 : 18),
+        vy: isWater ? -24 - Math.random() * 24 : -26 - Math.random() * 34,
+        size: isShadow ? 4 + Math.random() * 4 : isWater ? 3 + Math.random() * 3.5 : 2.8 + Math.random() * 3,
         color: Math.random() < 0.55 ? palette.primary : palette.secondary,
-        alpha: 0.9,
+        alpha: 0.88,
         life: 0,
-        maxLife: 0.55 + Math.random() * 0.45,
-        gravity: isWater ? 10 : -14,
+        maxLife: 0.6 + Math.random() * 0.5,
+        gravity: isWater ? -8 : isNature ? 14 : -14,
         drag: 0.96,
-        shape: unit.faction === 'Water' || unit.faction === 'Nature' ? 'diamond' : 'circle',
+        shape,
         rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 4,
+        vrot: (Math.random() - 0.5) * 4.5,
         glow: true,
       });
 
-      if (unit.hasGuard && Math.random() < 0.35) {
+      if (unit.hasGuard && Math.random() < 0.4) {
         this.pushParticle({
           x: rect.left + rect.width * (0.15 + Math.random() * 0.7),
           y: rect.bottom - 14,
-          vx: (Math.random() - 0.5) * 10,
-          vy: -22 - Math.random() * 14,
-          size: 3,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -24 - Math.random() * 18,
+          size: 3.4,
           color: '#ffd24a',
           alpha: 0.95,
           life: 0,
-          maxLife: 0.5,
+          maxLife: 0.55,
           gravity: 0,
           drag: 0.95,
-          shape: 'diamond',
+          shape: 'star',
           rot: 0,
-          vrot: 3,
+          vrot: 4,
           glow: true,
         });
       }
@@ -303,7 +500,6 @@ export class VfxLayer {
     pts.push({ x: x1, y: y1 });
     this.bolts.push({ points: pts, color, life: 0, maxLife });
 
-    // Forked arcane sub-branch for authentic electric crackle
     if (Math.random() < 0.65 && pts.length >= 4) {
       const mid = pts[2 + Math.floor(Math.random() * 2)];
       const branchAngle = Math.random() * Math.PI * 2;
@@ -345,7 +541,6 @@ export class VfxLayer {
       }
       z.tickAccum = 0;
 
-      // Perimeter crackle arcs jumping along the played card/slot edges!
       const halfW = z.w * 0.52;
       const halfH = z.h * 0.52;
       const arcCount = intensity > 0.45 ? 2 : 1;
@@ -365,7 +560,6 @@ export class VfxLayer {
         this.spawnMiniLightning(x0, y0, x1, y1, arcColor, 18, 0.13);
       }
 
-      // Sizzling micro-sparks popping off the arcane surface
       const sparkCount = Math.ceil(4 * intensity) + 1;
       for (let s = 0; s < sparkCount; s += 1) {
         const sx = z.x + (Math.random() - 0.5) * z.w * 1.1;
@@ -389,7 +583,7 @@ export class VfxLayer {
           maxLife: 0.22 + Math.random() * 0.24,
           gravity: 120,
           drag: 0.91,
-          shape: s % 2 === 0 ? 'diamond' : 'shard',
+          shape: s % 2 === 0 ? 'spark' : 'diamond',
           rot: Math.random() * Math.PI * 2,
           vrot: (Math.random() - 0.5) * 16,
           glow: true,
@@ -400,7 +594,7 @@ export class VfxLayer {
 
   private emitColosseumAtmosphere(dt: number): void {
     this.ambientAccumulator += dt;
-    if (this.ambientAccumulator < 0.16) {
+    if (this.ambientAccumulator < 0.13) {
       return;
     }
     this.ambientAccumulator = 0;
@@ -410,32 +604,43 @@ export class VfxLayer {
     const rect = arena.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
 
-    // Warm torchlight embers rising near colosseum corners + subtle arcane motes
-    const isCornerEmber = Math.random() < 0.55;
-    const x = isCornerEmber
-      ? Math.random() < 0.5
-        ? rect.left + 18 + Math.random() * 60
-        : rect.right - 18 - Math.random() * 60
-      : rect.left + rect.width * (0.12 + Math.random() * 0.76);
-    const y = isCornerEmber
-      ? rect.bottom - 16 - Math.random() * 55
-      : rect.top + rect.height * (0.15 + Math.random() * 0.75);
+    // Warm torchlight embers rising near all 4 colosseum corners + subtle arcane motes
+    const isCornerEmber = Math.random() < 0.62;
+    let x: number;
+    let y: number;
+    if (isCornerEmber) {
+      const leftSide = Math.random() < 0.5;
+      const topSide = Math.random() < 0.4;
+      x = leftSide
+        ? rect.left + 14 + Math.random() * 52
+        : rect.right - 14 - Math.random() * 52;
+      y = topSide
+        ? rect.top + 18 + Math.random() * 48
+        : rect.bottom - 16 - Math.random() * 55;
+    } else {
+      x = rect.left + rect.width * (0.1 + Math.random() * 0.8);
+      y = rect.top + rect.height * (0.15 + Math.random() * 0.75);
+    }
 
     this.pushParticle({
       x,
       y,
-      vx: (Math.random() - 0.5) * 16,
-      vy: -16 - Math.random() * 22,
-      size: isCornerEmber ? 1.8 + Math.random() * 1.8 : 1.4 + Math.random() * 1.6,
-      color: isCornerEmber ? '#ffaa3b' : '#63d8ff',
-      alpha: isCornerEmber ? 0.65 : 0.4,
+      vx: (Math.random() - 0.5) * 18,
+      vy: -16 - Math.random() * 26,
+      size: isCornerEmber ? 1.8 + Math.random() * 2.1 : 1.5 + Math.random() * 1.8,
+      color: isCornerEmber
+        ? Math.random() < 0.6
+          ? '#ffaa3b'
+          : '#ff5e2b'
+        : '#63d8ff',
+      alpha: isCornerEmber ? 0.72 : 0.45,
       life: 0,
       maxLife: 1.4 + Math.random() * 1.1,
-      gravity: -6,
+      gravity: -8,
       drag: 0.985,
-      shape: isCornerEmber ? 'circle' : 'diamond',
+      shape: isCornerEmber ? 'circle' : 'star',
       rot: Math.random() * Math.PI,
-      vrot: (Math.random() - 0.5) * 2,
+      vrot: (Math.random() - 0.5) * 2.5,
       glow: true,
     });
   }
@@ -444,6 +649,17 @@ export class VfxLayer {
     this.emitColosseumAtmosphere(dt);
     this.emitAmbientAuras(dt);
     this.updateCrackleZones(dt);
+
+    if (this.victoryFireworksActive) {
+      this.fireworkAccumulator -= dt;
+      if (this.fireworkAccumulator <= 0) {
+        this.fireworkAccumulator = 0.55 + Math.random() * 0.45;
+        this.launchFirework(
+          window.innerWidth * (0.15 + Math.random() * 0.7),
+          window.innerHeight * (0.16 + Math.random() * 0.45)
+        );
+      }
+    }
 
     // Update particles
     for (let i = this.particles.length - 1; i >= 0; i -= 1) {
@@ -493,11 +709,63 @@ export class VfxLayer {
       }
     }
 
-    // Update arcing ranged projectiles
+    // Update energy beams
+    for (let i = this.beams.length - 1; i >= 0; i -= 1) {
+      const beam = this.beams[i];
+      beam.life += dt;
+      if (beam.life >= beam.maxLife) {
+        this.beams.splice(i, 1);
+      }
+    }
+
+    // Update spinning runes
+    for (let i = this.runes.length - 1; i >= 0; i -= 1) {
+      const rune = this.runes[i];
+      rune.life += dt;
+      if (rune.life >= rune.maxLife) {
+        this.runes.splice(i, 1);
+      }
+    }
+
+    // Update tidal wave sweeps
+    for (let i = this.waves.length - 1; i >= 0; i -= 1) {
+      const w = this.waves[i];
+      w.life += dt;
+      if (w.life >= w.maxLife) {
+        this.waves.splice(i, 1);
+        continue;
+      }
+      const t = w.life / w.maxLife;
+      const frontX = w.x + w.width * t;
+      for (let k = 0; k < 3; k += 1) {
+        this.pushParticle({
+          x: frontX + (Math.random() - 0.5) * 32,
+          y: w.y + (Math.random() - 0.5) * w.height * 0.85,
+          vx: 80 + Math.random() * 140,
+          vy: -60 - Math.random() * 90,
+          size: 3 + Math.random() * 4.5,
+          color: k === 0 ? '#e6fcff' : '#4cc9ff',
+          alpha: 0.95,
+          life: 0,
+          maxLife: 0.34 + Math.random() * 0.25,
+          gravity: 280,
+          drag: 0.95,
+          shape: k === 0 ? 'ring' : 'circle',
+          rot: 0,
+          vrot: 0,
+          glow: true,
+        });
+      }
+    }
+
+    // Update arcing projectiles
     for (let i = this.projectiles.length - 1; i >= 0; i -= 1) {
       const proj = this.projectiles[i];
       proj.elapsed += dt;
-      const t = Math.min(1, proj.elapsed / proj.duration);
+      if (proj.elapsed < 0) {
+        continue;
+      }
+      const t = Math.max(0, Math.min(1, proj.elapsed / proj.duration));
       const inv = 1 - t;
       const x =
         inv * inv * proj.fromX +
@@ -508,21 +776,41 @@ export class VfxLayer {
         2 * inv * t * proj.ctrlY +
         t * t * proj.toY;
 
-      // Dense glowing particle trail
-      for (let k = 0; k < 3; k += 1) {
+      const trailCount =
+        proj.style === 'fireball'
+          ? 5
+          : proj.style === 'mana_wisp' || proj.style === 'card_draw'
+            ? 2
+            : 3;
+
+      const trailShape: ParticleShape =
+        proj.style === 'heal_orb'
+          ? Math.random() < 0.5
+            ? 'plus'
+            : 'leaf'
+          : proj.style === 'ice_lance'
+            ? 'diamond'
+            : proj.style === 'fire_arrow' || proj.style === 'pierce_lance'
+              ? 'spark'
+              : 'circle';
+
+      for (let k = 0; k < trailCount; k += 1) {
         this.pushParticle({
-          x: x + (Math.random() - 0.5) * 6,
-          y: y + (Math.random() - 0.5) * 6,
-          vx: (Math.random() - 0.5) * 45,
-          vy: (Math.random() - 0.5) * 45,
-          size: 3 + Math.random() * 4,
-          color: k === 0 ? proj.palette.core : proj.palette.primary,
+          x: x + (Math.random() - 0.5) * (proj.style === 'fireball' ? 14 : 6),
+          y: y + (Math.random() - 0.5) * (proj.style === 'fireball' ? 14 : 6),
+          vx: (Math.random() - 0.5) * 55,
+          vy: (Math.random() - 0.5) * 55,
+          size:
+            proj.style === 'fireball'
+              ? 4 + Math.random() * 5.5
+              : 2.6 + Math.random() * 3.5,
+          color: k === 0 ? proj.palette.core : k === 1 ? proj.palette.secondary : proj.palette.primary,
           alpha: 1,
           life: 0,
-          maxLife: 0.24 + Math.random() * 0.14,
-          gravity: 20,
+          maxLife: 0.22 + Math.random() * 0.16,
+          gravity: proj.style === 'heal_orb' ? -30 : 20,
           drag: 0.92,
-          shape: 'diamond',
+          shape: trailShape,
           rot: Math.random() * Math.PI,
           vrot: 6,
           glow: true,
@@ -530,7 +818,27 @@ export class VfxLayer {
       }
 
       if (t >= 1) {
-        this.spawnImpactBurst(proj.toX, proj.toY, proj.palette, 22);
+        if (proj.onArrive) {
+          proj.onArrive();
+        } else if (proj.style !== 'mana_wisp' && proj.style !== 'card_draw') {
+          this.spawnImpactBurst(
+            proj.toX,
+            proj.toY,
+            proj.palette,
+            proj.style === 'fireball' ? 38 : 22
+          );
+        } else {
+          this.rings.push({
+            x: proj.toX,
+            y: proj.toY,
+            radius: 4,
+            maxRadius: 34,
+            color: proj.palette.secondary,
+            lineWidth: 3,
+            life: 0,
+            maxLife: 0.24,
+          });
+        }
         this.projectiles.splice(i, 1);
       }
     }
@@ -542,10 +850,188 @@ export class VfxLayer {
 
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-    // Additive glow effects
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
 
+    // Tidal wave sweeps
+    for (const w of this.waves) {
+      const t = w.life / w.maxLife;
+      const alpha = Math.sin(t * Math.PI);
+      const frontX = w.x + w.width * t;
+      const waveW = 140;
+
+      const grad = ctx.createLinearGradient(frontX - waveW, w.y, frontX + 35, w.y);
+      grad.addColorStop(0, 'rgba(34, 167, 255, 0)');
+      grad.addColorStop(0.55, `rgba(34, 167, 255, ${0.42 * alpha})`);
+      grad.addColorStop(0.85, `rgba(124, 232, 255, ${0.78 * alpha})`);
+      grad.addColorStop(1, `rgba(230, 252, 255, ${0.9 * alpha})`);
+
+      ctx.save();
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(frontX - waveW, w.y - w.height * 0.55);
+      ctx.quadraticCurveTo(
+        frontX + 42,
+        w.y - w.height * 0.35,
+        frontX + 24,
+        w.y
+      );
+      ctx.quadraticCurveTo(
+        frontX + 42,
+        w.y + w.height * 0.35,
+        frontX - waveW,
+        w.y + w.height * 0.55
+      );
+      ctx.closePath();
+      ctx.fill();
+
+      // White foaming crest line
+      ctx.strokeStyle = '#ffffff';
+      ctx.globalAlpha = 0.85 * alpha;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(frontX - 18, w.y - w.height * 0.48);
+      ctx.quadraticCurveTo(frontX + 34, w.y, frontX - 18, w.y + w.height * 0.48);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Spinning runes (gears, vines, radar, shield domes, shadow vortex, solar crown)
+    for (const rune of this.runes) {
+      const t = rune.life / rune.maxLife;
+      const alpha = t < 0.2 ? t / 0.2 : Math.max(0, 1 - (t - 0.2) / 0.8);
+      const rot = this.elapsedClock * rune.spin;
+
+      ctx.save();
+      ctx.translate(rune.x, rune.y);
+      ctx.globalAlpha = alpha * 0.9;
+
+      if (rune.kind === 'gear') {
+        ctx.rotate(rot);
+        ctx.strokeStyle = rune.color;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, rune.radius * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+        const teeth = 8;
+        for (let i = 0; i < teeth; i += 1) {
+          const a = (Math.PI * 2 * i) / teeth;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * rune.radius * 0.68, Math.sin(a) * rune.radius * 0.68);
+          ctx.lineTo(Math.cos(a) * rune.radius, Math.sin(a) * rune.radius);
+          ctx.stroke();
+        }
+        ctx.rotate(-rot * 2.1);
+        ctx.strokeStyle = rune.secondary;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, rune.radius * 0.45, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (rune.kind === 'vines') {
+        ctx.rotate(rot);
+        ctx.strokeStyle = rune.color;
+        ctx.lineWidth = 3.5;
+        for (let arm = 0; arm < 3; arm += 1) {
+          const base = (Math.PI * 2 * arm) / 3;
+          ctx.beginPath();
+          for (let step = 0; step <= 14; step += 1) {
+            const p = step / 14;
+            const r = rune.radius * (0.28 + 0.72 * p);
+            const a = base + p * 2.4;
+            const px = Math.cos(a) * r;
+            const py = Math.sin(a) * r;
+            if (step === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+      } else if (rune.kind === 'radar') {
+        const expandR = rune.radius * (0.3 + 0.95 * t);
+        ctx.strokeStyle = rune.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, expandR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, expandR * 0.58, 0, Math.PI * 2);
+        ctx.stroke();
+        // Rotating sonar sweep wedge
+        ctx.fillStyle = rune.secondary;
+        ctx.globalAlpha = alpha * 0.32;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, expandR, rot, rot + 0.8);
+        ctx.closePath();
+        ctx.fill();
+      } else if (rune.kind === 'shield') {
+        const scale = 0.7 + 0.42 * (1 - Math.pow(1 - t, 3));
+        const r = rune.radius * scale;
+        ctx.strokeStyle = rune.color;
+        ctx.fillStyle = rune.secondary;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let s = 0; s < 6; s += 1) {
+          const a = (Math.PI * 2 * s) / 6 - Math.PI / 2;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (s === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.globalAlpha = alpha * 0.22;
+        ctx.fill();
+        ctx.globalAlpha = alpha * 0.95;
+        ctx.stroke();
+      } else if (rune.kind === 'vortex') {
+        ctx.rotate(-rot * 1.4);
+        ctx.strokeStyle = rune.color;
+        ctx.lineWidth = 3.5;
+        for (let s = 0; s < 4; s += 1) {
+          const start = (Math.PI * 2 * s) / 4;
+          ctx.beginPath();
+          ctx.arc(0, 0, rune.radius * (1 - t * 0.45), start, start + 1.1);
+          ctx.stroke();
+        }
+      } else if (rune.kind === 'crown') {
+        ctx.rotate(rot * 0.6);
+        ctx.strokeStyle = rune.color;
+        ctx.lineWidth = 3;
+        const rays = 10;
+        for (let i = 0; i < rays; i += 1) {
+          const a = (Math.PI * 2 * i) / rays;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * rune.radius * 0.35, Math.sin(a) * rune.radius * 0.35);
+          ctx.lineTo(Math.cos(a) * rune.radius, Math.sin(a) * rune.radius);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // Energy beams (Relic scorch, Pierce lance, Shadow curse, Haste dash)
+    for (const beam of this.beams) {
+      const t = beam.life / beam.maxLife;
+      const alpha = Math.max(0, 1 - t);
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(beam.x0, beam.y0);
+      ctx.lineTo(beam.x1, beam.y1);
+      ctx.strokeStyle = beam.color;
+      ctx.globalAlpha = alpha * 0.78;
+      ctx.lineWidth = beam.width * (1 - t * 0.4);
+      ctx.stroke();
+
+      ctx.strokeStyle = beam.core;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = Math.max(2, beam.width * 0.35 * (1 - t * 0.3));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Shockwave rings
     for (const r of this.rings) {
       const alpha = Math.max(0, 1 - r.life / r.maxLife);
       ctx.beginPath();
@@ -556,6 +1042,7 @@ export class VfxLayer {
       ctx.stroke();
     }
 
+    // Melee slash arcs
     for (const s of this.slashes) {
       const t = s.life / s.maxLife;
       const alpha = Math.max(0, 1 - t);
@@ -566,7 +1053,6 @@ export class VfxLayer {
       const start = -sweep / 2 + t * 0.35;
       const end = start + sweep * (1 - t * 0.3);
 
-      // Outer elemental glow arc
       ctx.beginPath();
       ctx.arc(0, 0, s.radius, start, end);
       ctx.strokeStyle = s.color;
@@ -575,7 +1061,6 @@ export class VfxLayer {
       ctx.lineCap = 'round';
       ctx.stroke();
 
-      // White-hot blade core
       ctx.beginPath();
       ctx.arc(0, 0, s.radius, start + 0.08, end - 0.08);
       ctx.strokeStyle = s.core;
@@ -585,6 +1070,7 @@ export class VfxLayer {
       ctx.restore();
     }
 
+    // Lightning bolts
     for (const b of this.bolts) {
       const alpha = Math.max(0, 1 - b.life / b.maxLife);
       ctx.beginPath();
@@ -594,16 +1080,19 @@ export class VfxLayer {
       });
       ctx.strokeStyle = b.color;
       ctx.globalAlpha = alpha;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = b.coreWidth ? b.coreWidth * 2.2 : 3;
       ctx.stroke();
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = b.coreWidth ?? 1.2;
       ctx.stroke();
     }
 
-    // Active projectiles
+    // Active projectiles (typed visuals!)
     for (const proj of this.projectiles) {
-      const t = Math.min(1, proj.elapsed / proj.duration);
+      if (proj.elapsed < 0) {
+        continue;
+      }
+      const t = Math.max(0, Math.min(1, proj.elapsed / proj.duration));
       const inv = 1 - t;
       const x =
         inv * inv * proj.fromX +
@@ -613,18 +1102,68 @@ export class VfxLayer {
         inv * inv * proj.fromY +
         2 * inv * t * proj.ctrlY +
         t * t * proj.toY;
+      const dx = 2 * inv * (proj.ctrlX - proj.fromX) + 2 * t * (proj.toX - proj.ctrlX);
+      const dy = 2 * inv * (proj.ctrlY - proj.fromY) + 2 * t * (proj.toY - proj.ctrlY);
+      const angle = Math.atan2(dy, dx);
 
-      ctx.beginPath();
-      ctx.arc(x, y, 11, 0, Math.PI * 2);
-      ctx.fillStyle = proj.palette.primary;
-      ctx.globalAlpha = 0.85;
-      ctx.fill();
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
 
-      ctx.beginPath();
-      ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = proj.palette.core;
-      ctx.globalAlpha = 1;
-      ctx.fill();
+      if (proj.style === 'fire_arrow' || proj.style === 'ice_lance' || proj.style === 'pierce_lance') {
+        const len = proj.style === 'pierce_lance' ? 32 : 24;
+        const thick = proj.style === 'pierce_lance' ? 6 : 4.5;
+        ctx.fillStyle = proj.palette.primary;
+        ctx.globalAlpha = 0.92;
+        ctx.beginPath();
+        ctx.moveTo(len, 0);
+        ctx.lineTo(-len * 0.65, -thick);
+        ctx.lineTo(-len * 0.35, 0);
+        ctx.lineTo(-len * 0.65, thick);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = proj.palette.core;
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.moveTo(len * 0.85, 0);
+        ctx.lineTo(-len * 0.25, -thick * 0.45);
+        ctx.lineTo(-len * 0.25, thick * 0.45);
+        ctx.closePath();
+        ctx.fill();
+      } else if (proj.style === 'fireball') {
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fillStyle = proj.palette.primary;
+        ctx.globalAlpha = 0.78;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(2, 0, 11, 0, Math.PI * 2);
+        ctx.fillStyle = proj.palette.secondary;
+        ctx.globalAlpha = 0.95;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(4, 0, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = 1;
+        ctx.fill();
+      } else {
+        const r = proj.style === 'mana_wisp' || proj.style === 'card_draw' ? 7 : 11;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = proj.palette.primary;
+        ctx.globalAlpha = 0.85;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.5, 0, Math.PI * 2);
+        ctx.fillStyle = proj.palette.core;
+        ctx.globalAlpha = 1;
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     // Particles
@@ -632,12 +1171,19 @@ export class VfxLayer {
       ctx.save();
       ctx.globalAlpha = Math.max(0, p.alpha);
       ctx.fillStyle = p.color;
+      ctx.strokeStyle = p.color;
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
+
       if (p.shape === 'circle') {
         ctx.beginPath();
         ctx.arc(0, 0, p.size, 0, Math.PI * 2);
         ctx.fill();
+      } else if (p.shape === 'ring') {
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.stroke();
       } else if (p.shape === 'diamond') {
         ctx.beginPath();
         ctx.moveTo(0, -p.size * 1.3);
@@ -646,8 +1192,76 @@ export class VfxLayer {
         ctx.lineTo(-p.size * 0.9, 0);
         ctx.closePath();
         ctx.fill();
+      } else if (p.shape === 'leaf') {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size * 1.35, p.size * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'plus') {
+        const arm = p.size * 1.25;
+        const thick = Math.max(1.8, p.size * 0.42);
+        ctx.fillRect(-arm, -thick / 2, arm * 2, thick);
+        ctx.fillRect(-thick / 2, -arm, thick, arm * 2);
+      } else if (p.shape === 'spark') {
+        const speedAngle = Math.atan2(p.vy, p.vx);
+        ctx.rotate(speedAngle - p.rot);
+        ctx.fillRect(-p.size * 2.1, -p.size * 0.35, p.size * 4.2, p.size * 0.7);
+      } else if (p.shape === 'star') {
+        ctx.beginPath();
+        for (let pt = 0; pt < 8; pt += 1) {
+          const rad = pt % 2 === 0 ? p.size * 1.5 : p.size * 0.45;
+          const a = (Math.PI * pt) / 4;
+          const px = Math.cos(a) * rad;
+          const py = Math.sin(a) * rad;
+          if (pt === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
       } else {
         ctx.fillRect(-p.size, -p.size * 0.6, p.size * 2, p.size * 1.2);
+      }
+      ctx.restore();
+    }
+
+    // Live interactive targeting energy curve & rotating reticle
+    if (this.targeting.active) {
+      const { fromX, fromY, toX, toY, color, secondary } = this.targeting;
+      const midX = (fromX + toX) / 2;
+      const midY = Math.min(fromY, toY) - 70;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.globalAlpha = 0.82;
+      ctx.setLineDash([12, 10]);
+      ctx.lineDashOffset = -this.elapsedClock * 95;
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.quadraticCurveTo(midX, midY, toX, toY);
+      ctx.stroke();
+
+      ctx.strokeStyle = secondary;
+      ctx.lineWidth = 1.6;
+      ctx.globalAlpha = 0.9;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Rotating reticle at pointer tip
+      ctx.translate(toX, toY);
+      ctx.rotate(this.elapsedClock * 3.2);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.globalAlpha = 0.92;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (let i = 0; i < 4; i += 1) {
+        const a = (Math.PI * i) / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 12, Math.sin(a) * 12);
+        ctx.lineTo(Math.cos(a) * 24, Math.sin(a) * 24);
+        ctx.stroke();
       }
       ctx.restore();
     }
@@ -665,7 +1279,7 @@ export class VfxLayer {
       x,
       y,
       radius: 8,
-      maxRadius: 72,
+      maxRadius: 76,
       color: palette.secondary,
       lineWidth: 6,
       life: 0,
@@ -673,7 +1287,7 @@ export class VfxLayer {
     });
     for (let i = 0; i < count; i += 1) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-      const speed = 110 + Math.random() * 220;
+      const speed = 110 + Math.random() * 230;
       this.pushParticle({
         x,
         y,
@@ -691,7 +1305,7 @@ export class VfxLayer {
         maxLife: 0.38 + Math.random() * 0.3,
         gravity: 240,
         drag: 0.93,
-        shape: i % 2 === 0 ? 'shard' : 'diamond',
+        shape: i % 3 === 0 ? 'spark' : i % 2 === 0 ? 'shard' : 'diamond',
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * 12,
         glow: true,
@@ -709,15 +1323,22 @@ export class VfxLayer {
     this.schedule(() => shell.classList.remove(cls), heavy ? 360 : 220);
   }
 
+  spawnDamageVignette(heavy = false): void {
+    const flash = document.createElement('div');
+    flash.className = `vfx-damage-vignette ${heavy ? 'heavy' : ''}`;
+    this.stage.appendChild(flash);
+    this.schedule(() => flash.remove(), heavy ? 480 : 320);
+  }
+
   spawnDamagePopup(
     targetEl: Element | null,
     amount: number,
-    isLethal: boolean
+    isLethal: boolean,
+    isMage = false
   ): void {
     if (!targetEl) return;
     const { x, y } = this.getCenter(targetEl);
 
-    // Hit-stop punch on big or lethal blows!
     if (isLethal || amount >= 4) {
       this.hitStopMs = isLethal ? 65 : 42;
     }
@@ -739,18 +1360,379 @@ export class VfxLayer {
       x,
       y,
       radius: 10,
-      maxRadius: isLethal ? 90 : 54,
+      maxRadius: isLethal ? 96 : 56,
       color: isLethal ? '#ffd24a' : '#ff4757',
       lineWidth: isLethal ? 8 : 5,
       life: 0,
-      maxLife: 0.3,
+      maxLife: 0.32,
     });
 
-    this.schedule(() => popup.remove(), 900);
+    if (isMage) {
+      this.spawnDamageVignette(isLethal || amount >= 3);
+    }
+
+    this.schedule(() => popup.remove(), 920);
     this.screenShake(isLethal || amount >= 4);
   }
 
-  spawnSummonBurst(targetEl: Element | null, faction: Faction): void {
+  spawnHealPopup(targetEl: Element | null, amount: number): void {
+    if (!targetEl) return;
+    const { x, y } = this.getCenter(targetEl);
+
+    targetEl.classList.remove('vfx-heal-glow');
+    void (targetEl as HTMLElement).offsetWidth;
+    targetEl.classList.add('vfx-heal-glow');
+    this.schedule(() => targetEl.classList.remove('vfx-heal-glow'), 680);
+
+    const popup = document.createElement('div');
+    popup.className = 'vfx-heal-popup';
+    popup.textContent = `+${amount} HP`;
+    popup.style.left = `${x}px`;
+    popup.style.top = `${y - 18}px`;
+    this.stage.appendChild(popup);
+    this.schedule(() => popup.remove(), 950);
+
+    this.rings.push({
+      x,
+      y,
+      radius: 8,
+      maxRadius: 84,
+      color: '#57f074',
+      lineWidth: 5,
+      life: 0,
+      maxLife: 0.45,
+    });
+
+    for (let i = 0; i < 18; i += 1) {
+      this.pushParticle({
+        x: x + (Math.random() - 0.5) * 68,
+        y: y + 18 + (Math.random() - 0.5) * 28,
+        vx: (Math.random() - 0.5) * 24,
+        vy: -55 - Math.random() * 75,
+        size: 3.5 + Math.random() * 3,
+        color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? '#57f074' : '#a8ff60',
+        alpha: 1,
+        life: 0,
+        maxLife: 0.55 + Math.random() * 0.35,
+        gravity: -25,
+        drag: 0.96,
+        shape: i % 2 === 0 ? 'plus' : 'leaf',
+        rot: 0,
+        vrot: i % 2 === 0 ? 0 : (Math.random() - 0.5) * 5,
+        glow: true,
+      });
+    }
+  }
+
+  spawnBuffPopup(
+    targetEl: Element | null,
+    stat: 'atk' | 'hp',
+    amount: number,
+    cue?: string
+  ): void {
+    if (!targetEl) return;
+    const { x, y } = this.getCenter(targetEl);
+    const isAtk = stat === 'atk';
+    const palette = isAtk ? FACTION_PALETTE.Tech : FACTION_PALETTE.Nature;
+
+    const rig = targetEl.querySelector('.unit-standee-rig') ?? targetEl;
+    rig.classList.remove('vfx-buff-pop');
+    void (rig as HTMLElement).offsetWidth;
+    rig.classList.add('vfx-buff-pop');
+    this.schedule(() => rig.classList.remove('vfx-buff-pop'), 560);
+
+    const popup = document.createElement('div');
+    popup.className = `vfx-buff-popup ${isAtk ? 'atk' : 'hp'}`;
+    popup.textContent = isAtk ? `+${amount} ATK!` : `+${amount} HP!`;
+    popup.style.left = `${x}px`;
+    popup.style.top = `${y - 24}px`;
+    this.stage.appendChild(popup);
+    this.schedule(() => popup.remove(), 980);
+
+    this.runes.push({
+      x,
+      y,
+      radius: 58,
+      kind: cue === 'pixel_root_shield' || !isAtk ? 'vines' : 'gear',
+      color: palette.primary,
+      secondary: palette.secondary,
+      life: 0,
+      maxLife: 0.8,
+      spin: isAtk ? 3.8 : -2.6,
+    });
+
+    this.rings.push({
+      x,
+      y,
+      radius: 10,
+      maxRadius: 88,
+      color: palette.secondary,
+      lineWidth: 6,
+      life: 0,
+      maxLife: 0.42,
+    });
+
+    for (let i = 0; i < 20; i += 1) {
+      const a = (Math.PI * 2 * i) / 20;
+      this.pushParticle({
+        x: x + Math.cos(a) * 26,
+        y: y + Math.sin(a) * 26,
+        vx: Math.cos(a) * 40,
+        vy: -70 - Math.random() * 85,
+        size: 3.2 + Math.random() * 2.8,
+        color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? palette.primary : palette.secondary,
+        alpha: 1,
+        life: 0,
+        maxLife: 0.55 + Math.random() * 0.3,
+        gravity: -20,
+        drag: 0.94,
+        shape: isAtk ? 'star' : 'leaf',
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 8,
+        glow: true,
+      });
+    }
+
+    if (isAtk) {
+      for (let k = 0; k < 3; k += 1) {
+        this.spawnMiniLightning(
+          x - 36,
+          y + (k - 1) * 22,
+          x + 36,
+          y - (k - 1) * 18,
+          '#38f2ff',
+          18,
+          0.2
+        );
+      }
+    }
+  }
+
+  spawnGuardBlock(guardEl: Element | null): void {
+    if (!guardEl) return;
+    const { x, y } = this.getCenter(guardEl);
+
+    guardEl.classList.remove('vfx-guard-flash');
+    void (guardEl as HTMLElement).offsetWidth;
+    guardEl.classList.add('vfx-guard-flash');
+    this.schedule(() => guardEl.classList.remove('vfx-guard-flash'), 480);
+
+    this.runes.push({
+      x,
+      y,
+      radius: 64,
+      kind: 'shield',
+      color: '#ffd454',
+      secondary: '#ffe999',
+      life: 0,
+      maxLife: 0.58,
+      spin: 0,
+    });
+
+    const badge = document.createElement('div');
+    badge.className = 'vfx-callout-pill guard';
+    badge.textContent = '🛡 GUARD BLOCKS!';
+    badge.style.left = `${x}px`;
+    badge.style.top = `${y - 36}px`;
+    this.stage.appendChild(badge);
+    this.schedule(() => badge.remove(), 860);
+
+    this.spawnImpactBurst(x, y, FACTION_PALETTE.Tech, 14);
+  }
+
+  spawnCardFlight(
+    fromRect: DOMRect,
+    toEl: Element | null,
+    artUrl: string,
+    cardName: string,
+    faction: Faction
+  ): void {
+    const to = toEl
+      ? this.getCenter(toEl)
+      : { x: window.innerWidth / 2, y: window.innerHeight * 0.45 };
+    const fromX = fromRect.left + fromRect.width / 2;
+    const fromY = fromRect.top + fromRect.height / 2;
+    const dx = to.x - fromX;
+    const dy = to.y - fromY;
+    const palette = FACTION_PALETTE[faction];
+
+    const ghost = document.createElement('div');
+    ghost.className = `vfx-flying-card faction-${faction}`;
+    ghost.style.left = `${fromRect.left}px`;
+    ghost.style.top = `${fromRect.top}px`;
+    ghost.style.width = `${Math.max(110, fromRect.width)}px`;
+    ghost.style.height = `${Math.max(148, fromRect.height)}px`;
+    ghost.style.setProperty('--flight-dx', `${dx}px`);
+    ghost.style.setProperty('--flight-dy', `${dy}px`);
+    const img = document.createElement('img');
+    img.src = artUrl;
+    img.alt = '';
+    const label = document.createElement('span');
+    label.textContent = cardName;
+    ghost.append(img, label);
+    this.stage.appendChild(ghost);
+    this.schedule(() => ghost.remove(), 340);
+
+    // Emit spark trail along card flight arc
+    this.projectiles.push({
+      fromX,
+      fromY,
+      ctrlX: (fromX + to.x) / 2,
+      ctrlY: Math.min(fromY, to.y) - 90,
+      toX: to.x,
+      toY: to.y,
+      elapsed: 0,
+      duration: 0.24,
+      palette,
+      style: 'card_draw',
+    });
+  }
+
+  spawnDefeatGhost(
+    rect: DOMRect,
+    artUrl: string,
+    faction: Faction
+  ): void {
+    const ghost = document.createElement('div');
+    ghost.className = 'vfx-defeat-ghost';
+    ghost.style.left = `${rect.left}px`;
+    ghost.style.top = `${rect.top}px`;
+    ghost.style.width = `${rect.width}px`;
+    ghost.style.height = `${rect.height}px`;
+    const img = document.createElement('img');
+    img.src = artUrl;
+    img.alt = '';
+    ghost.appendChild(img);
+    this.stage.appendChild(ghost);
+    this.schedule(() => ghost.remove(), 520);
+
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const palette = FACTION_PALETTE[faction];
+    this.spawnImpactBurst(cx, cy, palette, 36);
+    this.rings.push({
+      x: cx,
+      y: cy,
+      radius: 12,
+      maxRadius: 120,
+      color: '#ffffff',
+      lineWidth: 6,
+      life: 0,
+      maxLife: 0.4,
+    });
+  }
+
+  spawnManaBurst(orbEl: Element | null, targetEl: Element | null): void {
+    if (!orbEl) return;
+    const from = this.getCenter(orbEl);
+    const to = targetEl
+      ? this.getCenter(targetEl)
+      : { x: window.innerWidth / 2, y: window.innerHeight * 0.46 };
+
+    orbEl.classList.remove('vfx-mana-spend');
+    void (orbEl as HTMLElement).offsetWidth;
+    orbEl.classList.add('vfx-mana-spend');
+    this.schedule(() => orbEl.classList.remove('vfx-mana-spend'), 380);
+
+    for (let i = 0; i < 3; i += 1) {
+      this.projectiles.push({
+        fromX: from.x + (Math.random() - 0.5) * 14,
+        fromY: from.y + (Math.random() - 0.5) * 14,
+        ctrlX: (from.x + to.x) / 2 + (i - 1) * 48,
+        ctrlY: Math.min(from.y, to.y) - 45 - i * 18,
+        toX: to.x,
+        toY: to.y,
+        elapsed: -i * 0.03,
+        duration: 0.26,
+        palette: FACTION_PALETTE.Water,
+        style: 'mana_wisp',
+      });
+    }
+  }
+
+  spawnManaRefill(orbEl: Element | null): void {
+    if (!orbEl) return;
+    const { x, y } = this.getCenter(orbEl);
+    orbEl.classList.remove('vfx-mana-refill');
+    void (orbEl as HTMLElement).offsetWidth;
+    orbEl.classList.add('vfx-mana-refill');
+    this.schedule(() => orbEl.classList.remove('vfx-mana-refill'), 620);
+
+    this.rings.push({
+      x,
+      y,
+      radius: 12,
+      maxRadius: 68,
+      color: '#3df2ff',
+      lineWidth: 5,
+      life: 0,
+      maxLife: 0.42,
+    });
+    for (let i = 0; i < 12; i += 1) {
+      const a = (Math.PI * 2 * i) / 12;
+      this.pushParticle({
+        x: x + Math.cos(a) * 16,
+        y: y + Math.sin(a) * 16,
+        vx: Math.cos(a) * 85,
+        vy: Math.sin(a) * 85,
+        size: 2.8,
+        color: i % 2 === 0 ? '#99e8ff' : '#2496ff',
+        alpha: 1,
+        life: 0,
+        maxLife: 0.38,
+        gravity: 0,
+        drag: 0.92,
+        shape: 'star',
+        rot: 0,
+        vrot: 6,
+        glow: true,
+      });
+    }
+  }
+
+  spawnCardDrawTrail(
+    deckEl: Element | null,
+    handCardEl: Element | null,
+    overdrawn: boolean
+  ): void {
+    if (!deckEl) return;
+    const from = this.getCenter(deckEl);
+
+    if (overdrawn) {
+      const callout = document.createElement('div');
+      callout.className = 'vfx-callout-pill burn';
+      callout.textContent = '🔥 HAND FULL — BURNED!';
+      callout.style.left = `${from.x}px`;
+      callout.style.top = `${from.y - 26}px`;
+      this.stage.appendChild(callout);
+      this.schedule(() => callout.remove(), 950);
+      this.spawnImpactBurst(from.x, from.y, FACTION_PALETTE.Fire, 22);
+      return;
+    }
+
+    const to = handCardEl
+      ? this.getCenter(handCardEl)
+      : { x: window.innerWidth * 0.72, y: window.innerHeight * 0.84 };
+
+    this.projectiles.push({
+      fromX: from.x,
+      fromY: from.y,
+      ctrlX: (from.x + to.x) / 2,
+      ctrlY: Math.min(from.y, to.y) - 65,
+      toX: to.x,
+      toY: to.y,
+      elapsed: 0,
+      duration: 0.28,
+      palette: { primary: '#ffd454', secondary: '#3df2ff', core: '#ffffff' },
+      style: 'card_draw',
+    });
+  }
+
+  spawnSummonBurst(
+    targetEl: Element | null,
+    faction: Faction,
+    cue?: string
+  ): void {
     if (!targetEl) return;
     const rect = targetEl.getBoundingClientRect();
     const { x, y } = this.getCenter(targetEl);
@@ -787,7 +1769,57 @@ export class VfxLayer {
 
     this.spawnImpactBurst(x, y, palette, 32);
 
-    // Sustained arcane crackle & sizzle wrapping the played card!
+    // Card-cue summon accents!
+    if (cue === 'pixel_shield_clang' || cue === 'pixel_bubble_wall') {
+      this.runes.push({
+        x,
+        y,
+        radius: 62,
+        kind: 'shield',
+        color: cue === 'pixel_bubble_wall' ? '#7ce8ff' : '#ffd454',
+        secondary: palette.primary,
+        life: 0,
+        maxLife: 0.62,
+        spin: 0,
+      });
+    } else if (cue === 'pixel_radar_ping') {
+      this.runes.push({
+        x,
+        y,
+        radius: 78,
+        kind: 'radar',
+        color: '#38f2ff',
+        secondary: '#ffb81c',
+        life: 0,
+        maxLife: 0.78,
+        spin: 6.2,
+      });
+    } else if (cue === 'pixel_crown_spark') {
+      this.runes.push({
+        x,
+        y,
+        radius: 56,
+        kind: 'crown',
+        color: '#ffb703',
+        secondary: '#ff5a1f',
+        life: 0,
+        maxLife: 0.72,
+        spin: 2.2,
+      });
+    } else if (cue === 'pixel_emerald_glow' || cue === 'pixel_leaf_heal') {
+      this.runes.push({
+        x,
+        y,
+        radius: 58,
+        kind: 'vines',
+        color: '#2fd657',
+        secondary: '#a8ff60',
+        life: 0,
+        maxLife: 0.72,
+        spin: 2.8,
+      });
+    }
+
     this.crackleZones.push({
       x,
       y,
@@ -799,7 +1831,6 @@ export class VfxLayer {
       tickAccum: 0.05,
     });
 
-    // Immediate opening lightning flare across the slot
     for (let i = 0; i < 4; i += 1) {
       const angle = (Math.PI * 2 * i) / 4 + Math.random() * 0.5;
       this.spawnMiniLightning(
@@ -844,11 +1875,244 @@ export class VfxLayer {
     });
   }
 
+  spawnPierceBeam(
+    defenderEl: Element | null,
+    mageEl: Element | null,
+    faction: Faction,
+    overflow: number
+  ): void {
+    if (!defenderEl || !mageEl) return;
+    const from = this.getCenter(defenderEl);
+    const to = this.getCenter(mageEl);
+    const palette = FACTION_PALETTE[faction];
+
+    this.beams.push({
+      x0: from.x,
+      y0: from.y,
+      x1: to.x,
+      y1: to.y,
+      color: palette.primary,
+      core: '#ffffff',
+      width: 14,
+      life: 0,
+      maxLife: 0.36,
+    });
+
+    this.projectiles.push({
+      fromX: from.x,
+      fromY: from.y,
+      ctrlX: (from.x + to.x) / 2,
+      ctrlY: (from.y + to.y) / 2,
+      toX: to.x,
+      toY: to.y,
+      elapsed: 0,
+      duration: 0.18,
+      palette,
+      style: 'pierce_lance',
+    });
+
+    const callout = document.createElement('div');
+    callout.className = 'vfx-callout-pill pierce';
+    callout.textContent = `🔱 PIERCE -${overflow}!`;
+    callout.style.left = `${(from.x + to.x) / 2}px`;
+    callout.style.top = `${(from.y + to.y) / 2}px`;
+    this.stage.appendChild(callout);
+    this.schedule(() => callout.remove(), 920);
+  }
+
+  spawnTriggerPulse(
+    sourceEl: Element | null,
+    targetEl: Element | null,
+    card: CardDefinition
+  ): void {
+    const palette = FACTION_PALETTE[card.faction];
+    const from = sourceEl
+      ? this.getCenter(sourceEl)
+      : { x: window.innerWidth / 2, y: window.innerHeight * 0.5 };
+    const to = targetEl ? this.getCenter(targetEl) : from;
+
+    if (sourceEl) {
+      sourceEl.classList.remove('vfx-trigger-pulse');
+      void (sourceEl as HTMLElement).offsetWidth;
+      sourceEl.classList.add('vfx-trigger-pulse');
+      this.schedule(() => sourceEl.classList.remove('vfx-trigger-pulse'), 620);
+    }
+
+    switch (card.animation_cue) {
+      case 'pixel_crown_spark': {
+        this.runes.push({
+          x: from.x,
+          y: from.y,
+          radius: 52,
+          kind: 'crown',
+          color: '#ffb703',
+          secondary: '#ff5a1f',
+          life: 0,
+          maxLife: 0.65,
+          spin: 2.5,
+        });
+        this.projectiles.push({
+          fromX: from.x,
+          fromY: from.y,
+          ctrlX: (from.x + to.x) / 2 + 40,
+          ctrlY: (from.y + to.y) / 2 - 40,
+          toX: to.x,
+          toY: to.y,
+          elapsed: 0,
+          duration: 0.3,
+          palette,
+          style: 'fireball',
+        });
+        break;
+      }
+
+      case 'pixel_emerald_glow':
+      case 'pixel_leaf_heal': {
+        this.projectiles.push({
+          fromX: from.x,
+          fromY: from.y,
+          ctrlX: (from.x + to.x) / 2,
+          ctrlY: Math.min(from.y, to.y) - 55,
+          toX: to.x,
+          toY: to.y,
+          elapsed: 0,
+          duration: 0.32,
+          palette: FACTION_PALETTE.Nature,
+          style: 'heal_orb',
+        });
+        break;
+      }
+
+      case 'pixel_radar_ping': {
+        this.runes.push({
+          x: from.x,
+          y: from.y,
+          radius: 82,
+          kind: 'radar',
+          color: '#38f2ff',
+          secondary: '#ffb81c',
+          life: 0,
+          maxLife: 0.78,
+          spin: 6.4,
+        });
+        break;
+      }
+
+      case 'pixel_shadow_burst': {
+        this.runes.push({
+          x: from.x,
+          y: from.y,
+          radius: 68,
+          kind: 'vortex',
+          color: '#9d4edd',
+          secondary: '#ff4df2',
+          life: 0,
+          maxLife: 0.65,
+          spin: 5.5,
+        });
+        this.projectiles.push({
+          fromX: from.x,
+          fromY: from.y,
+          ctrlX: (from.x + to.x) / 2 - 50,
+          ctrlY: (from.y + to.y) / 2 - 35,
+          toX: to.x,
+          toY: to.y,
+          elapsed: 0,
+          duration: 0.28,
+          palette: FACTION_PALETTE.Shadow,
+          style: 'shadow_bolt',
+        });
+        this.beams.push({
+          x0: from.x,
+          y0: from.y,
+          x1: to.x,
+          y1: to.y,
+          color: '#9d4edd',
+          core: '#ff4df2',
+          width: 9,
+          life: 0,
+          maxLife: 0.34,
+        });
+        break;
+      }
+
+      default: {
+        this.rings.push({
+          x: from.x,
+          y: from.y,
+          radius: 8,
+          maxRadius: 68,
+          color: palette.secondary,
+          lineWidth: 5,
+          life: 0,
+          maxLife: 0.38,
+        });
+        break;
+      }
+    }
+  }
+
+  spawnSpellAnimation(
+    card: CardDefinition,
+    casterEl: Element | null,
+    targetEl: Element | null,
+    enemyRowEl: Element | null
+  ): void {
+    const palette = FACTION_PALETTE[card.faction];
+    this.spawnSpellBanner(card.name, card.faction);
+
+    const from = casterEl
+      ? this.getCenter(casterEl)
+      : { x: window.innerWidth / 2, y: window.innerHeight * 0.78 };
+
+    if (card.animation_cue === 'pixel_fireball_burst' && targetEl) {
+      const to = this.getCenter(targetEl);
+      this.projectiles.push({
+        fromX: from.x,
+        fromY: from.y,
+        ctrlX: (from.x + to.x) / 2 + (Math.random() < 0.5 ? 55 : -55),
+        ctrlY: Math.min(from.y, to.y) - 90,
+        toX: to.x,
+        toY: to.y,
+        elapsed: 0,
+        duration: 0.3,
+        palette,
+        style: 'fireball',
+        onArrive: () => {
+          this.spawnImpactBurst(to.x, to.y, palette, 40);
+          this.rings.push({
+            x: to.x,
+            y: to.y,
+            radius: 10,
+            maxRadius: 118,
+            color: '#ffb703',
+            lineWidth: 8,
+            life: 0,
+            maxLife: 0.42,
+          });
+          this.screenShake(true);
+        },
+      });
+    } else if (card.animation_cue === 'pixel_wave_sweep' && enemyRowEl) {
+      const rect = enemyRowEl.getBoundingClientRect();
+      this.waves.push({
+        x: rect.left - 30,
+        y: rect.top + rect.height / 2,
+        width: rect.width + 60,
+        height: Math.max(130, rect.height * 0.92),
+        life: 0,
+        maxLife: 0.62,
+      });
+      this.screenShake(false);
+    }
+  }
+
   spawnAttackEffect(
     attackerEl: Element | null,
     targetEl: Element | null,
     isRanged: boolean,
-    faction: Faction
+    faction: Faction,
+    cue?: string
   ): void {
     if (!attackerEl || !targetEl) return;
     const from = this.getCenter(attackerEl);
@@ -858,6 +2122,13 @@ export class VfxLayer {
     if (isRanged) {
       const midX = (from.x + to.x) / 2;
       const midY = Math.min(from.y, to.y) - 65;
+      const projStyle: ProjectileStyle =
+        cue === 'pixel_fire_arrow'
+          ? 'fire_arrow'
+          : cue === 'pixel_ice_lance'
+            ? 'ice_lance'
+            : 'orb';
+
       this.projectiles.push({
         fromX: from.x,
         fromY: from.y,
@@ -866,8 +2137,24 @@ export class VfxLayer {
         toX: to.x,
         toY: to.y,
         elapsed: 0,
-        duration: 0.24,
+        duration: projStyle === 'ice_lance' ? 0.2 : 0.24,
         palette,
+        style: projStyle,
+        onArrive: () => {
+          this.spawnImpactBurst(to.x, to.y, palette, projStyle === 'ice_lance' ? 28 : 22);
+          if (projStyle === 'ice_lance') {
+            this.rings.push({
+              x: to.x,
+              y: to.y,
+              radius: 6,
+              maxRadius: 84,
+              color: '#e6fcff',
+              lineWidth: 5,
+              life: 0,
+              maxLife: 0.34,
+            });
+          }
+        },
       });
 
       const rig = (attackerEl.querySelector('.unit-standee-rig') ??
@@ -875,8 +2162,8 @@ export class VfxLayer {
       rig.classList.add('vfx-recoil');
       this.schedule(() => rig.classList.remove('vfx-recoil'), 240);
     } else {
-      const dx = (to.x - from.x) * 0.62;
-      const dy = (to.y - from.y) * 0.62;
+      const dx = (to.x - from.x) * 0.64;
+      const dy = (to.y - from.y) * 0.64;
       const angle = Math.atan2(to.y - from.y, to.x - from.x);
 
       const rig = (attackerEl.querySelector('.unit-standee-rig') ??
@@ -886,12 +2173,49 @@ export class VfxLayer {
       rig.classList.add('vfx-lunge');
       this.schedule(() => rig.classList.remove('vfx-lunge'), 320);
 
-      // Sweeping double-arc weapon slash on target!
+      // High-speed Haste dash streak or Lightning zip!
+      if (cue === 'pixel_flame_dash' || cue === 'pixel_bolt_zip') {
+        this.beams.push({
+          x0: from.x,
+          y0: from.y,
+          x1: to.x,
+          y1: to.y,
+          color: palette.primary,
+          core: palette.core,
+          width: 10,
+          life: 0,
+          maxLife: 0.24,
+        });
+        if (cue === 'pixel_bolt_zip') {
+          this.spawnMiniLightning(from.x, from.y, to.x, to.y, '#7ce8ff', 24, 0.22);
+        }
+      }
+
+      // Heavy ground-slam shockwave for Lava Charge / Timber Crush / Vine Slam!
+      if (
+        cue === 'pixel_lava_charge' ||
+        cue === 'pixel_timber_crush' ||
+        cue === 'pixel_vine_slam'
+      ) {
+        this.rings.push({
+          x: to.x,
+          y: to.y,
+          radius: 12,
+          maxRadius: 112,
+          color: palette.primary,
+          lineWidth: 9,
+          life: 0,
+          maxLife: 0.42,
+        });
+        this.screenShake(true);
+      }
+
+      // Sweeping double-arc weapon slash on target
       this.slashes.push({
         x: to.x,
         y: to.y,
         angle: angle - 0.4,
-        radius: 56,
+        radius: 58,
         color: palette.primary,
         core: palette.core,
         life: 0,
@@ -901,13 +2225,13 @@ export class VfxLayer {
         x: to.x,
         y: to.y,
         angle: angle + 0.8,
-        radius: 44,
+        radius: 46,
         color: palette.secondary,
         core: '#ffffff',
         life: 0,
         maxLife: 0.24,
       });
-      this.spawnImpactBurst(to.x, to.y, palette, 20);
+      this.spawnImpactBurst(to.x, to.y, palette, 24);
     }
   }
 
@@ -925,7 +2249,6 @@ export class VfxLayer {
 
     this.spawnImpactBurst(cx, cy, palette, 42);
 
-    // Intense crackling arcane lightning halo & sizzling sparks around the cast spell
     this.crackleZones.push({
       x: cx,
       y: cy,
@@ -951,11 +2274,68 @@ export class VfxLayer {
     }
   }
 
+  spawnCombatPhaseBanner(): void {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight * 0.46;
+
+    const banner = document.createElement('div');
+    banner.className = 'vfx-center-banner combat-banner';
+    banner.innerHTML = `<span class="vfx-banner-tag">⚔ BATTLE STATIONS ⚔</span><strong>COMBAT PHASE!</strong>`;
+    this.stage.appendChild(banner);
+    this.schedule(() => banner.remove(), 920);
+
+    // Crossed twin crimson slash arcs!
+    this.slashes.push({
+      x: cx,
+      y: cy,
+      angle: -Math.PI * 0.25,
+      radius: 95,
+      color: '#f23f52',
+      core: '#ffd454',
+      life: 0,
+      maxLife: 0.34,
+    });
+    this.slashes.push({
+      x: cx,
+      y: cy,
+      angle: Math.PI * 0.75,
+      radius: 95,
+      color: '#ff8c24',
+      core: '#ffffff',
+      life: 0,
+      maxLife: 0.34,
+    });
+    this.rings.push({
+      x: cx,
+      y: cy,
+      radius: 14,
+      maxRadius: 150,
+      color: '#f23f52',
+      lineWidth: 6,
+      life: 0,
+      maxLife: 0.4,
+    });
+  }
+
   spawnTurnBanner(mageName: string, turnNumber: number): void {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight * 0.46;
+
     const banner = document.createElement('div');
     banner.className = 'vfx-center-banner turn';
     banner.innerHTML = `<span class="vfx-banner-tag">TURN ${turnNumber}</span><strong>${mageName.toUpperCase()}'S TURN</strong>`;
     this.stage.appendChild(banner);
     this.schedule(() => banner.remove(), 1050);
+
+    this.rings.push({
+      x: cx,
+      y: cy,
+      radius: 18,
+      maxRadius: 135,
+      color: '#ffd454',
+      lineWidth: 4,
+      life: 0,
+      maxLife: 0.44,
+    });
   }
 }

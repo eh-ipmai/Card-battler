@@ -130,6 +130,7 @@ export interface GameEventMap {
     card: CardDefinition;
     player: PlayerId;
     slot_index: number | null;
+    target?: CardPlayTarget;
   };
   ON_ATTACK_DECLARED: {
     attacker_id: string;
@@ -147,6 +148,38 @@ export interface GameEventMap {
   ON_TURN_CHANGE: {
     active_player: PlayerId;
     turn_number: number;
+  };
+  ON_PHASE_CHANGE: {
+    active_player: PlayerId;
+    phase: TurnPhase;
+  };
+  ON_HEAL: {
+    target_id: string;
+    amount: number;
+    source_name: string;
+  };
+  ON_BUFF: {
+    target_id: string;
+    stat: 'atk' | 'hp';
+    amount: number;
+    source_name: string;
+  };
+  ON_CARD_DRAWN: {
+    player: PlayerId;
+    card: CardDefinition;
+    overdrawn: boolean;
+  };
+  ON_TRIGGER_ACTIVATED: {
+    source_id: string;
+    player: PlayerId;
+    card: CardDefinition;
+    trigger: CardTrigger;
+  };
+  ON_PIERCE_OVERFLOW: {
+    attacker_id: string;
+    defender_id: string;
+    mage_id: string;
+    amount: number;
   };
 }
 

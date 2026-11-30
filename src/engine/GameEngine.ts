@@ -325,9 +325,16 @@ export class GameEngine {
         card,
         player: playerId,
         slot_index: chosenSlot,
+        target,
       });
 
       if (card.trigger === 'onSummon') {
+        this.events.emit('ON_TRIGGER_ACTIVATED', {
+          source_id: creature.entity_id,
+          player: playerId,
+          card,
+          trigger: 'onSummon',
+        });
         this.resolveEffect(playerId, card.effect, target, card.name);
       }
       return { ok: true };
@@ -349,6 +356,12 @@ export class GameEngine {
           slot_index: null,
         });
         if (previousRelic.card.trigger === 'onDestroy') {
+          this.events.emit('ON_TRIGGER_ACTIVATED', {
+            source_id: previousRelic.entity_id,
+            player: playerId,
+            card: previousRelic.card,
+            trigger: 'onDestroy',
+          });
           this.resolveEffect(
             playerId,
             previousRelic.card.effect,
@@ -368,9 +381,16 @@ export class GameEngine {
         card,
         player: playerId,
         slot_index: null,
+        target,
       });
 
       if (card.trigger === 'onSummon') {
+        this.events.emit('ON_TRIGGER_ACTIVATED', {
+          source_id: player.relic.entity_id,
+          player: playerId,
+          card,
+          trigger: 'onSummon',
+        });
         this.resolveEffect(playerId, card.effect, target, card.name);
       }
       return { ok: true };
@@ -383,6 +403,7 @@ export class GameEngine {
       card,
       player: playerId,
       slot_index: null,
+      target,
     });
     this.resolveEffect(playerId, card.effect, target, card.name);
     return { ok: true };
@@ -403,6 +424,10 @@ export class GameEngine {
     this.logAction(
       `${this.state.players[this.state.active_player].mage_name} entered Combat Phase.`
     );
+    this.events.emit('ON_PHASE_CHANGE', {
+      active_player: this.state.active_player,
+      phase: 'COMBAT',
+    });
     return { ok: true };
   }
 
@@ -529,6 +554,12 @@ export class GameEngine {
       this.logAction(
         `Pierce deals ${overflow} overflow damage to ${this.state.players[defenderPlayerId].mage_name}!`
       );
+      this.events.emit('ON_PIERCE_OVERFLOW', {
+        attacker_id: attacker.entity_id,
+        defender_id: defender.entity_id,
+        mage_id: `mage_${defenderPlayerId}`,
+        amount: overflow,
+      });
       this.damageMage(defenderPlayerId, overflow);
     }
 
@@ -643,6 +674,12 @@ export class GameEngine {
       ) {
         continue;
       }
+      this.events.emit('ON_TRIGGER_ACTIVATED', {
+        source_id: creature.entity_id,
+        player: activeId,
+        card: creature.card,
+        trigger: 'startOfTurn',
+      });
       this.resolveEffect(
         activeId,
         creature.card.effect,
@@ -656,6 +693,12 @@ export class GameEngine {
       activePlayer.relic &&
       activePlayer.relic.card.trigger === 'startOfTurn'
     ) {
+      this.events.emit('ON_TRIGGER_ACTIVATED', {
+        source_id: activePlayer.relic.entity_id,
+        player: activeId,
+        card: activePlayer.relic.card,
+        trigger: 'startOfTurn',
+      });
       this.resolveEffect(
         activeId,
         activePlayer.relic.card.effect,
@@ -702,10 +745,24 @@ export class GameEngine {
       this.logAction(
         `${player.mage_name}'s hand is full (7). ${nextCard.card.name} was discarded.`
       );
+      if (!isOpeningHand) {
+        this.events.emit('ON_CARD_DRAWN', {
+          player: playerId,
+          card: nextCard.card,
+          overdrawn: true,
+        });
+      }
       return;
     }
 
     player.hand.push(nextCard);
+    if (!isOpeningHand) {
+      this.events.emit('ON_CARD_DRAWN', {
+        player: playerId,
+        card: nextCard.card,
+        overdrawn: false,
+      });
+    }
   }
 
   private resolveEffect(
@@ -801,6 +858,11 @@ export class GameEngine {
             this.logAction(
               `${sourceName} heals ${mage.mage_name} for ${healed} HP.`
             );
+            this.events.emit('ON_HEAL', {
+              target_id: `mage_${sourcePlayerId}`,
+              amount: healed,
+              source_name: sourceName,
+            });
           }
           return;
         }
@@ -812,13 +874,22 @@ export class GameEngine {
           const creature =
             this.state.players[target.player_id].arena[target.slot_index];
           if (creature) {
+            const before = creature.current_health;
             creature.current_health = Math.min(
               creature.max_health,
               creature.current_health + amount
             );
+            const healed = creature.current_health - before;
             this.logAction(
               `${sourceName} heals ${creature.card.name} for ${amount} HP.`
             );
+            if (healed > 0) {
+              this.events.emit('ON_HEAL', {
+                target_id: creature.entity_id,
+                amount: healed,
+                source_name: sourceName,
+              });
+            }
           }
         }
         return;
@@ -850,6 +921,12 @@ export class GameEngine {
             this.logAction(
               `${sourceName} gives ${creature.card.name} +${amount} ATK.`
             );
+            this.events.emit('ON_BUFF', {
+              target_id: creature.entity_id,
+              stat: 'atk',
+              amount,
+              source_name: sourceName,
+            });
           }
         }
         return;
@@ -869,6 +946,12 @@ export class GameEngine {
             this.logAction(
               `${sourceName} gives ${creature.card.name} +${amount} HP.`
             );
+            this.events.emit('ON_BUFF', {
+              target_id: creature.entity_id,
+              stat: 'hp',
+              amount,
+              source_name: sourceName,
+            });
           }
         }
         return;
@@ -918,6 +1001,12 @@ export class GameEngine {
     });
 
     if (creature.card.trigger === 'onDestroy') {
+      this.events.emit('ON_TRIGGER_ACTIVATED', {
+        source_id: creature.entity_id,
+        player: playerId,
+        card: creature.card,
+        trigger: 'onDestroy',
+      });
       this.resolveEffect(
         playerId,
         creature.card.effect,

@@ -23,6 +23,13 @@ type SelectionState =
 
 type PendingVfxAction = () => void;
 
+interface CapturedCardFlight {
+  rect: DOMRect;
+  artUrl: string;
+  name: string;
+  faction: Faction;
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -93,14 +100,29 @@ export class ArenaUI {
   private unsubscribers: (() => void)[] = [];
   private pendingVfx: PendingVfxAction[] = [];
 
+  // Visual diff trackers for juicy transitions across renders
+  private seenHandIds = new Set<string>();
+  private prevMageHp: Record<PlayerId, number> = { p1: 20, p2: 20 };
+  private prevUnitStats = new Map<string, { atk: number; hp: number }>();
+  private capturedFlight: CapturedCardFlight | null = null;
+
   // Lookup cache for VFX targeting when units are destroyed mid-resolution.
   private entityMeta = new Map<
     string,
-    { owner: PlayerId; slotIndex: number | null; faction: Faction; ranged: boolean }
+    {
+      owner: PlayerId;
+      slotIndex: number | null;
+      faction: Faction;
+      ranged: boolean;
+      cue: string;
+      artUrl: string;
+    }
   >();
 
   private boundKeyDown: (e: KeyboardEvent) => void;
   private boundClick: (e: Event) => void;
+  private boundPointerMove: (e: PointerEvent) => void;
+  private boundPointerCancel: () => void;
 
   constructor(
     root: HTMLElement,
@@ -113,6 +135,12 @@ export class ArenaUI {
     this.audio = new RetroAudio();
     this.vfx = new VfxLayer(document.body);
 
+    const initialState = this.engine.getState();
+    this.prevMageHp = {
+      p1: initialState.players.p1.hp,
+      p2: initialState.players.p2.hp,
+    };
+
     this.subscribeToEngineEvents();
 
     this.boundKeyDown = (e: KeyboardEvent) => {
@@ -122,23 +150,91 @@ export class ArenaUI {
       }
     };
     this.boundClick = (e: Event) => this.handleClick(e);
+    this.boundPointerMove = (e: PointerEvent) => this.handlePointerMove(e);
+    this.boundPointerCancel = () => this.vfx.clearTargetingArc();
 
     window.addEventListener('keydown', this.boundKeyDown);
+    window.addEventListener('pointermove', this.boundPointerMove, {
+      passive: true,
+    });
+    window.addEventListener('blur', this.boundPointerCancel);
     this.root.addEventListener('click', this.boundClick);
 
     this.render();
     this.syncEntityMeta();
     this.syncCanvasAuras();
+    this.recordRenderSnapshot();
   }
 
   destroy(): void {
     window.removeEventListener('keydown', this.boundKeyDown);
+    window.removeEventListener('pointermove', this.boundPointerMove);
+    window.removeEventListener('blur', this.boundPointerCancel);
     this.root.removeEventListener('click', this.boundClick);
     for (const unsub of this.unsubscribers) {
       unsub();
     }
     this.unsubscribers = [];
     this.vfx.destroy();
+  }
+
+  private handlePointerMove(e: PointerEvent): void {
+    if (this.selection.kind === 'none' || this.engine.getState().winner !== null) {
+      this.vfx.clearTargetingArc();
+      return;
+    }
+
+    const state = this.engine.getState();
+    if (this.selection.kind === 'attacker') {
+      const slotEl = this.root.querySelector(
+        `[data-action="tap-slot"][data-player="${state.active_player}"][data-slot="${this.selection.slotIndex}"]`
+      );
+      this.vfx.setTargetingArc(slotEl, e.clientX, e.clientY, 'attack');
+      return;
+    }
+
+    if (this.selection.kind === 'hand_card') {
+      const activePlayer = state.players[state.active_player];
+      const selected = activePlayer.hand[this.selection.handIndex]?.card;
+      if (!selected) {
+        this.vfx.clearTargetingArc();
+        return;
+      }
+      const needsTarget =
+        selected.type === 'Creature' ||
+        selected.type === 'Relic' ||
+        cardNeedsPlayTarget(selected);
+      if (!needsTarget) {
+        this.vfx.clearTargetingArc();
+        return;
+      }
+      const cardEl = this.root.querySelector(
+        `[data-action="select-hand"][data-index="${this.selection.handIndex}"]`
+      );
+      const mode = selected.type === 'Spell' ? 'spell' : 'summon';
+      this.vfx.setTargetingArc(cardEl, e.clientX, e.clientY, mode);
+    }
+  }
+
+  private captureSelectedHandCardFlight(): void {
+    this.capturedFlight = null;
+    if (this.selection.kind !== 'hand_card') {
+      return;
+    }
+    const state = this.engine.getState();
+    const inst =
+      state.players[state.active_player].hand[this.selection.handIndex];
+    if (!inst) return;
+    const cardEl = this.root.querySelector(
+      `[data-action="select-hand"][data-index="${this.selection.handIndex}"]`
+    );
+    if (!cardEl) return;
+    this.capturedFlight = {
+      rect: cardEl.getBoundingClientRect(),
+      artUrl: assetUrl(inst.card.art_asset),
+      name: inst.card.name,
+      faction: inst.card.faction,
+    };
   }
 
   private syncCanvasAuras(): void {
@@ -173,6 +269,10 @@ export class ArenaUI {
             slotIndex: creature.slot_index,
             faction: creature.card.faction,
             ranged: creature.keywords.includes('Ranged'),
+            cue: creature.card.animation_cue,
+            artUrl: assetUrl(
+              creature.card.standee_asset || creature.card.art_asset
+            ),
           });
         }
       }
@@ -182,9 +282,37 @@ export class ArenaUI {
           slotIndex: null,
           faction: player.relic.card.faction,
           ranged: false,
+          cue: player.relic.card.animation_cue,
+          artUrl: assetUrl(player.relic.card.art_asset),
         });
       }
     }
+  }
+
+  private recordRenderSnapshot(): void {
+    const state = this.engine.getState();
+    const activePlayer = state.players[state.active_player];
+    for (const inst of activePlayer.hand) {
+      this.seenHandIds.add(inst.instance_id);
+    }
+
+    this.prevMageHp = {
+      p1: state.players.p1.hp,
+      p2: state.players.p2.hp,
+    };
+
+    const nextStats = new Map<string, { atk: number; hp: number }>();
+    for (const pid of ['p1', 'p2'] as PlayerId[]) {
+      for (const c of state.players[pid].arena) {
+        if (c) {
+          nextStats.set(c.entity_id, {
+            atk: c.current_attack,
+            hp: c.current_health,
+          });
+        }
+      }
+    }
+    this.prevUnitStats = nextStats;
   }
 
   private findElementByEntityId(entityId: string): Element | null {
@@ -200,7 +328,24 @@ export class ArenaUI {
         `[data-action="tap-slot"][data-player="${meta.owner}"][data-slot="${meta.slotIndex}"]`
       );
     }
+    if (meta && meta.slotIndex === null) {
+      return this.root.querySelector(
+        `[data-action="tap-relic-slot"][data-player="${meta.owner}"]`
+      );
+    }
     return null;
+  }
+
+  private findPlayTargetElement(target?: CardPlayTarget): Element | null {
+    if (!target) return null;
+    if (target.kind === 'mage') {
+      return this.root.querySelector(
+        `[data-action="tap-mage"][data-player="${target.player_id}"]`
+      );
+    }
+    return this.root.querySelector(
+      `[data-action="tap-slot"][data-player="${target.player_id}"][data-slot="${target.slot_index}"]`
+    );
   }
 
   private flushPendingVfx(): void {
@@ -219,35 +364,101 @@ export class ArenaUI {
     };
 
     this.unsubscribers.push(
-      this.engine.events.on('ON_CARD_PLAYED', ({ card, player, slot_index }) => {
-        const where =
-          slot_index !== null ? `slot ${slot_index + 1}` : card.type;
-        record('ON_CARD_PLAYED', `${player} played ${card.name} (${where})`);
-        this.syncEntityMeta();
+      this.engine.events.on(
+        'ON_CARD_PLAYED',
+        ({ card, player, slot_index, target }) => {
+          const where =
+            slot_index !== null ? `slot ${slot_index + 1}` : card.type;
+          record('ON_CARD_PLAYED', `${player} played ${card.name} (${where})`);
+          this.syncEntityMeta();
 
-        if (card.type === 'Creature' && slot_index !== null) {
-          this.audio.playSummon();
-          this.pendingVfx.push(() => {
-            const slotEl = this.root.querySelector(
-              `[data-action="tap-slot"][data-player="${player}"][data-slot="${slot_index}"]`
-            );
-            this.vfx.spawnSummonBurst(slotEl, card.faction);
-          });
-        } else if (card.type === 'Relic') {
-          this.audio.playRelic();
-          this.pendingVfx.push(() => {
-            const relicEl = this.root.querySelector(
-              `[data-action="tap-relic-slot"][data-player="${player}"]`
-            );
-            this.vfx.spawnSummonBurst(relicEl, card.faction);
-          });
-        } else {
-          this.audio.playSpell();
-          this.pendingVfx.push(() => {
-            this.vfx.spawnSpellBanner(card.name, card.faction);
-          });
+          const flight = this.capturedFlight;
+          this.capturedFlight = null;
+
+          if (card.type === 'Creature' && slot_index !== null) {
+            this.audio.playSummon();
+            this.pendingVfx.push(() => {
+              const slotEl = this.root.querySelector(
+                `[data-action="tap-slot"][data-player="${player}"][data-slot="${slot_index}"]`
+              );
+              const orbEl = this.root.querySelector(
+                `[data-mana-orb="${player}"]`
+              );
+              if (flight) {
+                this.vfx.spawnCardFlight(
+                  flight.rect,
+                  slotEl,
+                  flight.artUrl,
+                  flight.name,
+                  flight.faction
+                );
+              }
+              if (card.mana_cost > 0) {
+                this.vfx.spawnManaBurst(orbEl, slotEl);
+              }
+              this.vfx.spawnSummonBurst(
+                slotEl,
+                card.faction,
+                card.animation_cue
+              );
+            });
+          } else if (card.type === 'Relic') {
+            this.audio.playRelic();
+            this.pendingVfx.push(() => {
+              const relicEl = this.root.querySelector(
+                `[data-action="tap-relic-slot"][data-player="${player}"]`
+              );
+              const orbEl = this.root.querySelector(
+                `[data-mana-orb="${player}"]`
+              );
+              if (flight) {
+                this.vfx.spawnCardFlight(
+                  flight.rect,
+                  relicEl,
+                  flight.artUrl,
+                  flight.name,
+                  flight.faction
+                );
+              }
+              if (card.mana_cost > 0) {
+                this.vfx.spawnManaBurst(orbEl, relicEl);
+              }
+              this.vfx.spawnSummonBurst(
+                relicEl,
+                card.faction,
+                card.animation_cue
+              );
+            });
+          } else {
+            this.audio.playSpell();
+            this.pendingVfx.push(() => {
+              const casterEl = this.root.querySelector(
+                `[data-action="tap-mage"][data-player="${player}"]`
+              );
+              const orbEl = this.root.querySelector(
+                `[data-mana-orb="${player}"]`
+              );
+              const targetEl = this.findPlayTargetElement(target);
+              const enemyRowEl = this.root.querySelector(
+                '[data-arena-row="opponent"]'
+              );
+              if (flight) {
+                this.vfx.spawnCardFlight(
+                  flight.rect,
+                  targetEl,
+                  flight.artUrl,
+                  flight.name,
+                  flight.faction
+                );
+              }
+              if (card.mana_cost > 0) {
+                this.vfx.spawnManaBurst(orbEl, targetEl);
+              }
+              this.vfx.spawnSpellAnimation(card, casterEl, targetEl, enemyRowEl);
+            });
+          }
         }
-      }),
+      ),
 
       this.engine.events.on(
         'ON_ATTACK_DECLARED',
@@ -256,12 +467,19 @@ export class ArenaUI {
           const meta = this.entityMeta.get(attacker_id);
           const isRanged = meta?.ranged ?? false;
           const faction: Faction = meta?.faction ?? 'Fire';
+          const cue = meta?.cue;
           this.audio.playAttack(isRanged);
 
           this.pendingVfx.push(() => {
             const attackerEl = this.findElementByEntityId(attacker_id);
             const targetEl = this.findElementByEntityId(target_id);
-            this.vfx.spawnAttackEffect(attackerEl, targetEl, isRanged, faction);
+            this.vfx.spawnAttackEffect(
+              attackerEl,
+              targetEl,
+              isRanged,
+              faction,
+              cue
+            );
           });
         }
       ),
@@ -273,17 +491,18 @@ export class ArenaUI {
             'ON_DAMAGE_DEALT',
             `${target_id} took ${amount}${is_lethal ? ' (LETHAL)' : ''}`
           );
+          const isMage = target_id === 'mage_p1' || target_id === 'mage_p2';
           this.audio.playDamage(is_lethal);
 
           this.pendingVfx.push(() => {
             const targetEl = this.findElementByEntityId(target_id);
-            this.vfx.spawnDamagePopup(targetEl, amount, is_lethal);
+            this.vfx.spawnDamagePopup(targetEl, amount, is_lethal, isMage);
+            if (is_lethal && isMage) {
+              this.vfx.startVictoryCelebration(targetEl);
+            }
           });
 
-          if (
-            is_lethal &&
-            (target_id === 'mage_p1' || target_id === 'mage_p2')
-          ) {
+          if (is_lethal && isMage) {
             this.audio.playVictory();
           }
         }
@@ -297,11 +516,22 @@ export class ArenaUI {
             `${entity_id}${slot_index !== null ? ` @ slot ${slot_index + 1}` : ''}`
           );
           const meta = this.entityMeta.get(entity_id);
+          const liveEl = this.findElementByEntityId(entity_id);
+          const liveCrest =
+            liveEl?.querySelector('.unit-standee-crest, .unit-standee-cutout') ??
+            liveEl;
+          const capturedRect = liveCrest?.getBoundingClientRect() ?? null;
+          const capturedArt = meta?.artUrl ?? '';
+          const faction: Faction = meta?.faction ?? 'Fire';
           this.audio.playDestroy();
 
           this.pendingVfx.push(() => {
-            const targetEl = this.findElementByEntityId(entity_id);
-            this.vfx.spawnShatterBurst(targetEl, meta?.faction ?? 'Fire');
+            if (capturedRect && capturedRect.width > 0 && capturedArt) {
+              this.vfx.spawnDefeatGhost(capturedRect, capturedArt, faction);
+            } else {
+              const targetEl = this.findElementByEntityId(entity_id);
+              this.vfx.spawnShatterBurst(targetEl, faction);
+            }
           });
         }
       ),
@@ -315,6 +545,106 @@ export class ArenaUI {
 
           this.pendingVfx.push(() => {
             this.vfx.spawnTurnBanner(mageName, turn_number);
+            const orbEl = this.root.querySelector(
+              `[data-mana-orb="${active_player}"]`
+            );
+            this.vfx.spawnManaRefill(orbEl);
+          });
+        }
+      ),
+
+      this.engine.events.on('ON_PHASE_CHANGE', ({ phase }) => {
+        record('ON_PHASE_CHANGE', `Entered ${phase} phase`);
+        if (phase === 'COMBAT') {
+          this.audio.playCombatStart();
+          this.pendingVfx.push(() => {
+            this.vfx.spawnCombatPhaseBanner();
+          });
+        }
+      }),
+
+      this.engine.events.on('ON_HEAL', ({ target_id, amount, source_name }) => {
+        record('ON_HEAL', `${source_name} healed ${target_id} +${amount}`);
+        this.audio.playHeal();
+        this.pendingVfx.push(() => {
+          const targetEl = this.findElementByEntityId(target_id);
+          this.vfx.spawnHealPopup(targetEl, amount);
+        });
+      }),
+
+      this.engine.events.on(
+        'ON_BUFF',
+        ({ target_id, stat, amount, source_name }) => {
+          record(
+            'ON_BUFF',
+            `${source_name} gave ${target_id} +${amount} ${stat.toUpperCase()}`
+          );
+          this.audio.playBuff();
+          this.pendingVfx.push(() => {
+            const targetEl = this.findElementByEntityId(target_id);
+            this.vfx.spawnBuffPopup(targetEl, stat, amount);
+          });
+        }
+      ),
+
+      this.engine.events.on('ON_CARD_DRAWN', ({ player, card, overdrawn }) => {
+        record(
+          'ON_CARD_DRAWN',
+          `${player} ${overdrawn ? 'overdrew' : 'drew'} ${card.name}`
+        );
+        this.audio.playDraw();
+        this.pendingVfx.push(() => {
+          const state = this.engine.getState();
+          if (player !== state.active_player) return;
+          const deckEl = this.root.querySelector(
+            `[data-deck-badge="${player}"]`
+          );
+          const handCards = this.root.querySelectorAll('.hand-card');
+          const lastCard =
+            handCards.length > 0 ? handCards[handCards.length - 1] : null;
+          this.vfx.spawnCardDrawTrail(deckEl, lastCard, overdrawn);
+        });
+      }),
+
+      this.engine.events.on(
+        'ON_TRIGGER_ACTIVATED',
+        ({ source_id, player, card, trigger }) => {
+          record(
+            'ON_TRIGGER_ACTIVATED',
+            `${card.name} triggered ${trigger ?? 'effect'}`
+          );
+          const enemyId = getOpponentId(player);
+          this.pendingVfx.push(() => {
+            const sourceEl = this.findElementByEntityId(source_id);
+            let targetEl: Element | null = null;
+            if (card.effect.target === 'enemy_mage') {
+              targetEl = this.root.querySelector(
+                `[data-action="tap-mage"][data-player="${enemyId}"]`
+              );
+            } else if (card.effect.target === 'self') {
+              targetEl = this.root.querySelector(
+                `[data-action="tap-mage"][data-player="${player}"]`
+              );
+            }
+            this.vfx.spawnTriggerPulse(sourceEl, targetEl, card);
+          });
+        }
+      ),
+
+      this.engine.events.on(
+        'ON_PIERCE_OVERFLOW',
+        ({ attacker_id, defender_id, mage_id, amount }) => {
+          record(
+            'ON_PIERCE_OVERFLOW',
+            `${attacker_id} pierced through ${defender_id} for ${amount} to ${mage_id}`
+          );
+          const meta = this.entityMeta.get(attacker_id);
+          const faction: Faction = meta?.faction ?? 'Fire';
+          this.audio.playPierce();
+          this.pendingVfx.push(() => {
+            const defEl = this.findElementByEntityId(defender_id);
+            const mageEl = this.findElementByEntityId(mage_id);
+            this.vfx.spawnPierceBeam(defEl, mageEl, faction, amount);
           });
         }
       )
@@ -324,6 +654,7 @@ export class ArenaUI {
   private clearSelection(): void {
     this.selection = { kind: 'none' };
     this.statusNotice = '';
+    this.vfx.clearTargetingArc();
   }
 
   private renderAndPlayVfx(): void {
@@ -331,6 +662,21 @@ export class ArenaUI {
     this.syncCanvasAuras();
     this.flushPendingVfx();
     this.syncEntityMeta();
+    this.recordRenderSnapshot();
+  }
+
+  private triggerGuardBlockFeedback(defenderPlayerId: PlayerId): void {
+    const defender = this.engine.getPlayer(defenderPlayerId);
+    const guardSlotIdx = defender.arena.findIndex(
+      (c) => c !== null && c.keywords.includes('Guard')
+    );
+    if (guardSlotIdx >= 0) {
+      this.audio.playGuardBlock();
+      const guardEl = this.root.querySelector(
+        `[data-action="tap-slot"][data-player="${defenderPlayerId}"][data-slot="${guardSlotIdx}"]`
+      );
+      this.vfx.spawnGuardBlock(guardEl);
+    }
   }
 
   private handleClick(event: Event): void {
@@ -351,6 +697,7 @@ export class ArenaUI {
     switch (action) {
       case 'restart': {
         this.audio.playSelect();
+        this.vfx.stopVictoryCelebration();
         this.onRestart();
         return;
       }
@@ -393,7 +740,6 @@ export class ArenaUI {
       }
 
       case 'enter-combat': {
-        this.audio.playSelect();
         const res = this.engine.enterCombatPhase();
         this.clearSelection();
         if (!res.ok && res.error) {
@@ -460,6 +806,7 @@ export class ArenaUI {
         if (this.selection.kind !== 'hand_card') {
           return;
         }
+        this.captureSelectedHandCardFlight();
         const res = this.engine.playCard(this.selection.handIndex);
         this.clearSelection();
         if (!res.ok && res.error) {
@@ -478,6 +825,7 @@ export class ArenaUI {
           const activePlayer = this.engine.getPlayer(state.active_player);
           const selected = activePlayer.hand[this.selection.handIndex];
           if (selected && selected.card.type === 'Relic') {
+            this.captureSelectedHandCardFlight();
             const res = this.engine.playCard(this.selection.handIndex);
             this.clearSelection();
             if (!res.ok && res.error) {
@@ -522,6 +870,7 @@ export class ArenaUI {
       }
 
       if (selected.card.type === 'Creature' && owner === activeId) {
+        this.captureSelectedHandCardFlight();
         const res = this.engine.playCard(this.selection.handIndex, slotIndex);
         this.clearSelection();
         if (!res.ok && res.error) {
@@ -540,6 +889,7 @@ export class ArenaUI {
           player_id: owner,
           slot_index: slotIndex,
         };
+        this.captureSelectedHandCardFlight();
         const res = this.engine.playCard(
           this.selection.handIndex,
           undefined,
@@ -595,10 +945,18 @@ export class ArenaUI {
           slot_index: slotIndex,
         };
         const res = this.engine.declareAttack(this.selection.slotIndex, target);
-        this.clearSelection();
         if (!res.ok && res.error) {
           this.statusNotice = res.error;
+          if (res.error.toLowerCase().includes('guard')) {
+            this.render();
+            this.triggerGuardBlockFeedback(owner);
+            return;
+          }
+          this.clearSelection();
+          this.render();
+          return;
         }
+        this.clearSelection();
         this.renderAndPlayVfx();
       }
     }
@@ -621,6 +979,7 @@ export class ArenaUI {
         this.selection.handIndex
       ];
       if (selected && selected.card.type === 'Spell') {
+        this.captureSelectedHandCardFlight();
         const res = this.engine.playCard(
           this.selection.handIndex,
           undefined,
@@ -644,10 +1003,18 @@ export class ArenaUI {
         kind: 'mage',
         player_id: owner,
       });
-      this.clearSelection();
       if (!res.ok && res.error) {
         this.statusNotice = res.error;
+        if (res.error.toLowerCase().includes('guard')) {
+          this.render();
+          this.triggerGuardBlockFeedback(owner);
+          return;
+        }
+        this.clearSelection();
+        this.render();
+        return;
       }
+      this.clearSelection();
       this.renderAndPlayVfx();
     }
   }
@@ -703,6 +1070,8 @@ export class ArenaUI {
       validCombatTargets
     );
 
+    let newCardStaggerIdx = 0;
+
     this.root.innerHTML = `
       <div class="arena-shell">
         <header class="px-panel top-strip">
@@ -729,11 +1098,11 @@ export class ArenaUI {
         ${this.renderMageBar(opponent, false, opponentMageValidTarget, false)}
 
         <main
-          class="arena-center"
+          class="arena-center ${state.phase === 'COMBAT' ? 'combat-mode' : ''}"
           aria-label="Battle Arena"
           style="--arena-bg-image: url('${escapeHtml(assetUrl('assets/arena_bg.jpg'))}');"
         >
-          <section class="arena-row" aria-label="Opponent Arena Row">
+          <section class="arena-row" data-arena-row="opponent" aria-label="Opponent Arena Row">
             ${opponent.arena
               .map((creature, idx) =>
                 this.renderArenaSlot(
@@ -791,7 +1160,7 @@ export class ArenaUI {
             </div>
           </div>
 
-          <section class="arena-row" aria-label="Player Arena Row">
+          <section class="arena-row" data-arena-row="player" aria-label="Player Arena Row">
             ${activePlayer.arena
               .map((creature, idx) => {
                 const isSelectedAttacker =
@@ -843,15 +1212,25 @@ export class ArenaUI {
                       const selected =
                         this.selection.kind === 'hand_card' &&
                         this.selection.handIndex === index;
+                      const isNewlyDrawn = !this.seenHandIds.has(
+                        inst.instance_id
+                      );
+                      const delayMs = isNewlyDrawn
+                        ? newCardStaggerIdx++ * 70
+                        : 0;
                       return `
                         <button
                           class="hand-card faction-${card.faction} ${
                             playable ? 'playable' : 'unplayable'
-                          } ${selected ? 'is-selected' : ''}"
+                          } ${selected ? 'is-selected' : ''} ${
+                            isNewlyDrawn ? 'is-newly-drawn' : ''
+                          }"
+                          style="--deal-delay: ${delayMs}ms;"
                           data-action="select-hand"
                           data-index="${index}"
                           aria-label="${escapeHtml(card.name)}, cost ${card.mana_cost}"
                         >
+                          <div class="hand-card-glint" aria-hidden="true"></div>
                           <div>
                             <div class="unit-header">
                               <span class="unit-name">${escapeHtml(card.name)}</span>
@@ -927,11 +1306,14 @@ export class ArenaUI {
     isRelicSlotTarget: boolean
   ): string {
     const hpPct = Math.max(0, Math.min(100, (mage.hp / mage.max_hp) * 100));
+    const prevHp = this.prevMageHp[mage.player_id] ?? mage.hp;
+    const prevHpPct = Math.max(0, Math.min(100, (prevHp / mage.max_hp) * 100));
+    const tookDamage = mage.hp < prevHp;
     const lowHp = mage.hp <= 6;
 
     const manaPips = Array.from({ length: Math.max(mage.max_mana, 1) }, (_, idx) => {
       const filled = idx < mage.current_mana;
-      return `<span class="mana-pip ${filled ? 'filled' : ''}"></span>`;
+      return `<span class="mana-pip ${filled ? 'filled' : ''}" style="--pip-idx: ${idx};"></span>`;
     }).join('');
 
     const relicMarkup = mage.relic
@@ -940,6 +1322,7 @@ export class ArenaUI {
           class="relic-slot equipped ${isRelicSlotTarget ? 'is-valid-target' : ''}"
           data-action="tap-relic-slot"
           data-player="${mage.player_id}"
+          data-entity-id="${escapeHtml(mage.relic.entity_id)}"
           title="${escapeHtml(describeCardEffect(mage.relic.card))}"
         >
           <img
@@ -968,11 +1351,11 @@ export class ArenaUI {
       `;
 
     const handSummary = isActive
-      ? `<span class="stat-badge">DECK ${mage.deck.length} · GRAVE ${mage.discard.length}</span>`
+      ? `<span class="stat-badge" data-deck-badge="${mage.player_id}">DECK ${mage.deck.length} · GRAVE ${mage.discard.length}</span>`
       : `
         <div class="opponent-hand-backs" title="Opponent Hand (${mage.hand.length} cards)">
-          ${Array.from({ length: mage.hand.length }, () => `<span class="card-back-mini"></span>`).join('')}
-          <span class="stat-badge">HAND ${mage.hand.length} · DECK ${mage.deck.length}</span>
+          ${Array.from({ length: mage.hand.length }, (_, idx) => `<span class="card-back-mini" style="--card-idx: ${idx};"></span>`).join('')}
+          <span class="stat-badge" data-deck-badge="${mage.player_id}">HAND ${mage.hand.length} · DECK ${mage.deck.length}</span>
         </div>
       `;
 
@@ -1012,13 +1395,18 @@ export class ArenaUI {
               <span>${mage.hp}/${mage.max_hp}</span>
             </div>
             <div class="hp-bar-track">
+              ${
+                tookDamage
+                  ? `<div class="hp-bar-trail" style="--hp-from: ${prevHpPct}%; --hp-to: ${hpPct}%;"></div>`
+                  : ''
+              }
               <div class="hp-bar-fill" style="width: ${hpPct}%"></div>
               <div class="hp-bar-segments"></div>
             </div>
           </div>
 
           <div class="energy-orb-wrap" title="Mana (${mage.current_mana}/${mage.max_mana})">
-            <div class="energy-orb">
+            <div class="energy-orb" data-mana-orb="${mage.player_id}">
               <span>${mage.current_mana}/${mage.max_mana}</span>
             </div>
             <div class="rpg-meter mana">
@@ -1080,6 +1468,20 @@ export class ArenaUI {
       : isValidTarget
         ? 'TARGET!'
         : '';
+
+    const prevStat = this.prevUnitStats.get(creature.entity_id);
+    const atkChangedClass =
+      prevStat && creature.current_attack > prevStat.atk
+        ? 'stat-pop-up'
+        : prevStat && creature.current_attack < prevStat.atk
+          ? 'stat-pop-down'
+          : '';
+    const hpChangedClass =
+      prevStat && creature.current_health > prevStat.hp
+        ? 'stat-pop-up'
+        : prevStat && creature.current_health < prevStat.hp
+          ? 'stat-pop-down'
+          : '';
 
     const atkBuffed = creature.current_attack > (creature.card.attack ?? 0);
     const hpBuffed = creature.max_health > (creature.card.health ?? 0);
@@ -1148,8 +1550,8 @@ export class ArenaUI {
           </div>
           ${this.renderKeywordTags(creature.keywords)}
           <div class="unit-stats-bar">
-            <span class="stat-chip atk ${atkBuffed ? 'buffed' : ''}">⚔ ${creature.current_attack}</span>
-            <span class="stat-chip hp ${hpBuffed ? 'buffed' : ''}">♥ ${creature.current_health}/${creature.max_health}</span>
+            <span class="stat-chip atk ${atkBuffed ? 'buffed' : ''} ${atkChangedClass}">⚔ ${creature.current_attack}</span>
+            <span class="stat-chip hp ${hpBuffed ? 'buffed' : ''} ${hpChangedClass}">♥ ${creature.current_health}/${creature.max_health}</span>
           </div>
         </div>
       </button>
@@ -1185,7 +1587,7 @@ export class ArenaUI {
       const winnerMage = state.players[state.winner];
       return `
         <div class="overlay-backdrop" role="dialog" aria-modal="true">
-          <div class="px-panel overlay-card">
+          <div class="px-panel overlay-card victory-modal">
             <div class="overlay-title">[ VICTORY! ]</div>
             <p><strong>${escapeHtml(winnerMage.mage_name)}</strong> triumphs in the Colosseum on Turn ${state.turn_number}!</p>
             <button class="px-btn px-btn-primary" data-action="restart">⚔ Play Again</button>

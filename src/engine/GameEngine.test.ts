@@ -497,4 +497,112 @@ describe('GameEngine — Mage Relic Slot, Triggers, Spells, Temp Buffs & EventBu
     expect(engine.getPlayer('p2').arena[0]).toBeNull();
     expect(engine.getPlayer('p1').hp).toBe(18);
   });
+
+  it('emits rich animation EventBus hooks for phase change, buffs, heals, draws, triggers, and pierce overflow', () => {
+    const buffSpell = makeCard({
+      id: 'overclock',
+      type: 'Spell',
+      faction: 'Tech',
+      mana_cost: 1,
+      attack: null,
+      health: null,
+      effect: { action: 'buff_atk', target: 'friendly_creature', value: 2 },
+    });
+    const sprout = makeCard({
+      id: 'sprout',
+      type: 'Creature',
+      faction: 'Nature',
+      mana_cost: 1,
+      attack: 2,
+      health: 2,
+      trigger: 'onSummon',
+      effect: { action: 'heal', target: 'self', value: 2 },
+    });
+    const pierceRhino = makeCard({
+      id: 'rhino',
+      type: 'Creature',
+      faction: 'Fire',
+      mana_cost: 1,
+      attack: 5,
+      health: 4,
+      keywords: ['Pierce', 'Haste'],
+    });
+    const pingSpell = makeCard({
+      id: 'ping',
+      type: 'Spell',
+      faction: 'Fire',
+      mana_cost: 1,
+      attack: null,
+      health: null,
+      effect: { action: 'damage', target: 'enemy_mage', value: 3 },
+    });
+    const chump = makeCard({
+      id: 'chump',
+      mana_cost: 1,
+      attack: 1,
+      health: 2,
+    });
+
+    const bus = new EventBus();
+    const phases: string[] = [];
+    const buffs: string[] = [];
+    const heals: number[] = [];
+    const draws: string[] = [];
+    const triggers: string[] = [];
+    const pierces: number[] = [];
+
+    bus.on('ON_PHASE_CHANGE', (e) => phases.push(e.phase));
+    bus.on('ON_BUFF', (e) => buffs.push(`${e.stat}+${e.amount}`));
+    bus.on('ON_HEAL', (e) => heals.push(e.amount));
+    bus.on('ON_CARD_DRAWN', (e) => draws.push(`${e.player}:${e.card.id}`));
+    bus.on('ON_TRIGGER_ACTIVATED', (e) => triggers.push(`${e.trigger}:${e.card.id}`));
+    bus.on('ON_PIERCE_OVERFLOW', (e) => pierces.push(e.amount));
+
+    const engine = createTestEngine(
+      [pierceRhino, buffSpell, sprout, chump, chump, chump],
+      [chump, pingSpell, chump, chump, chump, chump],
+      bus
+    );
+
+    // Turn 1: P1 summons pierceRhino (1 mana)
+    expect(engine.playCard(0, 0).ok).toBe(true);
+    engine.endTurn();
+
+    // Turn 2: P2 summons chump (1 mana) -> passes
+    expect(engine.playCard(0, 0).ok).toBe(true);
+    engine.endTurn();
+
+    // Turn 3 (P1, 2 mana): buff pierceRhino with Overclock (+2 ATK -> 7 ATK)
+    expect(
+      engine.playCard(0, undefined, {
+        kind: 'creature',
+        player_id: 'p1',
+        slot_index: 0,
+      }).ok
+    ).toBe(true);
+    expect(buffs).toEqual(['atk+2']);
+
+    // Enter Combat & Pierce attack P2 chump (7 ATK vs 2 HP -> 5 overflow!)
+    expect(engine.enterCombatPhase().ok).toBe(true);
+    expect(phases).toContain('COMBAT');
+    expect(
+      engine.declareAttack(0, {
+        kind: 'creature',
+        player_id: 'p2',
+        slot_index: 0,
+      }).ok
+    ).toBe(true);
+    expect(pierces).toEqual([5]);
+    engine.endTurn();
+
+    // Turn 4 (P2, 2 mana): P2 casts pingSpell (-3 to P1 Mage -> 17 HP)
+    expect(engine.playCard(0).ok).toBe(true);
+    engine.endTurn();
+
+    // Turn 5 (P1): P1 summons Spring Sprout -> triggers onSummon heal (+2 HP -> 19 HP)
+    expect(engine.playCard(0, 1).ok).toBe(true);
+    expect(triggers).toContain('onSummon:sprout');
+    expect(heals).toEqual([2]);
+    expect(draws.length).toBeGreaterThanOrEqual(4);
+  });
 });
