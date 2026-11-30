@@ -50,10 +50,15 @@ describe('cards.json dataset and starter decks', () => {
     const dataset = getCardsDataset();
     const catalog = getCardCatalog();
 
-    expect(dataset.starter_decks.length).toBeGreaterThanOrEqual(5);
+    expect(dataset.starter_decks.length).toBeGreaterThanOrEqual(6);
     expect(
       dataset.starter_decks.some(
         (d) => d.id === 'starter_dimension_c138' && d.faction === 'Tech'
+      )
+    ).toBe(true);
+    expect(
+      dataset.starter_decks.some(
+        (d) => d.id === 'starter_brickjago' && d.faction === 'Fire'
       )
     ).toBe(true);
     const factionsCovered = new Set(dataset.starter_decks.map((d) => d.faction));

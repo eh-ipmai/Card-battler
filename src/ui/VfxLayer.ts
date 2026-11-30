@@ -141,7 +141,7 @@ interface WaveSweep {
   height: number;
   life: number;
   maxLife: number;
-  tint: 'water' | 'acid';
+  tint: 'water' | 'acid' | 'spinjitzu';
 }
 
 interface TargetingState {
@@ -740,27 +740,34 @@ export class VfxLayer {
       const frontX = w.x + w.width * t;
       for (let k = 0; k < 3; k += 1) {
         const isAcid = w.tint === 'acid';
+        const isSpin = w.tint === 'spinjitzu';
         this.pushParticle({
           x: frontX + (Math.random() - 0.5) * 32,
           y: w.y + (Math.random() - 0.5) * w.height * 0.85,
           vx: 80 + Math.random() * 140,
           vy: -60 - Math.random() * 90,
           size: 3 + Math.random() * 4.5,
-          color: isAcid
+          color: isSpin
             ? k === 0
-              ? '#e6ff99'
-              : '#4dff5e'
-            : k === 0
-              ? '#e6fcff'
-              : '#4cc9ff',
+              ? '#fff3b0'
+              : k === 1
+                ? '#ffd454'
+                : '#ff5a1f'
+            : isAcid
+              ? k === 0
+                ? '#e6ff99'
+                : '#4dff5e'
+              : k === 0
+                ? '#e6fcff'
+                : '#4cc9ff',
           alpha: 0.95,
           life: 0,
           maxLife: 0.34 + Math.random() * 0.25,
           gravity: 280,
           drag: 0.95,
-          shape: k === 0 ? 'ring' : 'circle',
-          rot: 0,
-          vrot: 0,
+          shape: isSpin ? 'star' : k === 0 ? 'ring' : 'circle',
+          rot: Math.random() * Math.PI,
+          vrot: isSpin ? 12 : 0,
           glow: true,
         });
       }
@@ -869,25 +876,39 @@ export class VfxLayer {
       const waveW = 140;
 
       const isAcid = w.tint === 'acid';
+      const isSpin = w.tint === 'spinjitzu';
       const grad = ctx.createLinearGradient(frontX - waveW, w.y, frontX + 35, w.y);
-      grad.addColorStop(0, isAcid ? 'rgba(54, 214, 72, 0)' : 'rgba(34, 167, 255, 0)');
+      grad.addColorStop(
+        0,
+        isSpin
+          ? 'rgba(255, 90, 31, 0)'
+          : isAcid
+            ? 'rgba(54, 214, 72, 0)'
+            : 'rgba(34, 167, 255, 0)'
+      );
       grad.addColorStop(
         0.55,
-        isAcid
-          ? `rgba(48, 224, 74, ${0.46 * alpha})`
-          : `rgba(34, 167, 255, ${0.42 * alpha})`
+        isSpin
+          ? `rgba(255, 90, 31, ${0.5 * alpha})`
+          : isAcid
+            ? `rgba(48, 224, 74, ${0.46 * alpha})`
+            : `rgba(34, 167, 255, ${0.42 * alpha})`
       );
       grad.addColorStop(
         0.85,
-        isAcid
-          ? `rgba(168, 255, 74, ${0.82 * alpha})`
-          : `rgba(124, 232, 255, ${0.78 * alpha})`
+        isSpin
+          ? `rgba(255, 212, 84, ${0.85 * alpha})`
+          : isAcid
+            ? `rgba(168, 255, 74, ${0.82 * alpha})`
+            : `rgba(124, 232, 255, ${0.78 * alpha})`
       );
       grad.addColorStop(
         1,
-        isAcid
-          ? `rgba(235, 255, 196, ${0.92 * alpha})`
-          : `rgba(230, 252, 255, ${0.9 * alpha})`
+        isSpin
+          ? `rgba(255, 248, 200, ${0.95 * alpha})`
+          : isAcid
+            ? `rgba(235, 255, 196, ${0.92 * alpha})`
+            : `rgba(230, 252, 255, ${0.9 * alpha})`
       );
 
       ctx.save();
@@ -2162,6 +2183,56 @@ export class VfxLayer {
         palette,
         style: 'ice_lance',
       });
+    } else if (card.animation_cue === 'pixel_spinjitzu_spin') {
+      if (card.effect.target === 'all_enemies' && enemyRowEl) {
+        const rect = enemyRowEl.getBoundingClientRect();
+        this.waves.push({
+          x: rect.left - 30,
+          y: rect.top + rect.height / 2,
+          width: rect.width + 60,
+          height: Math.max(135, rect.height * 0.94),
+          life: 0,
+          maxLife: 0.64,
+          tint: 'spinjitzu',
+        });
+        this.runes.push({
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+          radius: 86,
+          kind: 'vortex',
+          color: '#ffd454',
+          secondary: '#ff5a1f',
+          life: 0,
+          maxLife: 0.72,
+          spin: 9.5,
+        });
+        this.screenShake(true);
+      } else if (targetEl) {
+        const to = this.getCenter(targetEl);
+        this.runes.push({
+          x: to.x,
+          y: to.y,
+          radius: 64,
+          kind: 'vortex',
+          color: '#ffd454',
+          secondary: '#ff5a1f',
+          life: 0,
+          maxLife: 0.62,
+          spin: 10.5,
+        });
+        this.projectiles.push({
+          fromX: from.x,
+          fromY: from.y,
+          ctrlX: (from.x + to.x) / 2,
+          ctrlY: Math.min(from.y, to.y) - 65,
+          toX: to.x,
+          toY: to.y,
+          elapsed: 0,
+          duration: 0.22,
+          palette,
+          style: 'fire_arrow',
+        });
+      }
     } else if (
       (card.animation_cue === 'pixel_wave_sweep' ||
         card.animation_cue === 'pixel_acid_wave') &&

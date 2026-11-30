@@ -1356,9 +1356,328 @@
       "motion_profile": "hover",
       "animation_cue": "pixel_radar_ping",
       "flavor_text": "A bureaucratic cluster of identical lab-coated geniuses arguing over mana curves."
+    },
+    {
+      "id": "nj_001",
+      "name": "Kyle, Red Flame-Brick",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 1,
+      "attack": 2,
+      "health": 1,
+      "keywords": ["Haste"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/nj_001.png",
+      "sprite_sheet": "assets/sprites/nj_001_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_flame_dash",
+      "flavor_text": "Spiky hair, fiery temper, definitely the main character (don't tell Loyd)."
+    },
+    {
+      "id": "nj_002",
+      "name": "Cole-Train, Boulder-Brick",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 1,
+      "attack": 1,
+      "health": 3,
+      "keywords": ["Guard"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/nj_002.png",
+      "sprite_sheet": "assets/sprites/nj_002_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_shield_clang",
+      "flavor_text": "Sturdy as bedrock, easily distracted by monastery cake."
+    },
+    {
+      "id": "nj_003",
+      "name": "Jay-Zapped, Chatter-Brick",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 2,
+      "attack": 2,
+      "health": 2,
+      "keywords": ["Ranged"],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
+      },
+      "art_asset": "assets/cards/nj_003.png",
+      "sprite_sheet": "assets/sprites/nj_003_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_bolt_zip",
+      "flavor_text": "Talks at 400 words per minute while tossing crackling nunchucks."
+    },
+    {
+      "id": "nj_004",
+      "name": "Zane-Bot, Frost-Droid",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 2,
+      "attack": 2,
+      "health": 3,
+      "keywords": ["Ranged"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/nj_004.png",
+      "sprite_sheet": "assets/sprites/nj_004_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_ice_lance",
+      "flavor_text": "Wait, am I a robot?! Scans confirm: 100% shiny titanium brick."
+    },
+    {
+      "id": "nj_005",
+      "name": "Nya-Wave, Samurai-X",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 3,
+      "attack": 2,
+      "health": 4,
+      "keywords": ["Guard"],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "draw",
+        "target": "self",
+        "value": 1
+      },
+      "art_asset": "assets/cards/nj_005.png",
+      "sprite_sheet": "assets/sprites/nj_005_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_radar_ping",
+      "flavor_text": "Built a secret samurai mech in the dojo basement before anyone noticed."
+    },
+    {
+      "id": "nj_006",
+      "name": "Loyd, The Jade Chosen",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 3,
+      "attack": 4,
+      "health": 3,
+      "keywords": ["Haste"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/nj_006.png",
+      "sprite_sheet": "assets/sprites/nj_006_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_flame_dash",
+      "flavor_text": "Grew up way too fast with magical tea and now carries the whole team."
+    },
+    {
+      "id": "nj_007",
+      "name": "Lord Garma-Done",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 4,
+      "attack": 5,
+      "health": 4,
+      "keywords": ["Pierce"],
+      "trigger": "onDestroy",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 2
+      },
+      "art_asset": "assets/cards/nj_007.png",
+      "sprite_sheet": "assets/sprites/nj_007_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_lava_charge",
+      "flavor_text": "Four arms means double the villain monologues and quadruple the swords!"
+    },
+    {
+      "id": "nj_008",
+      "name": "Pythor the Noodle-King",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 3,
+      "attack": 3,
+      "health": 2,
+      "keywords": ["Haste"],
+      "trigger": "onDestroy",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 2
+      },
+      "art_asset": "assets/cards/nj_008.png",
+      "sprite_sheet": "assets/sprites/nj_008_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_shadow_burst",
+      "flavor_text": "A very long purple snake who definitely did not swallow the map."
+    },
+    {
+      "id": "nj_009",
+      "name": "Golden Spin-Dragon",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 5,
+      "attack": 6,
+      "health": 5,
+      "keywords": ["Pierce"],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 2
+      },
+      "art_asset": "assets/cards/nj_009.png",
+      "sprite_sheet": "assets/sprites/nj_009_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_crown_spark",
+      "flavor_text": "Summoned straight from pure elemental energy and questionable assembly instructions."
+    },
+    {
+      "id": "nj_010",
+      "name": "Spin-Fu Tornado!",
+      "type": "Spell",
+      "faction": "Fire",
+      "mana_cost": 3,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "all_enemies",
+        "value": 2
+      },
+      "art_asset": "assets/cards/nj_010.png",
+      "animation_cue": "pixel_spinjitzu_spin",
+      "flavor_text": "JUMP UP, KICK BACK, WHIP AROUND AND SPIN across every enemy slot!"
+    },
+    {
+      "id": "nj_011",
+      "name": "Sword of Blazing Gold",
+      "type": "Spell",
+      "faction": "Fire",
+      "mana_cost": 1,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "buff_atk",
+        "target": "friendly_creature",
+        "value": 3
+      },
+      "art_asset": "assets/cards/nj_011.png",
+      "animation_cue": "pixel_gear_surge",
+      "flavor_text": "One of the Four Legally Distinct Shiny Weapons of Creation."
+    },
+    {
+      "id": "nj_012",
+      "name": "Shuriken Flurry",
+      "type": "Spell",
+      "faction": "Fire",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "single_enemy",
+        "value": 3
+      },
+      "art_asset": "assets/cards/nj_012.png",
+      "animation_cue": "pixel_spinjitzu_spin",
+      "flavor_text": "Razor-sharp spinning golden stars straight from the monastery roof."
+    },
+    {
+      "id": "nj_013",
+      "name": "Sensei's Magic Kettle",
+      "type": "Relic",
+      "faction": "Fire",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 2
+      },
+      "art_asset": "assets/cards/nj_013.png",
+      "animation_cue": "pixel_emerald_glow",
+      "flavor_text": "Never put off until tomorrow the hot tea that can heal you today."
+    },
+    {
+      "id": "nj_014",
+      "name": "Flying Pirate Barge",
+      "type": "Relic",
+      "faction": "Fire",
+      "mana_cost": 3,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
+      },
+      "art_asset": "assets/cards/nj_014.png",
+      "animation_cue": "pixel_crown_spark",
+      "flavor_text": "A wooden dojo ship with jet engines. Cannonballs fired every turn!"
     }
   ],
   "starter_decks": [
+    {
+      "id": "starter_brickjago",
+      "name": "Brickjago: Spin-Fu Monastery",
+      "faction": "Fire",
+      "mage_name": "Sensei Woo",
+      "avatar_asset": "assets/mages/brickjago_mage.png",
+      "tagline": "Pure Mono-Fire brick-built martial arts! Spin-Fu tornadoes, Golden Weapons & four-armed dojo rivals.",
+      "badge": "NEW · NINJA",
+      "card_ids": [
+        "nj_001",
+        "nj_001",
+        "nj_002",
+        "nj_002",
+        "nj_011",
+        "nj_011",
+        "nj_003",
+        "nj_003",
+        "nj_004",
+        "nj_004",
+        "nj_012",
+        "nj_012",
+        "nj_013",
+        "nj_005",
+        "nj_005",
+        "nj_006",
+        "nj_006",
+        "nj_008",
+        "nj_010",
+        "nj_010",
+        "nj_014",
+        "nj_007",
+        "nj_007",
+        "nj_009"
+      ]
+    },
     {
       "id": "starter_dimension_c138",
       "name": "Dimension C-138: Doc & Marty's Garage",

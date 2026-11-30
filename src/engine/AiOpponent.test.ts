@@ -181,4 +181,43 @@ describe('AiOpponent — Tactical Decision Engine', () => {
     expect(engine.getState().winner).not.toBeNull();
     expect(guard).toBeLessThan(400);
   });
+
+  it('plays a complete AI vs AI match using Brickjago (Fire) vs Dimension C-138 (Tech)', () => {
+    const dataset = getCardsDataset();
+    const ninjaDeck = dataset.starter_decks.find(
+      (d) => d.id === 'starter_brickjago'
+    )!;
+    const rmDeck = dataset.starter_decks.find(
+      (d) => d.id === 'starter_dimension_c138'
+    )!;
+
+    let seed = 1337;
+    const seededRng = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    const engine = new GameEngine({
+      p1: {
+        mage_name: ninjaDeck.mage_name,
+        avatar_asset: ninjaDeck.avatar_asset,
+        deck: buildDeckCards(ninjaDeck),
+      },
+      p2: {
+        mage_name: rmDeck.mage_name,
+        avatar_asset: rmDeck.avatar_asset,
+        deck: buildDeckCards(rmDeck),
+      },
+      rng: seededRng,
+    });
+
+    let guard = 0;
+    while (engine.getState().winner === null && guard < 400) {
+      executeAiStep(engine, engine.getState().active_player, 'tactical', seededRng);
+      guard += 1;
+    }
+
+    expect(engine.getState().winner).not.toBeNull();
+    expect(guard).toBeLessThan(400);
+  });
 });
