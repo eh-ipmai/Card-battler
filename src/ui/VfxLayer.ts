@@ -92,7 +92,8 @@ type ProjectileStyle =
   | 'heal_orb'
   | 'pierce_lance'
   | 'mana_wisp'
-  | 'card_draw';
+  | 'card_draw'
+  | 'pokeball';
 
 interface Projectile {
   fromX: number;
@@ -1194,6 +1195,30 @@ export class VfxLayer {
         ctx.fillStyle = '#ffffff';
         ctx.globalAlpha = 1;
         ctx.fill();
+      } else if (proj.style === 'pokeball') {
+        ctx.rotate(this.elapsedClock * 18);
+        ctx.globalAlpha = 1;
+        // White bottom half
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        // Crimson top half
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, Math.PI, Math.PI * 2);
+        ctx.fillStyle = '#ff3344';
+        ctx.fill();
+        // Dark center belt & white button
+        ctx.strokeStyle = '#090b12';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.lineTo(14, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff7c2';
+        ctx.fill();
       } else {
         const r = proj.style === 'mana_wisp' || proj.style === 'card_draw' ? 7 : 11;
         ctx.beginPath();
@@ -2183,6 +2208,92 @@ export class VfxLayer {
         palette,
         style: 'ice_lance',
       });
+    } else if (card.animation_cue === 'pixel_pokeball_toss' && targetEl) {
+      const to = this.getCenter(targetEl);
+      this.projectiles.push({
+        fromX: from.x,
+        fromY: from.y,
+        ctrlX: (from.x + to.x) / 2,
+        ctrlY: Math.min(from.y, to.y) - 110,
+        toX: to.x,
+        toY: to.y,
+        elapsed: 0,
+        duration: 0.34,
+        palette: { primary: '#ff3344', secondary: '#ffd454', core: '#ffffff' },
+        style: 'pokeball',
+        onArrive: () => {
+          this.spawnImpactBurst(
+            to.x,
+            to.y,
+            { primary: '#ff3344', secondary: '#ffd454', core: '#ffffff' },
+            34
+          );
+          for (let s = 0; s < 10; s += 1) {
+            const a = (Math.PI * 2 * s) / 10;
+            this.pushParticle({
+              x: to.x,
+              y: to.y,
+              vx: Math.cos(a) * 145,
+              vy: Math.sin(a) * 145 - 50,
+              size: 5,
+              color: '#ffd454',
+              alpha: 1,
+              life: 0,
+              maxLife: 0.58,
+              gravity: 160,
+              drag: 0.94,
+              shape: 'star',
+              rot: 0,
+              vrot: 8,
+              glow: true,
+            });
+          }
+          this.screenShake(true);
+        },
+      });
+    } else if (card.animation_cue === 'pixel_hyper_beam' && enemyRowEl) {
+      const rect = enemyRowEl.getBoundingClientRect();
+      const y = rect.top + rect.height / 2;
+      this.beams.push({
+        x0: rect.left - 40,
+        y0: y,
+        x1: rect.right + 40,
+        y1: y,
+        color: '#ffb703',
+        core: '#ffffff',
+        width: 34,
+        life: 0,
+        maxLife: 0.52,
+      });
+      this.waves.push({
+        x: rect.left - 30,
+        y,
+        width: rect.width + 60,
+        height: Math.max(130, rect.height * 0.9),
+        life: 0,
+        maxLife: 0.54,
+        tint: 'spinjitzu',
+      });
+      this.screenShake(true);
+    } else if (card.animation_cue === 'pixel_level_up' && targetEl) {
+      const to = this.getCenter(targetEl);
+      this.rings.push({
+        x: to.x,
+        y: to.y,
+        radius: 10,
+        maxRadius: 110,
+        color: '#ffd454',
+        lineWidth: 7,
+        life: 0,
+        maxLife: 0.5,
+      });
+      const badge = document.createElement('div');
+      badge.className = 'vfx-callout-pill guard';
+      badge.textContent = '★ LEVEL UP! ★';
+      badge.style.left = `${to.x}px`;
+      badge.style.top = `${to.y - 44}px`;
+      this.stage.appendChild(badge);
+      this.schedule(() => badge.remove(), 920);
     } else if (card.animation_cue === 'pixel_spinjitzu_spin') {
       if (card.effect.target === 'all_enemies' && enemyRowEl) {
         const rect = enemyRowEl.getBoundingClientRect();

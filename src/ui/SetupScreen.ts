@@ -283,6 +283,31 @@ export class SetupScreen {
     `;
   }
 
+  private renderDeckPreviewStrip(deck: StarterDeckDefinition): string {
+    const seen = new Set<string>();
+    const featured: CardDefinition[] = [];
+    for (const id of deck.card_ids) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const card = this.catalog.get(id);
+      if (card) featured.push(card);
+      if (featured.length >= 4) break;
+    }
+    return `
+      <div class="deck-art-strip" aria-hidden="true">
+        ${featured
+          .map(
+            (card) => `
+              <div class="deck-art-mini" title="${escapeHtml(card.name)}">
+                <img src="${escapeHtml(assetUrl(card.art_asset))}" alt="" loading="lazy" />
+              </div>
+            `
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
   private renderDeckOption(
     deck: StarterDeckDefinition,
     selected: boolean,
@@ -313,6 +338,7 @@ export class SetupScreen {
             </div>
           </div>
           ${deck.tagline ? `<p class="deck-option-tagline">${escapeHtml(deck.tagline)}</p>` : ''}
+          ${this.renderDeckPreviewStrip(deck)}
           ${this.renderManaCurve(deck)}
         </button>
         <div class="deck-option-footer">

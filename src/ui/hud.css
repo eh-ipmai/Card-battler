@@ -2439,3 +2439,159 @@ button:focus-visible {
 .deck-option-card.deck-color-Shadow {
   background: linear-gradient(180deg, #27153d 0%, #120a1f 100%);
 }
+
+/* ==========================================================================
+   AAA Visual Polish Pass — Foil Cards, Glossy Art Frames, Depth & Lobby Strips
+   ========================================================================== */
+
+/* Richer Atmospheric Background & Arena Depth */
+body {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(61, 140, 255, 0.14) 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 88%, rgba(255, 168, 52, 0.12) 0%, transparent 48%),
+    radial-gradient(ellipse at 50% 35%, #1e2645 0%, #0d1120 55%, #05060b 100%),
+    var(--bg-void);
+}
+
+/* Prismatic Foil & Glossy Showcase on Hand Cards */
+.hand-card.playable::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(61, 242, 255, 0.06) 32%,
+    rgba(255, 212, 84, 0.08) 65%,
+    rgba(255, 77, 242, 0.05) 100%
+  );
+  mix-blend-mode: screen;
+}
+
+.hand-card:hover .card-art-img {
+  transform: scale(1.06);
+}
+
+.card-art-frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  box-shadow:
+    inset 0 0 18px rgba(0, 0, 0, 0.65),
+    0 3px 8px rgba(0, 0, 0, 0.65);
+}
+
+.card-art-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.04) 28%,
+    transparent 48%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+}
+
+.card-art-img {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Upgraded Unit Standee Crests & Rotating Arcane Pedestal Rings */
+.unit-standee-crest {
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 16px rgba(0, 0, 0, 0.65),
+    0 8px 18px rgba(0, 0, 0, 0.8);
+}
+
+.unit-standee-crest::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    transparent 40%,
+    rgba(0, 0, 0, 0.32) 100%
+  );
+}
+
+.pedestal-rune-ring {
+  border-style: dashed;
+  box-shadow:
+    0 0 18px rgba(61, 242, 255, 0.45),
+    inset 0 0 12px rgba(255, 212, 84, 0.28);
+  animation: runeSpinPulse 5s linear infinite;
+}
+
+@keyframes runeSpinPulse {
+  0% {
+    opacity: 0.52;
+    transform: translateX(-50%) scale(0.96) rotate(0deg);
+  }
+  50% {
+    opacity: 0.96;
+    transform: translateX(-50%) scale(1.06) rotate(180deg);
+  }
+  100% {
+    opacity: 0.52;
+    transform: translateX(-50%) scale(0.96) rotate(360deg);
+  }
+}
+
+/* Glossy Sculpted Stat Chips */
+.stat-chip {
+  border-radius: 3px;
+  text-shadow: 0 1px 2px #000;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.4),
+    0 0 0 2px #07080f,
+    0 3px 6px rgba(0, 0, 0, 0.7);
+}
+
+/* Setup Lobby Featured Card Art Strip */
+.deck-art-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.deck-art-mini {
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 212, 84, 0.55);
+  background: #080a12;
+  box-shadow:
+    inset 0 0 8px rgba(0, 0, 0, 0.6),
+    0 3px 6px rgba(0, 0, 0, 0.65);
+  position: relative;
+}
+
+.deck-art-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.22s ease;
+}
+
+.deck-option-card:hover .deck-art-mini img {
+  transform: scale(1.08);
+}
+
+.deck-avatar-thumb {
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+}
+
+.inspect-card-thumb {
+  width: 62px;
+  height: 62px;
+  border-radius: 4px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.7);
+}
