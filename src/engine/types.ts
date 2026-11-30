@@ -2,7 +2,7 @@ export type PlayerId = 'p1' | 'p2';
 
 export type TurnPhase = 'START' | 'DRAW' | 'MAIN' | 'COMBAT' | 'END';
 
-export type Faction = 'Fire' | 'Water' | 'Nature' | 'Tech' | 'Shadow';
+export type Faction = 'Fire' | 'Water' | 'Nature' | 'Tech' | 'Shadow' | 'Ninja' | 'Light';
 
 export type CardType = 'Creature' | 'Spell' | 'Relic';
 

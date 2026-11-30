@@ -50,7 +50,12 @@ describe('cards.json dataset and starter decks', () => {
     const dataset = getCardsDataset();
     const catalog = getCardCatalog();
 
-    expect(dataset.starter_decks.length).toBeGreaterThanOrEqual(7);
+    expect(dataset.starter_decks.length).toBeGreaterThanOrEqual(8);
+    expect(
+      dataset.starter_decks.some(
+        (d) => d.id === 'starter_zeldo' && d.faction === 'Light'
+      )
+    ).toBe(true);
     expect(
       dataset.starter_decks.some(
         (d) => d.id === 'starter_pokecritters' && d.faction === 'Nature'
@@ -63,12 +68,12 @@ describe('cards.json dataset and starter decks', () => {
     ).toBe(true);
     expect(
       dataset.starter_decks.some(
-        (d) => d.id === 'starter_brickjago' && d.faction === 'Fire'
+        (d) => d.id === 'starter_brickjago' && d.faction === 'Ninja'
       )
     ).toBe(true);
     const factionsCovered = new Set(dataset.starter_decks.map((d) => d.faction));
     expect(factionsCovered).toEqual(
-      new Set(['Tech', 'Fire', 'Water', 'Nature', 'Shadow'])
+      new Set(['Tech', 'Fire', 'Water', 'Nature', 'Shadow', 'Ninja', 'Light'])
     );
 
     for (const deck of dataset.starter_decks) {

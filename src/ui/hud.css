@@ -2595,3 +2595,56 @@ body {
   border-radius: 4px;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.7);
 }
+
+/* Dedicated Ninja Faction / Class Styling */
+:root {
+  --faction-ninja: #e63946;
+  --faction-ninja-bg: #2e121a;
+}
+
+.faction-Ninja {
+  background: linear-gradient(180deg, #33131d 0%, #140812 100%) !important;
+}
+
+.faction-rim-Ninja {
+  filter: drop-shadow(0 0 10px rgba(255, 212, 84, 0.72))
+    drop-shadow(0 0 6px rgba(230, 57, 70, 0.65))
+    drop-shadow(0 8px 8px rgba(0, 0, 0, 0.85));
+}
+
+.deck-color-pill.color-Ninja {
+  background: linear-gradient(180deg, #e63946 0%, #7d1122 100%);
+  border: 1px solid #ffd454;
+  color: #fff6cc;
+}
+
+.deck-option-card.deck-color-Ninja {
+  background: linear-gradient(180deg, #36141e 0%, #140812 100%);
+}
+
+/* Dedicated Light (Zeldo / Quest) Faction Styling */
+:root {
+  --faction-light: #ffd454;
+  --faction-light-bg: #2e2912;
+}
+
+.faction-Light {
+  background: linear-gradient(180deg, #332d12 0%, #141208 100%) !important;
+}
+
+.faction-rim-Light {
+  filter: drop-shadow(0 0 12px rgba(255, 212, 84, 0.85))
+    drop-shadow(0 0 6px rgba(92, 242, 255, 0.55))
+    drop-shadow(0 8px 8px rgba(0, 0, 0, 0.85));
+}
+
+.deck-color-pill.color-Light {
+  background: linear-gradient(180deg, #ffe066 0%, #c98e14 100%);
+  border: 1px solid #ffffff;
+  color: #1a1204;
+  text-shadow: none;
+}
+
+.deck-option-card.deck-color-Light {
+  background: linear-gradient(180deg, #383114 0%, #161409 100%);
+}

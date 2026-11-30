@@ -8,7 +8,9 @@
       "mana_cost": 1,
       "attack": 2,
       "health": 1,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -29,7 +31,9 @@
       "mana_cost": 2,
       "attack": 2,
       "health": 2,
-      "keywords": ["Ranged"],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -50,7 +54,9 @@
       "mana_cost": 4,
       "attack": 5,
       "health": 4,
-      "keywords": ["Pierce"],
+      "keywords": [
+        "Pierce"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -109,7 +115,9 @@
       "mana_cost": 2,
       "attack": 3,
       "health": 1,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -149,7 +157,9 @@
       "mana_cost": 5,
       "attack": 6,
       "health": 4,
-      "keywords": ["Pierce"],
+      "keywords": [
+        "Pierce"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "damage",
@@ -191,7 +201,9 @@
       "mana_cost": 3,
       "attack": 2,
       "health": 5,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -250,7 +262,9 @@
       "mana_cost": 2,
       "attack": 1,
       "health": 4,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -271,7 +285,9 @@
       "mana_cost": 3,
       "attack": 2,
       "health": 2,
-      "keywords": ["Ranged"],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "draw",
@@ -311,7 +327,10 @@
       "mana_cost": 3,
       "attack": 2,
       "health": 4,
-      "keywords": ["Ranged", "Guard"],
+      "keywords": [
+        "Ranged",
+        "Guard"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -351,7 +370,9 @@
       "mana_cost": 3,
       "attack": 3,
       "health": 2,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": "onDestroy",
       "effect": {
         "action": "damage",
@@ -372,7 +393,9 @@
       "mana_cost": 1,
       "attack": 2,
       "health": 1,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -393,7 +416,9 @@
       "mana_cost": 2,
       "attack": 1,
       "health": 4,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": "onDestroy",
       "effect": {
         "action": "damage",
@@ -414,7 +439,9 @@
       "mana_cost": 2,
       "attack": 2,
       "health": 2,
-      "keywords": ["Ranged"],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -456,7 +483,9 @@
       "mana_cost": 4,
       "attack": 3,
       "health": 5,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -477,7 +506,9 @@
       "mana_cost": 5,
       "attack": 6,
       "health": 4,
-      "keywords": ["Pierce"],
+      "keywords": [
+        "Pierce"
+      ],
       "trigger": "onDestroy",
       "effect": {
         "action": "damage",
@@ -498,7 +529,9 @@
       "mana_cost": 4,
       "attack": 5,
       "health": 2,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -595,7 +628,9 @@
       "mana_cost": 1,
       "attack": 1,
       "health": 3,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -616,7 +651,9 @@
       "mana_cost": 3,
       "attack": 3,
       "health": 2,
-      "keywords": ["Ranged"],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -656,7 +693,9 @@
       "mana_cost": 2,
       "attack": 3,
       "health": 1,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -677,7 +716,9 @@
       "mana_cost": 4,
       "attack": 3,
       "health": 6,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -698,7 +739,9 @@
       "mana_cost": 6,
       "attack": 7,
       "health": 6,
-      "keywords": ["Pierce"],
+      "keywords": [
+        "Pierce"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -797,7 +840,9 @@
       "mana_cost": 4,
       "attack": 4,
       "health": 3,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -818,7 +863,9 @@
       "mana_cost": 5,
       "attack": 5,
       "health": 5,
-      "keywords": ["Ranged"],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -839,7 +886,9 @@
       "mana_cost": 3,
       "attack": 2,
       "health": 5,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -860,7 +909,9 @@
       "mana_cost": 5,
       "attack": 6,
       "health": 5,
-      "keywords": ["Pierce"],
+      "keywords": [
+        "Pierce"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -940,7 +991,9 @@
       "mana_cost": 2,
       "attack": 2,
       "health": 2,
-      "keywords": ["Ranged"],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1001,7 +1054,9 @@
       "mana_cost": 2,
       "attack": 3,
       "health": 1,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1041,7 +1096,9 @@
       "mana_cost": 4,
       "attack": 3,
       "health": 5,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "heal",
@@ -1081,7 +1138,9 @@
       "mana_cost": 1,
       "attack": 1,
       "health": 3,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1102,7 +1161,9 @@
       "mana_cost": 1,
       "attack": 2,
       "health": 1,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": "onDestroy",
       "effect": {
         "action": "damage",
@@ -1123,7 +1184,9 @@
       "mana_cost": 2,
       "attack": 3,
       "health": 2,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1144,7 +1207,9 @@
       "mana_cost": 2,
       "attack": 3,
       "health": 2,
-      "keywords": ["Pierce"],
+      "keywords": [
+        "Pierce"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1165,7 +1230,9 @@
       "mana_cost": 3,
       "attack": 3,
       "health": 3,
-      "keywords": ["Ranged"],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1186,7 +1253,9 @@
       "mana_cost": 3,
       "attack": 4,
       "health": 2,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": "onDestroy",
       "effect": {
         "action": "damage",
@@ -1207,7 +1276,9 @@
       "mana_cost": 4,
       "attack": 3,
       "health": 5,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1228,7 +1299,9 @@
       "mana_cost": 4,
       "attack": 4,
       "health": 4,
-      "keywords": ["Pierce"],
+      "keywords": [
+        "Pierce"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1344,7 +1417,9 @@
       "mana_cost": 5,
       "attack": 6,
       "health": 5,
-      "keywords": ["Ranged"],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "draw",
@@ -1361,18 +1436,20 @@
       "id": "nj_001",
       "name": "Kyle, Red Flame-Brick",
       "type": "Creature",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 1,
       "attack": 2,
       "health": 1,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
         "target": null,
         "value": null
       },
-      "art_asset": "assets/cards/nj_001.png",
+      "art_asset": "assets/cards/nj_001.jpg",
       "sprite_sheet": "assets/sprites/nj_001_sheet.png",
       "motion_profile": "stalk",
       "animation_cue": "pixel_flame_dash",
@@ -1382,11 +1459,13 @@
       "id": "nj_002",
       "name": "Cole-Train, Boulder-Brick",
       "type": "Creature",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 1,
       "attack": 1,
       "health": 3,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1403,11 +1482,13 @@
       "id": "nj_003",
       "name": "Jay-Zapped, Chatter-Brick",
       "type": "Creature",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 2,
       "attack": 2,
       "health": 2,
-      "keywords": ["Ranged"],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "damage",
@@ -1424,11 +1505,13 @@
       "id": "nj_004",
       "name": "Zane-Bot, Frost-Droid",
       "type": "Creature",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 2,
       "attack": 2,
       "health": 3,
-      "keywords": ["Ranged"],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1445,11 +1528,13 @@
       "id": "nj_005",
       "name": "Nya-Wave, Samurai-X",
       "type": "Creature",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 3,
       "attack": 2,
       "health": 4,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "draw",
@@ -1466,11 +1551,13 @@
       "id": "nj_006",
       "name": "Loyd, The Jade Chosen",
       "type": "Creature",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 3,
       "attack": 4,
       "health": 3,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1487,11 +1574,13 @@
       "id": "nj_007",
       "name": "Lord Garma-Done",
       "type": "Creature",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 4,
       "attack": 5,
       "health": 4,
-      "keywords": ["Pierce"],
+      "keywords": [
+        "Pierce"
+      ],
       "trigger": "onDestroy",
       "effect": {
         "action": "damage",
@@ -1508,11 +1597,13 @@
       "id": "nj_008",
       "name": "Pythor the Noodle-King",
       "type": "Creature",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 3,
       "attack": 3,
       "health": 2,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": "onDestroy",
       "effect": {
         "action": "damage",
@@ -1529,11 +1620,13 @@
       "id": "nj_009",
       "name": "Golden Spin-Dragon",
       "type": "Creature",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 5,
       "attack": 6,
       "health": 5,
-      "keywords": ["Pierce"],
+      "keywords": [
+        "Pierce"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "damage",
@@ -1550,7 +1643,7 @@
       "id": "nj_010",
       "name": "Spin-Fu Tornado!",
       "type": "Spell",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 3,
       "attack": null,
       "health": null,
@@ -1569,7 +1662,7 @@
       "id": "nj_011",
       "name": "Sword of Blazing Gold",
       "type": "Spell",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 1,
       "attack": null,
       "health": null,
@@ -1588,7 +1681,7 @@
       "id": "nj_012",
       "name": "Shuriken Flurry",
       "type": "Spell",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 2,
       "attack": null,
       "health": null,
@@ -1607,7 +1700,7 @@
       "id": "nj_013",
       "name": "Sensei's Magic Kettle",
       "type": "Relic",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 2,
       "attack": null,
       "health": null,
@@ -1626,7 +1719,7 @@
       "id": "nj_014",
       "name": "Flying Pirate Barge",
       "type": "Relic",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mana_cost": 3,
       "attack": null,
       "health": null,
@@ -1649,7 +1742,9 @@
       "mana_cost": 1,
       "attack": 2,
       "health": 1,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1670,7 +1765,9 @@
       "mana_cost": 1,
       "attack": 1,
       "health": 3,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1691,7 +1788,9 @@
       "mana_cost": 2,
       "attack": 2,
       "health": 3,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "heal",
@@ -1733,7 +1832,9 @@
       "mana_cost": 2,
       "attack": 3,
       "health": 2,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1754,7 +1855,9 @@
       "mana_cost": 3,
       "attack": 2,
       "health": 3,
-      "keywords": ["Ranged"],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "damage",
@@ -1775,7 +1878,9 @@
       "mana_cost": 4,
       "attack": 3,
       "health": 6,
-      "keywords": ["Guard"],
+      "keywords": [
+        "Guard"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "heal",
@@ -1796,7 +1901,9 @@
       "mana_cost": 4,
       "attack": 5,
       "health": 4,
-      "keywords": ["Pierce"],
+      "keywords": [
+        "Pierce"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1817,7 +1924,9 @@
       "mana_cost": 3,
       "attack": 4,
       "health": 2,
-      "keywords": ["Haste"],
+      "keywords": [
+        "Haste"
+      ],
       "trigger": "onDestroy",
       "effect": {
         "action": "damage",
@@ -1838,7 +1947,9 @@
       "mana_cost": 5,
       "attack": 6,
       "health": 5,
-      "keywords": ["Ranged"],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "draw",
@@ -1926,15 +2037,350 @@
       "art_asset": "assets/cards/pk_014.png",
       "animation_cue": "pixel_emerald_glow",
       "flavor_text": "Ding-ding-ding-ding-DING! Restores your Mage every single turn."
+    },
+    {
+      "id": "zl_001",
+      "name": "Hey-Listen Fairy",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 1,
+      "attack": 1,
+      "health": 1,
+      "keywords": [
+        "Haste"
+      ],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
+      },
+      "art_asset": "assets/cards/zl_001.jpg",
+      "sprite_sheet": "assets/sprites/zl_001_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_bolt_zip",
+      "flavor_text": "HEY! LISTEN! WATCH OUT! Deals 1 psychic annoyance damage on summon."
+    },
+    {
+      "id": "zl_002",
+      "name": "Deku Shrub-Kid",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 1,
+      "attack": 1,
+      "health": 3,
+      "keywords": [
+        "Guard"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/zl_002.jpg",
+      "sprite_sheet": "assets/sprites/zl_002_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_vine_slam",
+      "flavor_text": "Pops out of a flower to block lanes and sell overpriced sticks."
+    },
+    {
+      "id": "zl_003",
+      "name": "Angry Yard-Chicken",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 2,
+      "attack": 3,
+      "health": 1,
+      "keywords": [
+        "Haste"
+      ],
+      "trigger": "onDestroy",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 2
+      },
+      "art_asset": "assets/cards/zl_003.jpg",
+      "sprite_sheet": "assets/sprites/zl_003_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_flame_dash",
+      "flavor_text": "Hit it one time too many and an unstoppable feathery swarm descends!"
+    },
+    {
+      "id": "zl_004",
+      "name": "Tingle-Dingle Mapman",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 2,
+      "attack": 1,
+      "health": 3,
+      "keywords": [],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "draw",
+        "target": "self",
+        "value": 1
+      },
+      "art_asset": "assets/cards/zl_004.png",
+      "sprite_sheet": "assets/sprites/zl_004_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_radar_ping",
+      "flavor_text": "Kooloo-Limpah! Draws a suspiciously hand-drawn map for 398 Gems."
+    },
+    {
+      "id": "zl_005",
+      "name": "Boulder-Rolling Bro",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 3,
+      "attack": 2,
+      "health": 5,
+      "keywords": [
+        "Guard"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/zl_005.png",
+      "sprite_sheet": "assets/sprites/zl_005_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_shield_clang",
+      "flavor_text": "Loves crunchy mountain rocks and calling everyone Brother!"
+    },
+    {
+      "id": "zl_006",
+      "name": "Fish-Prince Sid",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 3,
+      "attack": 3,
+      "health": 3,
+      "keywords": [
+        "Ranged"
+      ],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 2
+      },
+      "art_asset": "assets/cards/zl_006.png",
+      "sprite_sheet": "assets/sprites/zl_006_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_leaf_heal",
+      "flavor_text": "Flashes a blinding toothy thumbs-up that heals your Mage."
+    },
+    {
+      "id": "zl_007",
+      "name": "Princess Zeldo",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 3,
+      "attack": 2,
+      "health": 4,
+      "keywords": [
+        "Ranged"
+      ],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "draw",
+        "target": "self",
+        "value": 1
+      },
+      "art_asset": "assets/cards/zl_007.png",
+      "sprite_sheet": "assets/sprites/zl_007_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_radar_ping",
+      "flavor_text": "Exhausted from everyone calling the green-hat guy by her name."
+    },
+    {
+      "id": "zl_008",
+      "name": "Shadowy Lonk",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 3,
+      "attack": 4,
+      "health": 2,
+      "keywords": [
+        "Haste"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/zl_008.jpg",
+      "sprite_sheet": "assets/sprites/zl_008_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_shadow_burst",
+      "flavor_text": "Your spooky twin who mirrors every single roll and pot-smash."
+    },
+    {
+      "id": "zl_009",
+      "name": "Ganon-Dork, Pig King",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 5,
+      "attack": 6,
+      "health": 5,
+      "keywords": [
+        "Pierce"
+      ],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 2
+      },
+      "art_asset": "assets/cards/zl_009.png",
+      "sprite_sheet": "assets/sprites/zl_009_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_lava_charge",
+      "flavor_text": "Kidnapped the royalty again just to play dramatic pipe organ music."
+    },
+    {
+      "id": "zl_010",
+      "name": "Master-ish Blade",
+      "type": "Spell",
+      "faction": "Light",
+      "mana_cost": 1,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "buff_atk",
+        "target": "friendly_creature",
+        "value": 3
+      },
+      "art_asset": "assets/cards/zl_010.png",
+      "animation_cue": "pixel_level_up",
+      "flavor_text": "Pulled from a stone pedestal. Glows when evil is mildly nearby."
+    },
+    {
+      "id": "zl_011",
+      "name": "Clay Pot Smash",
+      "type": "Spell",
+      "faction": "Light",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "single_enemy",
+        "value": 3
+      },
+      "art_asset": "assets/cards/zl_011.png",
+      "animation_cue": "pixel_fireball_burst",
+      "flavor_text": "Barges into a villager house and hurls their ceramics at foes!"
+    },
+    {
+      "id": "zl_012",
+      "name": "Spin-Attack Whirl",
+      "type": "Spell",
+      "faction": "Light",
+      "mana_cost": 3,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "all_enemies",
+        "value": 2
+      },
+      "art_asset": "assets/cards/zl_012.png",
+      "animation_cue": "pixel_spinjitzu_spin",
+      "flavor_text": "Hold B for two seconds and mow down every enemy and bush in sight!"
+    },
+    {
+      "id": "zl_013",
+      "name": "Bottled Fairy Jar",
+      "type": "Relic",
+      "faction": "Light",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 2
+      },
+      "art_asset": "assets/cards/zl_013.png",
+      "animation_cue": "pixel_emerald_glow",
+      "flavor_text": "A glowing fairy stuffed in a mason jar that mends your hearts every turn."
+    },
+    {
+      "id": "zl_014",
+      "name": "Golden Triangle Crest",
+      "type": "Relic",
+      "faction": "Light",
+      "mana_cost": 3,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
+      },
+      "art_asset": "assets/cards/zl_014.png",
+      "animation_cue": "pixel_crown_spark",
+      "flavor_text": "Three shiny golden triangles of Power, Courage, and Slightly Better Mana."
     }
   ],
   "starter_decks": [
+    {
+      "id": "starter_zeldo",
+      "name": "Chronicles of Zeldo: Pot-Smasher's Quest",
+      "faction": "Light",
+      "mage_name": "Lonk, Hero of Pottery",
+      "avatar_asset": "assets/mages/zeldo_mage.jpg",
+      "tagline": "Pure Mono-Light dungeon adventuring! Smash clay pots, dodge angry chickens & wield the Golden Triangle.",
+      "badge": "NEW · QUEST",
+      "card_ids": [
+        "zl_001",
+        "zl_001",
+        "zl_002",
+        "zl_002",
+        "zl_010",
+        "zl_010",
+        "zl_003",
+        "zl_003",
+        "zl_004",
+        "zl_004",
+        "zl_011",
+        "zl_011",
+        "zl_013",
+        "zl_005",
+        "zl_005",
+        "zl_006",
+        "zl_006",
+        "zl_007",
+        "zl_007",
+        "zl_008",
+        "zl_012",
+        "zl_012",
+        "zl_014",
+        "zl_009"
+      ]
+    },
     {
       "id": "starter_pokecritters",
       "name": "Pocket-Critters: Tall Grass League",
       "faction": "Nature",
       "mage_name": "Trainer Ashy Ketch-All",
-      "avatar_asset": "assets/mages/pokecritters_mage.png",
+      "avatar_asset": "assets/mages/pokecritters_mage.jpg",
       "tagline": "Pure Mono-Nature tall-grass mayhem! Zappy-Chu rushes, Snore-Lump walls, Capture Spheres & Hyper-Beams.",
       "badge": "NEW · CRITTERS",
       "card_ids": [
@@ -1967,10 +2413,10 @@
     {
       "id": "starter_brickjago",
       "name": "Brickjago: Spin-Fu Monastery",
-      "faction": "Fire",
+      "faction": "Ninja",
       "mage_name": "Sensei Woo",
-      "avatar_asset": "assets/mages/brickjago_mage.png",
-      "tagline": "Pure Mono-Fire brick-built martial arts! Spin-Fu tornadoes, Golden Weapons & four-armed dojo rivals.",
+      "avatar_asset": "assets/mages/brickjago_mage.jpg",
+      "tagline": "Pure Mono-Ninja brick-built martial arts! Spin-Fu tornadoes, Golden Weapons & four-armed dojo rivals.",
       "badge": "NEW · NINJA",
       "card_ids": [
         "nj_001",
@@ -2004,7 +2450,7 @@
       "name": "Dimension C-138: Doc & Marty's Garage",
       "faction": "Tech",
       "mage_name": "Dr. Rickard Burpchez",
-      "avatar_asset": "assets/mages/rickard_mage.png",
+      "avatar_asset": "assets/mages/rickard_mage.jpg",
       "tagline": "Pure Mono-Tech interdimensional portal chaos, fermented cucumbers & legally distinct sci-fi mayhem.",
       "badge": "PARODY",
       "card_ids": [
@@ -2074,7 +2520,7 @@
       "name": "Tidecaller Armada",
       "faction": "Water",
       "mage_name": "Frost Mage",
-      "avatar_asset": "assets/mages/water_mage.png",
+      "avatar_asset": "assets/mages/water_mage.jpg",
       "tagline": "Pure Mono-Water control: reef Guard walls, Ranged frost snipers, sweeping waves & Kraken finishers.",
       "badge": "CONTROL · TEMPO",
       "card_ids": [
@@ -2144,7 +2590,7 @@
       "name": "Nightshade Syndicate",
       "faction": "Shadow",
       "mage_name": "Umbra Mage",
-      "avatar_asset": "assets/mages/shadow_mage.png",
+      "avatar_asset": "assets/mages/shadow_mage.jpg",
       "tagline": "Pure Mono-Shadow cunning: cursed death-triggers, Haste assassins, and relentless void drain.",
       "badge": "CURSE · ASSASSIN",
       "card_ids": [

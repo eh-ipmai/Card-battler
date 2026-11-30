@@ -12,6 +12,8 @@ const FACTION_PALETTE: Record<Faction, Palette> = {
   Nature: { primary: '#2fd657', secondary: '#a8ff60', core: '#f0ffd6' },
   Tech: { primary: '#ffb81c', secondary: '#38f2ff', core: '#ffffff' },
   Shadow: { primary: '#9d4edd', secondary: '#ff4df2', core: '#f8d7ff' },
+  Ninja: { primary: '#e63946', secondary: '#ffd454', core: '#fff6cc' },
+  Light: { primary: '#ffd454', secondary: '#5cf2ff', core: '#ffffff' },
 };
 
 type ParticleShape =

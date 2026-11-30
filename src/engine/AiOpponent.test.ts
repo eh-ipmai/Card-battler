@@ -259,4 +259,43 @@ describe('AiOpponent — Tactical Decision Engine', () => {
     expect(engine.getState().winner).not.toBeNull();
     expect(guard).toBeLessThan(400);
   });
+
+  it('plays a complete AI vs AI match using Chronicles of Zeldo (Light) vs Pocket-Critters (Nature)', () => {
+    const dataset = getCardsDataset();
+    const zeldoDeck = dataset.starter_decks.find(
+      (d) => d.id === 'starter_zeldo'
+    )!;
+    const pokeDeck = dataset.starter_decks.find(
+      (d) => d.id === 'starter_pokecritters'
+    )!;
+
+    let seed = 9001;
+    const seededRng = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    const engine = new GameEngine({
+      p1: {
+        mage_name: zeldoDeck.mage_name,
+        avatar_asset: zeldoDeck.avatar_asset,
+        deck: buildDeckCards(zeldoDeck),
+      },
+      p2: {
+        mage_name: pokeDeck.mage_name,
+        avatar_asset: pokeDeck.avatar_asset,
+        deck: buildDeckCards(pokeDeck),
+      },
+      rng: seededRng,
+    });
+
+    let guard = 0;
+    while (engine.getState().winner === null && guard < 400) {
+      executeAiStep(engine, engine.getState().active_player, 'tactical', seededRng);
+      guard += 1;
+    }
+
+    expect(engine.getState().winner).not.toBeNull();
+    expect(guard).toBeLessThan(400);
+  });
 });

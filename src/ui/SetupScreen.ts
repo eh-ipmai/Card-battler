@@ -12,6 +12,8 @@ const FACTION_COLOR_LABEL: Record<Faction, string> = {
   Nature: '🌿 MONO-NATURE',
   Tech: '⚙ MONO-TECH',
   Shadow: '🌙 MONO-SHADOW',
+  Ninja: '🥷 MONO-NINJA',
+  Light: '✨ MONO-LIGHT',
 };
 
 export type GameMode = 'vs_ai' | 'local_1v1';
@@ -434,7 +436,7 @@ export class SetupScreen {
           <div class="setup-hero-badge">✦ SINGLE-COLOR DECKS · 1 FACTION PER DECK ✦</div>
           <h1 class="setup-hero-title">CARD-BATTLER</h1>
           <p class="setup-hero-sub">
-            Every deck is strictly mono-color (Tech, Fire, Water, Nature, or Shadow) for crisp faction identity. Pick your Mage name, choose a 24-card deck, and duel the AI or a friend!
+            Every deck is strictly mono-color (Light, Ninja, Tech, Fire, Water, Nature, or Shadow) for crisp faction identity. Pick your Mage name, choose a 24-card deck, and duel the AI or a friend!
           </p>
 
           <div class="mode-bar">
