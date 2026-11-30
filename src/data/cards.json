@@ -102,6 +102,67 @@
       "flavor_text": "Scorches the rival Mage at the start of every turn."
     },
     {
+      "id": "fire_006",
+      "name": "Pyro Hound",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 2,
+      "attack": 3,
+      "health": 1,
+      "keywords": ["Haste"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/fire_006.png",
+      "sprite_sheet": "assets/sprites/fire_006_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_flame_dash",
+      "flavor_text": "Fetches charred bones at blistering speed."
+    },
+    {
+      "id": "fire_007",
+      "name": "Meteor Barrage",
+      "type": "Spell",
+      "faction": "Fire",
+      "mana_cost": 4,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "all_enemies",
+        "value": 3
+      },
+      "art_asset": "assets/cards/fire_007.png",
+      "animation_cue": "pixel_fireball_burst",
+      "flavor_text": "Rains molten obsidian across every enemy slot."
+    },
+    {
+      "id": "fire_008",
+      "name": "Inferno Drake",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 5,
+      "attack": 6,
+      "health": 4,
+      "keywords": ["Pierce"],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 2
+      },
+      "art_asset": "assets/cards/fire_008.png",
+      "sprite_sheet": "assets/sprites/fire_008_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_crown_spark",
+      "flavor_text": "Enters the colosseum with a scorching roar."
+    },
+    {
       "id": "tech_001",
       "name": "Tin Sentinel",
       "type": "Creature",
@@ -161,6 +222,46 @@
       "art_asset": "assets/cards/tech_003.jpg",
       "animation_cue": "pixel_gear_surge",
       "flavor_text": "Cranks attack output to maximum voltage."
+    },
+    {
+      "id": "tech_004",
+      "name": "Tesla Turret",
+      "type": "Creature",
+      "faction": "Tech",
+      "mana_cost": 3,
+      "attack": 2,
+      "health": 4,
+      "keywords": ["Ranged", "Guard"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/tech_004.png",
+      "sprite_sheet": "assets/sprites/tech_004_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_shield_clang",
+      "flavor_text": "Armored coil tower zapping trespassers from afar."
+    },
+    {
+      "id": "tech_005",
+      "name": "Aegis Core",
+      "type": "Spell",
+      "faction": "Tech",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "buff_hp",
+        "target": "friendly_creature",
+        "value": 4
+      },
+      "art_asset": "assets/cards/tech_005.png",
+      "animation_cue": "pixel_shield_clang",
+      "flavor_text": "Wraps an ally in reinforced hard-light plating."
     },
     {
       "id": "shadow_001",
@@ -243,6 +344,88 @@
       "art_asset": "assets/cards/water_003.png",
       "animation_cue": "pixel_wave_sweep",
       "flavor_text": "Sweeps across every enemy slot at once."
+    },
+    {
+      "id": "water_004",
+      "name": "Storm Sprite",
+      "type": "Creature",
+      "faction": "Water",
+      "mana_cost": 2,
+      "attack": 3,
+      "health": 1,
+      "keywords": ["Haste"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/water_004.png",
+      "sprite_sheet": "assets/sprites/water_004_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_bolt_zip",
+      "flavor_text": "Darts in like summer lightning."
+    },
+    {
+      "id": "water_005",
+      "name": "Coral Guardian",
+      "type": "Creature",
+      "faction": "Water",
+      "mana_cost": 4,
+      "attack": 3,
+      "health": 6,
+      "keywords": ["Guard"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/water_005.png",
+      "sprite_sheet": "assets/sprites/water_005_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_bubble_wall",
+      "flavor_text": "Living reef armor that absorbs entire salvos."
+    },
+    {
+      "id": "water_006",
+      "name": "Abyssal Kraken",
+      "type": "Creature",
+      "faction": "Water",
+      "mana_cost": 6,
+      "attack": 7,
+      "health": 6,
+      "keywords": ["Pierce"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/water_006.png",
+      "sprite_sheet": "assets/sprites/water_006_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_timber_crush",
+      "flavor_text": "Drags entire front lines down into the trench."
+    },
+    {
+      "id": "water_007",
+      "name": "Frostbite Bolt",
+      "type": "Spell",
+      "faction": "Water",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "single_enemy",
+        "value": 3
+      },
+      "art_asset": "assets/cards/water_007.png",
+      "animation_cue": "pixel_ice_lance",
+      "flavor_text": "Flash-freezes a rival right in its tracks."
     },
     {
       "id": "nature_001",
@@ -346,13 +529,95 @@
       "flavor_text": "Wraps an ally in sturdy bark."
     },
     {
-      "id": "water_004",
-      "name": "Storm Sprite",
+      "id": "nature_006",
+      "name": "Thorn Archer",
+      "type": "Creature",
+      "faction": "Nature",
+      "mana_cost": 2,
+      "attack": 2,
+      "health": 2,
+      "keywords": ["Ranged"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/nature_006.png",
+      "sprite_sheet": "assets/sprites/nature_006_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_fire_arrow",
+      "flavor_text": "Rains razor-sharp briars from the canopy."
+    },
+    {
+      "id": "nature_007",
+      "name": "Sunpetal Blessing",
+      "type": "Spell",
+      "faction": "Nature",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 4
+      },
+      "art_asset": "assets/cards/nature_007.png",
+      "animation_cue": "pixel_leaf_heal",
+      "flavor_text": "Bathes your Mage in golden restorative pollen."
+    },
+    {
+      "id": "rm_001",
+      "name": "Nervous Morthy",
+      "type": "Creature",
+      "faction": "Tech",
+      "mana_cost": 1,
+      "attack": 1,
+      "health": 3,
+      "keywords": ["Guard"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/rm_001.png",
+      "sprite_sheet": "assets/sprites/rm_001_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_shield_clang",
+      "flavor_text": "Aw jeez, Rickard, why am I always in the Guard slot?!"
+    },
+    {
+      "id": "rm_002",
+      "name": "Mr. Do-Stuff",
       "type": "Creature",
       "faction": "Water",
+      "mana_cost": 1,
+      "attack": 2,
+      "health": 1,
+      "keywords": ["Haste"],
+      "trigger": "onDestroy",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
+      },
+      "art_asset": "assets/cards/rm_002.png",
+      "sprite_sheet": "assets/sprites/rm_002_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_bolt_zip",
+      "flavor_text": "I'm Mr. Do-Stuff, look at me! Existence is mildly inconvenient!"
+    },
+    {
+      "id": "rm_003",
+      "name": "Gherkin Rickard",
+      "type": "Creature",
+      "faction": "Nature",
       "mana_cost": 2,
       "attack": 3,
-      "health": 1,
+      "health": 2,
       "keywords": ["Haste"],
       "trigger": null,
       "effect": {
@@ -360,19 +625,276 @@
         "target": null,
         "value": null
       },
-      "art_asset": "assets/cards/water_004.png",
-      "sprite_sheet": "assets/sprites/water_004_sheet.png",
+      "art_asset": "assets/cards/rm_003.png",
+      "sprite_sheet": "assets/sprites/rm_003_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_pickle_dash",
+      "flavor_text": "I turned myself into a fermented cucumber, Morthy! I'M GHERKIN RICKAAARD!"
+    },
+    {
+      "id": "rm_004",
+      "name": "Squatty Cat",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 2,
+      "attack": 3,
+      "health": 2,
+      "keywords": ["Pierce"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/rm_004.png",
+      "sprite_sheet": "assets/sprites/rm_004_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_flame_dash",
+      "flavor_text": "I squanch my enemies right in the squanch!"
+    },
+    {
+      "id": "rm_005",
+      "name": "Avian-Dude",
+      "type": "Creature",
+      "faction": "Nature",
+      "mana_cost": 3,
+      "attack": 3,
+      "health": 3,
+      "keywords": ["Ranged"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/rm_005.png",
+      "sprite_sheet": "assets/sprites/rm_005_sheet.png",
       "motion_profile": "hover",
-      "animation_cue": "pixel_bolt_zip",
-      "flavor_text": "Darts in like summer lightning."
+      "animation_cue": "pixel_fire_arrow",
+      "flavor_text": "In avian culture, losing board control is considered a suboptimal move."
+    },
+    {
+      "id": "rm_006",
+      "name": "Scary Larry",
+      "type": "Creature",
+      "faction": "Shadow",
+      "mana_cost": 3,
+      "attack": 4,
+      "health": 2,
+      "keywords": ["Haste"],
+      "trigger": "onDestroy",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 2
+      },
+      "art_asset": "assets/cards/rm_006.png",
+      "sprite_sheet": "assets/sprites/rm_006_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_shadow_burst",
+      "flavor_text": "You can run, pal, and you can also hide, pal!"
+    },
+    {
+      "id": "rm_007",
+      "name": "Floating Space Melon",
+      "type": "Creature",
+      "faction": "Shadow",
+      "mana_cost": 4,
+      "attack": 3,
+      "health": 5,
+      "keywords": ["Guard"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/rm_007.png",
+      "sprite_sheet": "assets/sprites/rm_007_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_shield_clang",
+      "flavor_text": "DISPLAY WHAT YOU POSSESS! WE DESIRE TO HEAR YOUR JAMS!"
+    },
+    {
+      "id": "rm_008",
+      "name": "Mecha-Pug Sniffles",
+      "type": "Creature",
+      "faction": "Tech",
+      "mana_cost": 4,
+      "attack": 4,
+      "health": 4,
+      "keywords": ["Pierce"],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/rm_008.png",
+      "sprite_sheet": "assets/sprites/rm_008_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_lava_charge",
+      "flavor_text": "Where are my treats, Autumn? They were right here. Where have they gone?"
+    },
+    {
+      "id": "rm_009",
+      "name": "Swirl Portal Gun",
+      "type": "Spell",
+      "faction": "Tech",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "single_enemy",
+        "value": 3
+      },
+      "art_asset": "assets/cards/rm_009.png",
+      "animation_cue": "pixel_portal_blast",
+      "flavor_text": "Opens a legally distinct lime-green doorway straight to the Blender Dimension."
+    },
+    {
+      "id": "rm_010",
+      "name": "Mega-Fruit Juice",
+      "type": "Spell",
+      "faction": "Nature",
+      "mana_cost": 1,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "buff_atk",
+        "target": "friendly_creature",
+        "value": 3
+      },
+      "art_asset": "assets/cards/rm_010.png",
+      "animation_cue": "pixel_gear_surge",
+      "flavor_text": "Smuggled through galactic customs. Grants temporary super-genius muscles."
+    },
+    {
+      "id": "rm_011",
+      "name": "Vat of Faux Acid",
+      "type": "Spell",
+      "faction": "Shadow",
+      "mana_cost": 3,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "all_enemies",
+        "value": 2
+      },
+      "art_asset": "assets/cards/rm_011.png",
+      "animation_cue": "pixel_acid_wave",
+      "flavor_text": "100% authentic neon acid. Please do not poke the plastic bones."
+    },
+    {
+      "id": "rm_012",
+      "name": "Plumbus Deluxe",
+      "type": "Relic",
+      "faction": "Tech",
+      "mana_cost": 3,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 2
+      },
+      "art_asset": "assets/cards/rm_012.png",
+      "animation_cue": "pixel_emerald_glow",
+      "flavor_text": "Every arena has one. Nobody knows how it heals your Mage."
+    },
+    {
+      "id": "rm_013",
+      "name": "Microverse Battery",
+      "type": "Relic",
+      "faction": "Tech",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
+      },
+      "art_asset": "assets/cards/rm_013.png",
+      "animation_cue": "pixel_crown_spark",
+      "flavor_text": "Powered by a tiny civilization stomping on glowing step-boxes."
+    },
+    {
+      "id": "rm_014",
+      "name": "Council of Rickards",
+      "type": "Creature",
+      "faction": "Tech",
+      "mana_cost": 5,
+      "attack": 6,
+      "health": 5,
+      "keywords": ["Ranged"],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "draw",
+        "target": "self",
+        "value": 1
+      },
+      "art_asset": "assets/cards/rm_014.png",
+      "sprite_sheet": "assets/sprites/rm_014_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_radar_ping",
+      "flavor_text": "A bureaucratic cluster of identical lab-coated geniuses arguing over mana curves."
     }
   ],
   "starter_decks": [
     {
+      "id": "starter_dimension_c138",
+      "name": "Dimension C-138: Doc & Marty's Garage",
+      "mage_name": "Dr. Rickard Burpchez",
+      "avatar_asset": "assets/mages/rickard_mage.png",
+      "tagline": "Offbrand interdimensional portal chaos, fermented cucumbers & legally distinct sci-fi mayhem.",
+      "badge": "NEW · PARODY",
+      "card_ids": [
+        "rm_001",
+        "rm_001",
+        "rm_002",
+        "rm_002",
+        "rm_010",
+        "rm_010",
+        "rm_003",
+        "rm_003",
+        "rm_004",
+        "rm_004",
+        "rm_009",
+        "rm_009",
+        "rm_013",
+        "rm_005",
+        "rm_005",
+        "rm_006",
+        "rm_006",
+        "rm_011",
+        "rm_011",
+        "rm_012",
+        "rm_007",
+        "rm_007",
+        "rm_008",
+        "rm_014"
+      ]
+    },
+    {
       "id": "starter_blaze_tech",
-      "name": "Blaze & Tech (Prototype)",
+      "name": "Blaze & Tech Vanguard",
       "mage_name": "Pyro Mage",
       "avatar_asset": "assets/mages/p1_mage.jpg",
+      "tagline": "Explosive Haste rushes, crackling Tech turrets, and blistering Pierce finishers.",
+      "badge": "AGGRO · BURN",
       "card_ids": [
         "fire_001",
         "fire_001",
@@ -382,20 +904,31 @@
         "fire_002",
         "fire_004",
         "fire_004",
+        "fire_006",
+        "fire_006",
         "tech_001",
         "tech_001",
+        "tech_005",
         "tech_002",
+        "tech_002",
+        "tech_004",
+        "tech_004",
         "shadow_001",
         "shadow_001",
         "fire_005",
-        "fire_003"
+        "fire_003",
+        "fire_003",
+        "fire_007",
+        "fire_008"
       ]
     },
     {
       "id": "starter_tide_grove",
-      "name": "Tide & Grove (Prototype)",
+      "name": "Tide & Grove Bastion",
       "mage_name": "Grove Mage",
       "avatar_asset": "assets/mages/p2_mage.jpg",
+      "tagline": "Sturdy Guard walls, constant Nature healing, sweeping tides, and colossal late-game titans.",
+      "badge": "CONTROL · HEAL",
       "card_ids": [
         "water_001",
         "water_001",
@@ -403,15 +936,24 @@
         "nature_005",
         "water_004",
         "water_004",
+        "water_007",
+        "water_007",
         "nature_003",
         "nature_003",
+        "nature_006",
+        "nature_006",
         "nature_004",
+        "nature_007",
         "water_002",
         "water_002",
         "nature_001",
         "nature_001",
         "water_003",
-        "nature_002"
+        "water_003",
+        "water_005",
+        "water_005",
+        "nature_002",
+        "water_006"
       ]
     }
   ]

@@ -117,6 +117,8 @@ export interface StarterDeckDefinition {
   name: string;
   mage_name: string;
   avatar_asset: string;
+  tagline?: string;
+  badge?: string;
   card_ids: string[];
 }
 

@@ -141,6 +141,7 @@ interface WaveSweep {
   height: number;
   life: number;
   maxLife: number;
+  tint: 'water' | 'acid';
 }
 
 interface TargetingState {
@@ -738,13 +739,20 @@ export class VfxLayer {
       const t = w.life / w.maxLife;
       const frontX = w.x + w.width * t;
       for (let k = 0; k < 3; k += 1) {
+        const isAcid = w.tint === 'acid';
         this.pushParticle({
           x: frontX + (Math.random() - 0.5) * 32,
           y: w.y + (Math.random() - 0.5) * w.height * 0.85,
           vx: 80 + Math.random() * 140,
           vy: -60 - Math.random() * 90,
           size: 3 + Math.random() * 4.5,
-          color: k === 0 ? '#e6fcff' : '#4cc9ff',
+          color: isAcid
+            ? k === 0
+              ? '#e6ff99'
+              : '#4dff5e'
+            : k === 0
+              ? '#e6fcff'
+              : '#4cc9ff',
           alpha: 0.95,
           life: 0,
           maxLife: 0.34 + Math.random() * 0.25,
@@ -860,11 +868,27 @@ export class VfxLayer {
       const frontX = w.x + w.width * t;
       const waveW = 140;
 
+      const isAcid = w.tint === 'acid';
       const grad = ctx.createLinearGradient(frontX - waveW, w.y, frontX + 35, w.y);
-      grad.addColorStop(0, 'rgba(34, 167, 255, 0)');
-      grad.addColorStop(0.55, `rgba(34, 167, 255, ${0.42 * alpha})`);
-      grad.addColorStop(0.85, `rgba(124, 232, 255, ${0.78 * alpha})`);
-      grad.addColorStop(1, `rgba(230, 252, 255, ${0.9 * alpha})`);
+      grad.addColorStop(0, isAcid ? 'rgba(54, 214, 72, 0)' : 'rgba(34, 167, 255, 0)');
+      grad.addColorStop(
+        0.55,
+        isAcid
+          ? `rgba(48, 224, 74, ${0.46 * alpha})`
+          : `rgba(34, 167, 255, ${0.42 * alpha})`
+      );
+      grad.addColorStop(
+        0.85,
+        isAcid
+          ? `rgba(168, 255, 74, ${0.82 * alpha})`
+          : `rgba(124, 232, 255, ${0.78 * alpha})`
+      );
+      grad.addColorStop(
+        1,
+        isAcid
+          ? `rgba(235, 255, 196, ${0.92 * alpha})`
+          : `rgba(230, 252, 255, ${0.9 * alpha})`
+      );
 
       ctx.save();
       ctx.fillStyle = grad;
@@ -2093,7 +2117,56 @@ export class VfxLayer {
           this.screenShake(true);
         },
       });
-    } else if (card.animation_cue === 'pixel_wave_sweep' && enemyRowEl) {
+    } else if (card.animation_cue === 'pixel_portal_blast' && targetEl) {
+      const to = this.getCenter(targetEl);
+      const portalPalette: Palette = {
+        primary: '#29e048',
+        secondary: '#b8ff42',
+        core: '#eaffd1',
+      };
+      this.runes.push({
+        x: to.x,
+        y: to.y,
+        radius: 74,
+        kind: 'vortex',
+        color: '#29e048',
+        secondary: '#b8ff42',
+        life: 0,
+        maxLife: 0.72,
+        spin: 7.2,
+      });
+      this.beams.push({
+        x0: from.x,
+        y0: from.y,
+        x1: to.x,
+        y1: to.y,
+        color: '#29e048',
+        core: '#eaffd1',
+        width: 14,
+        life: 0,
+        maxLife: 0.34,
+      });
+      this.spawnImpactBurst(to.x, to.y, portalPalette, 36);
+      this.screenShake(true);
+    } else if (card.animation_cue === 'pixel_ice_lance' && targetEl) {
+      const to = this.getCenter(targetEl);
+      this.projectiles.push({
+        fromX: from.x,
+        fromY: from.y,
+        ctrlX: (from.x + to.x) / 2,
+        ctrlY: Math.min(from.y, to.y) - 60,
+        toX: to.x,
+        toY: to.y,
+        elapsed: 0,
+        duration: 0.22,
+        palette,
+        style: 'ice_lance',
+      });
+    } else if (
+      (card.animation_cue === 'pixel_wave_sweep' ||
+        card.animation_cue === 'pixel_acid_wave') &&
+      enemyRowEl
+    ) {
       const rect = enemyRowEl.getBoundingClientRect();
       this.waves.push({
         x: rect.left - 30,
@@ -2102,6 +2175,7 @@ export class VfxLayer {
         height: Math.max(130, rect.height * 0.92),
         life: 0,
         maxLife: 0.62,
+        tint: card.animation_cue === 'pixel_acid_wave' ? 'acid' : 'water',
       });
       this.screenShake(false);
     }
@@ -2174,20 +2248,32 @@ export class VfxLayer {
       this.schedule(() => rig.classList.remove('vfx-lunge'), 320);
 
       // High-speed Haste dash streak or Lightning zip!
-      if (cue === 'pixel_flame_dash' || cue === 'pixel_bolt_zip') {
+      if (
+        cue === 'pixel_flame_dash' ||
+        cue === 'pixel_bolt_zip' ||
+        cue === 'pixel_pickle_dash'
+      ) {
         this.beams.push({
           x0: from.x,
           y0: from.y,
           x1: to.x,
           y1: to.y,
-          color: palette.primary,
+          color: cue === 'pixel_pickle_dash' ? '#46ff6b' : palette.primary,
           core: palette.core,
           width: 10,
           life: 0,
           maxLife: 0.24,
         });
-        if (cue === 'pixel_bolt_zip') {
-          this.spawnMiniLightning(from.x, from.y, to.x, to.y, '#7ce8ff', 24, 0.22);
+        if (cue === 'pixel_bolt_zip' || cue === 'pixel_pickle_dash') {
+          this.spawnMiniLightning(
+            from.x,
+            from.y,
+            to.x,
+            to.y,
+            cue === 'pixel_pickle_dash' ? '#a8ff60' : '#7ce8ff',
+            24,
+            0.22
+          );
         }
       }
 

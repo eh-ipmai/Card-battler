@@ -46,15 +46,24 @@ function createTestEngine(
 }
 
 describe('cards.json dataset and starter decks', () => {
-  it('loads valid 15-to-20 card starter decks with at most 2 copies per card', () => {
+  it('loads valid 20-to-30 card starter decks (including Dimension C-138) with at most 2 copies per card', () => {
     const dataset = getCardsDataset();
     const catalog = getCardCatalog();
 
-    expect(dataset.starter_decks.length).toBeGreaterThanOrEqual(2);
+    expect(dataset.starter_decks.length).toBeGreaterThanOrEqual(3);
+    expect(
+      dataset.starter_decks.some((d) => d.id === 'starter_dimension_c138')
+    ).toBe(true);
     for (const deck of dataset.starter_decks) {
       const cards = buildDeckCards(deck, catalog);
-      expect(cards.length).toBeGreaterThanOrEqual(15);
-      expect(cards.length).toBeLessThanOrEqual(20);
+      expect(cards.length).toBeGreaterThanOrEqual(20);
+      expect(cards.length).toBeLessThanOrEqual(30);
+      const counts = new Map<string, number>();
+      for (const id of deck.card_ids) {
+        const next = (counts.get(id) ?? 0) + 1;
+        expect(next).toBeLessThanOrEqual(2);
+        counts.set(id, next);
+      }
       expect(fs.existsSync(path.resolve('public', deck.avatar_asset))).toBe(true);
     }
 

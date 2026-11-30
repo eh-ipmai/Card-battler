@@ -1,3 +1,4 @@
+import { AiDifficulty, executeAiStep } from '../engine/AiOpponent';
 import {
   cardNeedsPlayTarget,
   GameEngine,
@@ -14,7 +15,15 @@ import {
   PlayerId,
 } from '../engine/types';
 import { RetroAudio } from './RetroAudio';
+import { GameMode } from './SetupScreen';
 import { VfxLayer } from './VfxLayer';
+
+export interface ArenaUIOptions {
+  mode: GameMode;
+  aiDifficulty: AiDifficulty;
+  onRematch: () => void;
+  onOpenSetup: () => void;
+}
 
 type SelectionState =
   | { kind: 'none' }
@@ -87,12 +96,17 @@ function describeCardEffect(card: CardDefinition): string {
 export class ArenaUI {
   private root: HTMLElement;
   private engine: GameEngine;
-  private onRestart: () => void;
+  private mode: GameMode;
+  private aiDifficulty: AiDifficulty;
+  private onRematch: () => void;
+  private onOpenSetup: () => void;
   private audio: RetroAudio;
   private vfx: VfxLayer;
 
   private selection: SelectionState = { kind: 'none' };
   private statusNotice = '';
+  private aiStatusLine = '';
+  private aiTimerId: number | null = null;
   private showLogs = false;
   private privacyScreenEnabled = false;
   private awaitingPassConfirm = false;
@@ -127,11 +141,14 @@ export class ArenaUI {
   constructor(
     root: HTMLElement,
     engine: GameEngine,
-    onRestart: () => void
+    options: ArenaUIOptions
   ) {
     this.root = root;
     this.engine = engine;
-    this.onRestart = onRestart;
+    this.mode = options.mode;
+    this.aiDifficulty = options.aiDifficulty;
+    this.onRematch = options.onRematch;
+    this.onOpenSetup = options.onOpenSetup;
     this.audio = new RetroAudio();
     this.vfx = new VfxLayer(document.body);
 
@@ -164,9 +181,11 @@ export class ArenaUI {
     this.syncEntityMeta();
     this.syncCanvasAuras();
     this.recordRenderSnapshot();
+    this.maybeScheduleAiTurn();
   }
 
   destroy(): void {
+    this.clearAiTimer();
     window.removeEventListener('keydown', this.boundKeyDown);
     window.removeEventListener('pointermove', this.boundPointerMove);
     window.removeEventListener('blur', this.boundPointerCancel);
@@ -176,6 +195,45 @@ export class ArenaUI {
     }
     this.unsubscribers = [];
     this.vfx.destroy();
+  }
+
+  private clearAiTimer(): void {
+    if (this.aiTimerId !== null) {
+      window.clearTimeout(this.aiTimerId);
+      this.aiTimerId = null;
+    }
+  }
+
+  private isAiTurn(): boolean {
+    const state = this.engine.getState();
+    return (
+      this.mode === 'vs_ai' &&
+      state.active_player === 'p2' &&
+      state.winner === null
+    );
+  }
+
+  private maybeScheduleAiTurn(): void {
+    this.clearAiTimer();
+    if (!this.isAiTurn()) {
+      this.aiStatusLine = '';
+      return;
+    }
+
+    const delayMs = this.engine.getState().phase === 'COMBAT' ? 680 : 740;
+    this.aiTimerId = window.setTimeout(() => {
+      this.aiTimerId = null;
+      if (!this.isAiTurn()) {
+        return;
+      }
+
+      const decision = executeAiStep(this.engine, 'p2', this.aiDifficulty);
+      if (decision) {
+        this.aiStatusLine = decision.reason;
+      }
+      this.renderAndPlayVfx();
+      this.maybeScheduleAiTurn();
+    }, delayMs);
   }
 
   private handlePointerMove(e: PointerEvent): void {
@@ -291,8 +349,10 @@ export class ArenaUI {
 
   private recordRenderSnapshot(): void {
     const state = this.engine.getState();
-    const activePlayer = state.players[state.active_player];
-    for (const inst of activePlayer.hand) {
+    const bottomId: PlayerId =
+      this.mode === 'vs_ai' ? 'p1' : state.active_player;
+    const bottomPlayer = state.players[bottomId];
+    for (const inst of bottomPlayer.hand) {
       this.seenHandIds.add(inst.instance_id);
     }
 
@@ -372,8 +432,19 @@ export class ArenaUI {
           record('ON_CARD_PLAYED', `${player} played ${card.name} (${where})`);
           this.syncEntityMeta();
 
-          const flight = this.capturedFlight;
+          let flight = this.capturedFlight;
           this.capturedFlight = null;
+          if (!flight && this.mode === 'vs_ai' && player === 'p2') {
+            const aiHandEl = this.root.querySelector('[data-opponent-hand="p2"]');
+            if (aiHandEl) {
+              flight = {
+                rect: aiHandEl.getBoundingClientRect(),
+                artUrl: assetUrl(card.art_asset),
+                name: card.name,
+                faction: card.faction,
+              };
+            }
+          }
 
           if (card.type === 'Creature' && slot_index !== null) {
             this.audio.playSummon();
@@ -440,7 +511,7 @@ export class ArenaUI {
               );
               const targetEl = this.findPlayTargetElement(target);
               const enemyRowEl = this.root.querySelector(
-                '[data-arena-row="opponent"]'
+                `[data-arena-owner="${getOpponentId(player)}"]`
               );
               if (flight) {
                 this.vfx.spawnCardFlight(
@@ -698,7 +769,14 @@ export class ArenaUI {
       case 'restart': {
         this.audio.playSelect();
         this.vfx.stopVictoryCelebration();
-        this.onRestart();
+        this.onRematch();
+        return;
+      }
+
+      case 'open-setup': {
+        this.audio.playSelect();
+        this.vfx.stopVictoryCelebration();
+        this.onOpenSetup();
         return;
       }
 
@@ -740,6 +818,7 @@ export class ArenaUI {
       }
 
       case 'enter-combat': {
+        if (this.isAiTurn()) return;
         const res = this.engine.enterCombatPhase();
         this.clearSelection();
         if (!res.ok && res.error) {
@@ -750,21 +829,25 @@ export class ArenaUI {
       }
 
       case 'end-turn': {
+        if (this.isAiTurn()) return;
         const res = this.engine.endTurn();
         this.clearSelection();
         if (!res.ok && res.error) {
           this.statusNotice = res.error;
         } else if (
+          this.mode === 'local_1v1' &&
           this.privacyScreenEnabled &&
           this.engine.getState().winner === null
         ) {
           this.awaitingPassConfirm = true;
         }
         this.renderAndPlayVfx();
+        this.maybeScheduleAiTurn();
         return;
       }
 
       case 'select-hand': {
+        if (this.isAiTurn()) return;
         const index = Number(targetEl.dataset.index);
         if (state.phase !== 'MAIN' || state.winner !== null) {
           this.statusNotice =
@@ -803,7 +886,7 @@ export class ArenaUI {
       }
 
       case 'cast-selected-untargeted': {
-        if (this.selection.kind !== 'hand_card') {
+        if (this.isAiTurn() || this.selection.kind !== 'hand_card') {
           return;
         }
         this.captureSelectedHandCardFlight();
@@ -817,6 +900,7 @@ export class ArenaUI {
       }
 
       case 'tap-relic-slot': {
+        if (this.isAiTurn()) return;
         const owner = targetEl.dataset.player as PlayerId;
         if (
           this.selection.kind === 'hand_card' &&
@@ -838,6 +922,7 @@ export class ArenaUI {
       }
 
       case 'tap-slot': {
+        if (this.isAiTurn()) return;
         const owner = targetEl.dataset.player as PlayerId;
         const slotIndex = Number(targetEl.dataset.slot);
         this.handleSlotTap(owner, slotIndex);
@@ -845,6 +930,7 @@ export class ArenaUI {
       }
 
       case 'tap-mage': {
+        if (this.isAiTurn()) return;
         const owner = targetEl.dataset.player as PlayerId;
         this.handleMageTap(owner);
         return;
@@ -1022,25 +1108,31 @@ export class ArenaUI {
   private render(): void {
     const state = this.engine.getState();
     const activeId = state.active_player;
-    const opponentId = getOpponentId(activeId);
-    const activePlayer = state.players[activeId];
-    const opponent = state.players[opponentId];
+    const aiTurn = this.isAiTurn();
+    const humanTurn = !aiTurn && state.winner === null;
+
+    // In VS AI mode, Player 1 ALWAYS stays at the bottom so the board never flips!
+    const bottomId: PlayerId = this.mode === 'vs_ai' ? 'p1' : activeId;
+    const topId: PlayerId = getOpponentId(bottomId);
+    const bottomPlayer = state.players[bottomId];
+    const topPlayer = state.players[topId];
 
     const selectedHandCard =
-      this.selection.kind === 'hand_card'
-        ? activePlayer.hand[this.selection.handIndex]?.card ?? null
+      humanTurn && this.selection.kind === 'hand_card'
+        ? bottomPlayer.hand[this.selection.handIndex]?.card ?? null
         : null;
 
     const validCombatTargets =
-      this.selection.kind === 'attacker'
-        ? this.engine.getValidAttackTargets(activeId)
+      humanTurn && this.selection.kind === 'attacker'
+        ? this.engine.getValidAttackTargets(bottomId)
         : [];
 
     const validSpellTargets =
+      humanTurn &&
       selectedHandCard &&
       selectedHandCard.type === 'Spell' &&
       cardNeedsPlayTarget(selectedHandCard)
-        ? this.engine.getValidPlayTargets(activeId, selectedHandCard)
+        ? this.engine.getValidPlayTargets(bottomId, selectedHandCard)
         : [];
 
     const isUntargetedSpellSelected =
@@ -1051,21 +1143,23 @@ export class ArenaUI {
     const isRelicSelected =
       selectedHandCard !== null && selectedHandCard.type === 'Relic';
 
-    const opponentMageValidTarget =
+    const topMageValidTarget =
       validCombatTargets.some(
-        (t) => t.kind === 'mage' && t.player_id === opponentId
+        (t) => t.kind === 'mage' && t.player_id === topId
       ) ||
       validSpellTargets.some(
-        (t) => t.kind === 'mage' && t.player_id === opponentId
+        (t) => t.kind === 'mage' && t.player_id === topId
       );
 
     const eligibleAttackerSlots = new Set(
-      this.engine.getEligibleAttackers(activeId).map((c) => c.slot_index)
+      humanTurn
+        ? this.engine.getEligibleAttackers(bottomId).map((c) => c.slot_index)
+        : []
     );
 
     const promptMessage = this.computePromptText(
-      activePlayer,
-      opponent,
+      bottomPlayer,
+      topPlayer,
       selectedHandCard,
       validCombatTargets
     );
@@ -1080,33 +1174,45 @@ export class ArenaUI {
             <span class="phase-pill ${state.phase === 'COMBAT' ? 'combat' : ''}">
               TURN ${state.turn_number} · ${state.phase}
             </span>
+            ${
+              this.mode === 'vs_ai'
+                ? `<span class="ai-mode-badge ${aiTurn ? 'thinking' : ''}">
+                     🤖 ${aiTurn ? 'AI ACTING...' : `VS AI (${this.aiDifficulty.toUpperCase()})`}
+                   </span>`
+                : ''
+            }
           </div>
           <div class="top-strip-right">
             <button class="px-btn" data-action="toggle-sfx">
               SFX: ${this.audio.isEnabled() ? 'ON' : 'OFF'}
             </button>
-            <button class="px-btn" data-action="toggle-privacy">
-              Privacy: ${this.privacyScreenEnabled ? 'ON' : 'OFF'}
-            </button>
+            ${
+              this.mode === 'local_1v1'
+                ? `<button class="px-btn" data-action="toggle-privacy">
+                     Privacy: ${this.privacyScreenEnabled ? 'ON' : 'OFF'}
+                   </button>`
+                : ''
+            }
             <button class="px-btn" data-action="toggle-logs">
               ${this.showLogs ? 'Hide' : 'Show'} Log
             </button>
-            <button class="px-btn" data-action="restart">New Duel</button>
+            <button class="px-btn" data-action="open-setup">Decks / Setup</button>
+            <button class="px-btn" data-action="restart">Rematch</button>
           </div>
         </header>
 
-        ${this.renderMageBar(opponent, false, opponentMageValidTarget, false)}
+        ${this.renderMageBar(topPlayer, false, topId === activeId, topMageValidTarget, false)}
 
         <main
           class="arena-center ${state.phase === 'COMBAT' ? 'combat-mode' : ''}"
           aria-label="Battle Arena"
           style="--arena-bg-image: url('${escapeHtml(assetUrl('assets/arena_bg.jpg'))}');"
         >
-          <section class="arena-row" data-arena-row="opponent" aria-label="Opponent Arena Row">
-            ${opponent.arena
+          <section class="arena-row" data-arena-row="opponent" data-arena-owner="${topId}" aria-label="Opponent Arena Row">
+            ${topPlayer.arena
               .map((creature, idx) =>
                 this.renderArenaSlot(
-                  opponentId,
+                  topId,
                   idx,
                   creature,
                   false,
@@ -1114,13 +1220,13 @@ export class ArenaUI {
                   validCombatTargets.some(
                     (t) =>
                       t.kind === 'creature' &&
-                      t.player_id === opponentId &&
+                      t.player_id === topId &&
                       t.slot_index === idx
                   ) ||
                     validSpellTargets.some(
                       (t) =>
                         t.kind === 'creature' &&
-                        t.player_id === opponentId &&
+                        t.player_id === topId &&
                         t.slot_index === idx
                     ),
                   false
@@ -1129,7 +1235,7 @@ export class ArenaUI {
               .join('')}
           </section>
 
-          <div class="battle-line">
+          <div class="battle-line ${aiTurn ? 'ai-turn-line' : ''}">
             <span class="prompt-text">&gt; ${escapeHtml(promptMessage)}</span>
             <div class="prompt-actions">
               ${
@@ -1143,46 +1249,49 @@ export class ArenaUI {
                   : ''
               }
               ${
-                this.selection.kind !== 'none'
+                humanTurn && this.selection.kind !== 'none'
                   ? `<button class="px-btn" data-action="cancel-selection">Cancel</button>`
                   : ''
               }
               ${
-                state.phase === 'MAIN' && state.winner === null
+                humanTurn && state.phase === 'MAIN'
                   ? `<button class="px-btn px-btn-combat" data-action="enter-combat">⚔ Combat</button>`
                   : ''
               }
               <button class="px-btn px-btn-end" data-action="end-turn" ${
-                state.winner !== null ? 'disabled' : ''
+                !humanTurn ? 'disabled' : ''
               }>
-                End Turn ⏭
+                ${aiTurn ? 'AI Turn...' : 'End Turn ⏭'}
               </button>
             </div>
           </div>
 
-          <section class="arena-row" data-arena-row="player" aria-label="Player Arena Row">
-            ${activePlayer.arena
+          <section class="arena-row" data-arena-row="player" data-arena-owner="${bottomId}" aria-label="Player Arena Row">
+            ${bottomPlayer.arena
               .map((creature, idx) => {
                 const isSelectedAttacker =
+                  humanTurn &&
                   this.selection.kind === 'attacker' &&
                   this.selection.slotIndex === idx;
                 const isValidFriendlyTarget =
-                  (selectedHandCard !== null &&
+                  humanTurn &&
+                  ((selectedHandCard !== null &&
                     selectedHandCard.type === 'Creature' &&
                     creature === null) ||
-                  validSpellTargets.some(
-                    (t) =>
-                      t.kind === 'creature' &&
-                      t.player_id === activeId &&
-                      t.slot_index === idx
-                  );
+                    validSpellTargets.some(
+                      (t) =>
+                        t.kind === 'creature' &&
+                        t.player_id === bottomId &&
+                        t.slot_index === idx
+                    ));
                 const isEligibleAttacker =
+                  humanTurn &&
                   state.phase === 'COMBAT' &&
                   this.selection.kind === 'none' &&
                   eligibleAttackerSlots.has(idx);
 
                 return this.renderArenaSlot(
-                  activeId,
+                  bottomId,
                   idx,
                   creature,
                   true,
@@ -1196,20 +1305,21 @@ export class ArenaUI {
         </main>
 
         <section class="bottom-section">
-          ${this.renderMageBar(activePlayer, true, false, isRelicSelected)}
+          ${this.renderMageBar(bottomPlayer, true, bottomId === activeId, false, isRelicSelected)}
 
-          <div class="px-panel hand-tray" aria-label="Active Player Hand">
+          <div class="px-panel hand-tray ${aiTurn ? 'hand-locked' : ''}" aria-label="Active Player Hand">
             ${
-              activePlayer.hand.length === 0
+              bottomPlayer.hand.length === 0
                 ? `<div class="mage-sub">Hand is empty.</div>`
-                : activePlayer.hand
+                : bottomPlayer.hand
                     .map((inst, index) => {
                       const card = inst.card;
                       const playable =
+                        humanTurn &&
                         state.phase === 'MAIN' &&
-                        state.winner === null &&
-                        activePlayer.current_mana >= card.mana_cost;
+                        bottomPlayer.current_mana >= card.mana_cost;
                       const selected =
+                        humanTurn &&
                         this.selection.kind === 'hand_card' &&
                         this.selection.handIndex === index;
                       const isNewlyDrawn = !this.seenHandIds.has(
@@ -1301,7 +1411,8 @@ export class ArenaUI {
 
   private renderMageBar(
     mage: MageEntity,
-    isActive: boolean,
+    isBottomPlayer: boolean,
+    isCurrentTurnOwner: boolean,
     isValidMageTarget: boolean,
     isRelicSlotTarget: boolean
   ): string {
@@ -1350,17 +1461,27 @@ export class ArenaUI {
         </button>
       `;
 
-    const handSummary = isActive
+    const handSummary = isBottomPlayer
       ? `<span class="stat-badge" data-deck-badge="${mage.player_id}">DECK ${mage.deck.length} · GRAVE ${mage.discard.length}</span>`
       : `
-        <div class="opponent-hand-backs" title="Opponent Hand (${mage.hand.length} cards)">
+        <div class="opponent-hand-backs" data-opponent-hand="${mage.player_id}" title="Opponent Hand (${mage.hand.length} cards)">
           ${Array.from({ length: mage.hand.length }, (_, idx) => `<span class="card-back-mini" style="--card-idx: ${idx};"></span>`).join('')}
           <span class="stat-badge" data-deck-badge="${mage.player_id}">HAND ${mage.hand.length} · DECK ${mage.deck.length}</span>
         </div>
       `;
 
+    const roleSubtitle = isValidMageTarget
+      ? '⚔ TAP TO STRIKE MAGE!'
+      : isCurrentTurnOwner
+        ? this.mode === 'vs_ai' && mage.player_id === 'p2'
+          ? '🤖 AI TAKING TURN...'
+          : 'ACTIVE DUELIST'
+        : this.mode === 'vs_ai' && mage.player_id === 'p2'
+          ? '🤖 AI RIVAL'
+          : 'RIVAL MAGE';
+
     return `
-      <section class="px-panel mage-bar ${isActive ? 'active-mage-bar' : ''}" aria-label="${escapeHtml(mage.mage_name)} Status">
+      <section class="px-panel mage-bar ${isCurrentTurnOwner ? 'active-mage-bar' : ''}" aria-label="${escapeHtml(mage.mage_name)} Status">
         <div class="mage-identity">
           <button
             class="mage-portrait-btn ${isValidMageTarget ? 'is-valid-target' : ''}"
@@ -1378,10 +1499,10 @@ export class ArenaUI {
             <div>
               <div class="mage-class-tag">[LVL ${mage.max_mana} · ${mage.player_id.toUpperCase()}]</div>
               <div class="mage-name">
-                ${escapeHtml(mage.mage_name)} ${isActive ? '★' : ''}
+                ${escapeHtml(mage.mage_name)} ${isCurrentTurnOwner ? '★' : ''}
               </div>
               <div class="mage-sub">
-                ${isValidMageTarget ? '⚔ TAP TO STRIKE MAGE!' : isActive ? 'ACTIVE DUELIST' : 'RIVAL MAGE'}
+                ${roleSubtitle}
               </div>
             </div>
           </button>
@@ -1590,7 +1711,10 @@ export class ArenaUI {
           <div class="px-panel overlay-card victory-modal">
             <div class="overlay-title">[ VICTORY! ]</div>
             <p><strong>${escapeHtml(winnerMage.mage_name)}</strong> triumphs in the Colosseum on Turn ${state.turn_number}!</p>
-            <button class="px-btn px-btn-primary" data-action="restart">⚔ Play Again</button>
+            <div class="overlay-btn-row">
+              <button class="px-btn px-btn-primary" data-action="restart">⚔ Rematch</button>
+              <button class="px-btn px-btn-end" data-action="open-setup">🃏 Change Decks</button>
+            </div>
           </div>
         </div>
       `;
@@ -1625,6 +1749,13 @@ export class ArenaUI {
     const state = this.engine.getState();
     if (state.winner !== null) {
       return `${state.players[state.winner].mage_name} wins the duel!`;
+    }
+
+    if (this.isAiTurn()) {
+      const aiName = state.players.p2.mage_name;
+      return this.aiStatusLine
+        ? `🤖 ${aiName}: ${this.aiStatusLine}`
+        : `🤖 ${aiName} is plotting its next move...`;
     }
 
     if (this.selection.kind === 'hand_card' && selectedCard) {
