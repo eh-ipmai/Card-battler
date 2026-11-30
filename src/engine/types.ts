@@ -115,6 +115,7 @@ export type CardPlayTarget =
 export interface StarterDeckDefinition {
   id: string;
   name: string;
+  faction: Faction;
   mage_name: string;
   avatar_asset: string;
   tagline?: string;

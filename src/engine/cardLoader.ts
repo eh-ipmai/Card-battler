@@ -2,6 +2,7 @@ import rawCardsData from '../data/cards.json';
 import {
   CardDefinition,
   CardsDataset,
+  Faction,
   StarterDeckDefinition,
 } from './types';
 
@@ -17,6 +18,31 @@ export function getCardCatalog(): Map<string, CardDefinition> {
     catalog.set(card.id, card);
   }
   return catalog;
+}
+
+/**
+ * Enforces the single-color (mono-faction) deck construction rule:
+ * since Mana is universal (+1 per turn), every deck may contain cards
+ * from only one Faction/Color.
+ */
+export function assertMonoColorDeck(
+  cards: CardDefinition[],
+  expectedFaction?: Faction,
+  deckLabel = 'deck'
+): Faction | null {
+  if (cards.length === 0) {
+    return expectedFaction ?? null;
+  }
+
+  const requiredFaction = expectedFaction ?? cards[0].faction;
+  for (const card of cards) {
+    if (card.faction !== requiredFaction) {
+      throw new Error(
+        `Deck "${deckLabel}" must be single-color (${requiredFaction} only), but contains "${card.name}" (${card.faction}).`
+      );
+    }
+  }
+  return requiredFaction;
 }
 
 export function buildDeckCards(
@@ -41,5 +67,6 @@ export function buildDeckCards(
     cards.push(card);
   }
 
+  assertMonoColorDeck(cards, deckDef.faction, deckDef.id);
   return cards;
 }

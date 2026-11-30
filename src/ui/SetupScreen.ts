@@ -1,6 +1,18 @@
 import { AiDifficulty } from '../engine/AiOpponent';
 import { getCardCatalog, getCardsDataset } from '../engine/cardLoader';
-import { CardDefinition, StarterDeckDefinition } from '../engine/types';
+import {
+  CardDefinition,
+  Faction,
+  StarterDeckDefinition,
+} from '../engine/types';
+
+const FACTION_COLOR_LABEL: Record<Faction, string> = {
+  Fire: '🔥 MONO-FIRE',
+  Water: '💧 MONO-WATER',
+  Nature: '🌿 MONO-NATURE',
+  Tech: '⚙ MONO-TECH',
+  Shadow: '🌙 MONO-SHADOW',
+};
 
 export type GameMode = 'vs_ai' | 'local_1v1';
 
@@ -277,7 +289,7 @@ export class SetupScreen {
     action: 'select-p1-deck' | 'select-p2-deck'
   ): string {
     return `
-      <div class="deck-option-card ${selected ? 'is-selected' : ''}">
+      <div class="deck-option-card deck-color-${deck.faction} ${selected ? 'is-selected' : ''}">
         <button
           class="deck-option-select"
           data-setup-action="${action}"
@@ -292,6 +304,7 @@ export class SetupScreen {
             />
             <div class="deck-option-meta">
               <div class="deck-option-badges">
+                <span class="deck-color-pill color-${deck.faction}">${FACTION_COLOR_LABEL[deck.faction]}</span>
                 ${deck.badge ? `<span class="deck-badge">${escapeHtml(deck.badge)}</span>` : ''}
                 <span class="deck-count-pill">${deck.card_ids.length} CARDS</span>
               </div>
@@ -341,7 +354,9 @@ export class SetupScreen {
           <div class="inspect-header">
             <div>
               <div class="overlay-title">${escapeHtml(deck.name)}</div>
-              <p class="mage-sub">${deck.card_ids.length} Cards · Default Mage: ${escapeHtml(deck.mage_name)}</p>
+              <p class="mage-sub">
+                ${FACTION_COLOR_LABEL[deck.faction]} · ${deck.card_ids.length} Cards · Default Mage: ${escapeHtml(deck.mage_name)}
+              </p>
             </div>
             <button class="px-btn" data-setup-action="close-inspect">✕ Close</button>
           </div>
@@ -390,10 +405,10 @@ export class SetupScreen {
     this.root.innerHTML = `
       <div class="setup-shell">
         <header class="px-panel setup-hero">
-          <div class="setup-hero-badge">✦ LITRPG DECK-BUILDING COLOSSEUM ✦</div>
+          <div class="setup-hero-badge">✦ SINGLE-COLOR DECKS · 1 FACTION PER DECK ✦</div>
           <h1 class="setup-hero-title">CARD-BATTLER</h1>
           <p class="setup-hero-sub">
-            Pick your Mage name, choose a 24-card deck (including our legally distinct Dimension C-138 parody deck!), and battle the tactical AI or a friend.
+            Every deck is strictly mono-color (Tech, Fire, Water, Nature, or Shadow) for crisp faction identity. Pick your Mage name, choose a 24-card deck, and duel the AI or a friend!
           </p>
 
           <div class="mode-bar">

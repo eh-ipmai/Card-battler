@@ -1,3 +1,4 @@
+import { assertMonoColorDeck } from './cardLoader';
 import { EventBus } from './EventBus';
 import {
   ArenaCreature,
@@ -68,6 +69,9 @@ export class GameEngine {
   private nextEntityCounter = 1;
 
   constructor(options: GameEngineOptions) {
+    assertMonoColorDeck(options.p1.deck, undefined, options.p1.mage_name);
+    assertMonoColorDeck(options.p2.deck, undefined, options.p2.mage_name);
+
     this.events = options.eventBus ?? new EventBus();
     this.rng = options.rng ?? Math.random;
 

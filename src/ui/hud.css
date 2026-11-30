@@ -2394,3 +2394,48 @@ button:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* Mono-Color Faction Deck Pills & Tints */
+.deck-color-pill {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 2px;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  text-shadow: 0 1px 2px #000;
+}
+
+.deck-color-pill.color-Fire {
+  background: linear-gradient(180deg, #ff5b2e 0%, #a8200c 100%);
+}
+.deck-color-pill.color-Water {
+  background: linear-gradient(180deg, #28a0f5 0%, #10509e 100%);
+}
+.deck-color-pill.color-Nature {
+  background: linear-gradient(180deg, #30c954 0%, #156e2b 100%);
+}
+.deck-color-pill.color-Tech {
+  background: linear-gradient(180deg, #f0ab24 0%, #996309 100%);
+  color: #171004;
+  text-shadow: none;
+}
+.deck-color-pill.color-Shadow {
+  background: linear-gradient(180deg, #a552ff 0%, #561899 100%);
+}
+
+.deck-option-card.deck-color-Fire {
+  background: linear-gradient(180deg, #331715 0%, #140b0e 100%);
+}
+.deck-option-card.deck-color-Water {
+  background: linear-gradient(180deg, #132840 0%, #0a1222 100%);
+}
+.deck-option-card.deck-color-Nature {
+  background: linear-gradient(180deg, #132e1c 0%, #0a1710 100%);
+}
+.deck-option-card.deck-color-Tech {
+  background: linear-gradient(180deg, #2e2514 0%, #15120c 100%);
+}
+.deck-option-card.deck-color-Shadow {
+  background: linear-gradient(180deg, #27153d 0%, #120a1f 100%);
+}

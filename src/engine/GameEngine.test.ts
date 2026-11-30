@@ -46,19 +46,29 @@ function createTestEngine(
 }
 
 describe('cards.json dataset and starter decks', () => {
-  it('loads valid 20-to-30 card starter decks (including Dimension C-138) with at most 2 copies per card', () => {
+  it('loads valid single-color 20-to-30 card starter decks across all 5 factions (including Dimension C-138) with at most 2 copies per card', () => {
     const dataset = getCardsDataset();
     const catalog = getCardCatalog();
 
-    expect(dataset.starter_decks.length).toBeGreaterThanOrEqual(3);
+    expect(dataset.starter_decks.length).toBeGreaterThanOrEqual(5);
     expect(
-      dataset.starter_decks.some((d) => d.id === 'starter_dimension_c138')
+      dataset.starter_decks.some(
+        (d) => d.id === 'starter_dimension_c138' && d.faction === 'Tech'
+      )
     ).toBe(true);
+    const factionsCovered = new Set(dataset.starter_decks.map((d) => d.faction));
+    expect(factionsCovered).toEqual(
+      new Set(['Tech', 'Fire', 'Water', 'Nature', 'Shadow'])
+    );
+
     for (const deck of dataset.starter_decks) {
       const cards = buildDeckCards(deck, catalog);
       expect(cards.length).toBeGreaterThanOrEqual(20);
       expect(cards.length).toBeLessThanOrEqual(30);
       const counts = new Map<string, number>();
+      for (const card of cards) {
+        expect(card.faction).toBe(deck.faction);
+      }
       for (const id of deck.card_ids) {
         const next = (counts.get(id) ?? 0) + 1;
         expect(next).toBeLessThanOrEqual(2);
@@ -507,11 +517,38 @@ describe('GameEngine — Mage Relic Slot, Triggers, Spells, Temp Buffs & EventBu
     expect(engine.getPlayer('p1').hp).toBe(18);
   });
 
+  it('rejects multi-color decks in both buildDeckCards and GameEngine', () => {
+    const fireCard = makeCard({ id: 'only_fire', faction: 'Fire' });
+    const waterCard = makeCard({ id: 'only_water', faction: 'Water' });
+    const catalog = new Map([
+      [fireCard.id, fireCard],
+      [waterCard.id, waterCard],
+    ]);
+
+    expect(() =>
+      buildDeckCards(
+        {
+          id: 'bad_mix',
+          name: 'Mixed Deck',
+          faction: 'Fire',
+          mage_name: 'Mixer',
+          avatar_asset: 'assets/mages/p1_mage.jpg',
+          card_ids: ['only_fire', 'only_water'],
+        },
+        catalog
+      )
+    ).toThrow(/single-color/i);
+
+    expect(() =>
+      createTestEngine([fireCard, waterCard], [fireCard, fireCard])
+    ).toThrow(/single-color/i);
+  });
+
   it('emits rich animation EventBus hooks for phase change, buffs, heals, draws, triggers, and pierce overflow', () => {
     const buffSpell = makeCard({
       id: 'overclock',
       type: 'Spell',
-      faction: 'Tech',
+      faction: 'Fire',
       mana_cost: 1,
       attack: null,
       health: null,
@@ -520,7 +557,7 @@ describe('GameEngine — Mage Relic Slot, Triggers, Spells, Temp Buffs & EventBu
     const sprout = makeCard({
       id: 'sprout',
       type: 'Creature',
-      faction: 'Nature',
+      faction: 'Fire',
       mana_cost: 1,
       attack: 2,
       health: 2,

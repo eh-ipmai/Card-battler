@@ -142,13 +142,13 @@ describe('AiOpponent — Tactical Decision Engine', () => {
     expect(decision?.kind).toBe('end_turn');
   });
 
-  it('plays a complete AI vs AI match using Dimension C-138 vs Blaze & Tech 24-card decks to a winner', () => {
+  it('plays a complete AI vs AI match using Dimension C-138 (Tech) vs Inferno Vanguard (Fire) 24-card decks to a winner', () => {
     const dataset = getCardsDataset();
     const rmDeck = dataset.starter_decks.find(
       (d) => d.id === 'starter_dimension_c138'
     )!;
-    const blazeDeck = dataset.starter_decks.find(
-      (d) => d.id === 'starter_blaze_tech'
+    const fireDeck = dataset.starter_decks.find(
+      (d) => d.id === 'starter_mono_fire'
     )!;
 
     let seed = 42;
@@ -164,9 +164,9 @@ describe('AiOpponent — Tactical Decision Engine', () => {
         deck: buildDeckCards(rmDeck),
       },
       p2: {
-        mage_name: blazeDeck.mage_name,
-        avatar_asset: blazeDeck.avatar_asset,
-        deck: buildDeckCards(blazeDeck),
+        mage_name: fireDeck.mage_name,
+        avatar_asset: fireDeck.avatar_asset,
+        deck: buildDeckCards(fireDeck),
       },
       rng: seededRng,
     });
