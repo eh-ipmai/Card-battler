@@ -7,6 +7,16 @@ import {
 } from '../engine/types';
 
 const FACTION_COLOR_LABEL: Record<Faction, string> = {
+  Fire: '🔥 FIRE',
+  Water: '💧 WATER',
+  Nature: '🌿 NATURE',
+  Tech: '⚙ TECH',
+  Shadow: '🌙 SHADOW',
+  Ninja: '🥷 NINJA',
+  Light: '✨ LIGHT',
+};
+
+const FACTION_FULL_LABEL: Record<Faction, string> = {
   Fire: '🔥 MONO-FIRE',
   Water: '💧 MONO-WATER',
   Nature: '🌿 MONO-NATURE',
@@ -104,12 +114,14 @@ export class SetupScreen {
   private config: MatchSetupConfig;
   private p1CustomName = false;
   private p2CustomName = false;
+  private openDropdown: 'p1' | 'p2' | null = null;
   private inspectingDeckId: string | null = null;
   private onStartMatch: (config: MatchSetupConfig) => void;
 
   private boundClick: (e: Event) => void;
   private boundInput: (e: Event) => void;
   private boundKeyDown: (e: KeyboardEvent) => void;
+  private boundDocClick: (e: Event) => void;
 
   constructor(
     root: HTMLElement,
@@ -126,15 +138,29 @@ export class SetupScreen {
 
     this.boundClick = (e) => this.handleClick(e);
     this.boundInput = (e) => this.handleInput(e);
-    this.boundKeyDown = (e) => {
-      if (e.key === 'Escape' && this.inspectingDeckId !== null) {
-        this.inspectingDeckId = null;
+    this.boundDocClick = (e) => {
+      if (this.openDropdown === null) return;
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest('.mage-pulldown')) {
+        this.openDropdown = null;
         this.render();
+      }
+    };
+    this.boundKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (this.inspectingDeckId !== null) {
+          this.inspectingDeckId = null;
+          this.render();
+        } else if (this.openDropdown !== null) {
+          this.openDropdown = null;
+          this.render();
+        }
       }
     };
 
     this.root.addEventListener('click', this.boundClick);
     this.root.addEventListener('input', this.boundInput);
+    document.addEventListener('click', this.boundDocClick);
     window.addEventListener('keydown', this.boundKeyDown);
 
     this.render();
@@ -143,6 +169,7 @@ export class SetupScreen {
   destroy(): void {
     this.root.removeEventListener('click', this.boundClick);
     this.root.removeEventListener('input', this.boundInput);
+    document.removeEventListener('click', this.boundDocClick);
     window.removeEventListener('keydown', this.boundKeyDown);
   }
 
@@ -170,6 +197,16 @@ export class SetupScreen {
     const action = btn.dataset.setupAction;
 
     switch (action) {
+      case 'toggle-pulldown': {
+        event.stopPropagation();
+        const who = btn.dataset.player as 'p1' | 'p2';
+        if (who === 'p1' || who === 'p2') {
+          this.openDropdown = this.openDropdown === who ? null : who;
+          this.render();
+        }
+        return;
+      }
+
       case 'set-mode': {
         const mode = btn.dataset.mode as GameMode;
         if (mode === 'vs_ai' || mode === 'local_1v1') {
@@ -203,6 +240,7 @@ export class SetupScreen {
           if (!this.p1CustomName) {
             this.config.p1Name = this.getDeckById(deckId).mage_name;
           }
+          this.openDropdown = null;
           this.render();
         }
         return;
@@ -220,6 +258,7 @@ export class SetupScreen {
             this.config.p2Name =
               this.config.mode === 'vs_ai' ? `AI · ${base}` : base;
           }
+          this.openDropdown = null;
           this.render();
         }
         return;
@@ -256,6 +295,36 @@ export class SetupScreen {
     }
   }
 
+  private getDeckBreakdown(deck: StarterDeckDefinition): {
+    creatures: number;
+    spells: number;
+    relics: number;
+    avgMana: string;
+  } {
+    let creatures = 0;
+    let spells = 0;
+    let relics = 0;
+    let manaTotal = 0;
+    let count = 0;
+
+    for (const id of deck.card_ids) {
+      const card = this.catalog.get(id);
+      if (!card) continue;
+      if (card.type === 'Creature') creatures += 1;
+      else if (card.type === 'Spell') spells += 1;
+      else if (card.type === 'Relic') relics += 1;
+      manaTotal += card.mana_cost;
+      count += 1;
+    }
+
+    return {
+      creatures,
+      spells,
+      relics,
+      avgMana: count > 0 ? (manaTotal / count).toFixed(1) : '0.0',
+    };
+  }
+
   private renderManaCurve(deck: StarterDeckDefinition): string {
     const buckets = [0, 0, 0, 0, 0, 0]; // 1, 2, 3, 4, 5, 6+
     for (const id of deck.card_ids) {
@@ -273,10 +342,11 @@ export class SetupScreen {
             const label = i === 5 ? '6+' : String(i + 1);
             return `
               <div class="curve-col" title="${count} cards at ${label} MP">
+                <span class="curve-count">${count > 0 ? count : ''}</span>
                 <div class="curve-bar-wrap">
                   <div class="curve-bar" style="height: ${Math.max(count > 0 ? 18 : 4, pct)}%"></div>
                 </div>
-                <span class="curve-label">${label}</span>
+                <span class="curve-label">${label} MP</span>
               </div>
             `;
           })
@@ -310,47 +380,167 @@ export class SetupScreen {
     `;
   }
 
-  private renderDeckOption(
-    deck: StarterDeckDefinition,
-    selected: boolean,
-    action: 'select-p1-deck' | 'select-p2-deck'
+  private renderMagePulldown(
+    who: 'p1' | 'p2',
+    selectedDeckId: string,
+    allowRandom: boolean
   ): string {
+    const isOpen = this.openDropdown === who;
+    const isRandom = allowRandom && selectedDeckId === 'random';
+    const selectedDeck = isRandom ? null : this.getDeckById(selectedDeckId);
+    const selectAction = who === 'p1' ? 'select-p1-deck' : 'select-p2-deck';
+
+    const triggerColorClass = selectedDeck
+      ? `pulldown-color-${selectedDeck.faction}`
+      : 'pulldown-color-random';
+
+    const triggerLabel = selectedDeck
+      ? escapeHtml(selectedDeck.mage_name)
+      : 'Mystery Rival';
+
+    const triggerPill = selectedDeck
+      ? `<span class="deck-color-pill color-${selectedDeck.faction}">${FACTION_COLOR_LABEL[selectedDeck.faction]}</span>`
+      : `<span class="deck-color-pill color-random">🎲 RANDOM</span>`;
+
     return `
-      <div class="deck-option-card deck-color-${deck.faction} ${selected ? 'is-selected' : ''}">
+      <div class="mage-pulldown ${isOpen ? 'is-open' : ''}">
+        <span class="mage-pulldown-label">Choose Mage &amp; Magic Color</span>
         <button
-          class="deck-option-select"
-          data-setup-action="${action}"
-          data-deck-id="${escapeHtml(deck.id)}"
-          aria-pressed="${selected ? 'true' : 'false'}"
+          type="button"
+          class="mage-pulldown-trigger ${triggerColorClass}"
+          data-setup-action="toggle-pulldown"
+          data-player="${who}"
+          aria-haspopup="listbox"
+          aria-expanded="${isOpen ? 'true' : 'false'}"
         >
-          <div class="deck-option-top">
-            <img
-              class="deck-avatar-thumb"
-              src="${escapeHtml(assetUrl(deck.avatar_asset))}"
-              alt="${escapeHtml(deck.mage_name)}"
-            />
+          <span class="mage-pulldown-current">
+            <span class="mage-pulldown-name">${triggerLabel}</span>
+            ${triggerPill}
+          </span>
+          <span class="mage-pulldown-caret" aria-hidden="true">${isOpen ? '▲' : '▼'}</span>
+        </button>
+
+        ${
+          isOpen
+            ? `
+              <div class="mage-pulldown-menu" role="listbox" aria-label="${who === 'p1' ? 'Player 1' : 'Player 2'} Mage Roster">
+                ${
+                  allowRandom
+                    ? `
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected="${isRandom ? 'true' : 'false'}"
+                        class="mage-pulldown-option option-color-random ${isRandom ? 'is-active' : ''}"
+                        data-setup-action="${selectAction}"
+                        data-deck-id="random"
+                      >
+                        <span class="mage-option-main">
+                          <span class="mage-option-check">${isRandom ? '✦' : ''}</span>
+                          <span class="mage-option-name">Mystery Rival</span>
+                        </span>
+                        <span class="deck-color-pill color-random">🎲 RANDOM</span>
+                      </button>
+                    `
+                    : ''
+                }
+                ${this.decks
+                  .map((deck) => {
+                    const active = !isRandom && selectedDeckId === deck.id;
+                    return `
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected="${active ? 'true' : 'false'}"
+                        class="mage-pulldown-option option-color-${deck.faction} ${active ? 'is-active' : ''}"
+                        data-setup-action="${selectAction}"
+                        data-deck-id="${escapeHtml(deck.id)}"
+                      >
+                        <span class="mage-option-main">
+                          <span class="mage-option-check">${active ? '✦' : ''}</span>
+                          <span class="mage-option-name">${escapeHtml(deck.mage_name)}</span>
+                        </span>
+                        <span class="deck-color-pill color-${deck.faction}">${FACTION_COLOR_LABEL[deck.faction]}</span>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            `
+            : ''
+        }
+      </div>
+    `;
+  }
+
+  private renderSelectedMageShowcase(selectedDeckId: string, allowRandom: boolean): string {
+    if (allowRandom && selectedDeckId === 'random') {
+      return `
+        <div class="mage-showcase deck-option-card random-deck-card is-selected">
+          <div class="mage-showcase-banner">
+            <div class="random-emblem" aria-hidden="true">🎲</div>
             <div class="deck-option-meta">
               <div class="deck-option-badges">
-                <span class="deck-color-pill color-${deck.faction}">${FACTION_COLOR_LABEL[deck.faction]}</span>
-                ${deck.badge ? `<span class="deck-badge">${escapeHtml(deck.badge)}</span>` : ''}
-                <span class="deck-count-pill">${deck.card_ids.length} CARDS</span>
+                <span class="deck-color-pill color-random">🎲 MYSTERY COLOR</span>
+                <span class="deck-count-pill">24 CARDS</span>
               </div>
-              <div class="deck-option-title">${escapeHtml(deck.name)}</div>
-              <div class="deck-option-mage">Mage: ${escapeHtml(deck.mage_name)}</div>
+              <div class="deck-option-title">Random Rival Deck</div>
+              <div class="deck-option-mage">Mage: Drawn from all ${this.decks.length} Mages</div>
             </div>
           </div>
-          ${deck.tagline ? `<p class="deck-option-tagline">${escapeHtml(deck.tagline)}</p>` : ''}
-          ${this.renderDeckPreviewStrip(deck)}
-          ${this.renderManaCurve(deck)}
-        </button>
+          <p class="deck-option-tagline">
+            Surprise duel! When you enter the Colosseum, a random mono-color Mage and their full 24-card deck will step forward to challenge you.
+          </p>
+        </div>
+      `;
+    }
+
+    const deck = this.getDeckById(selectedDeckId);
+    const stats = this.getDeckBreakdown(deck);
+
+    return `
+      <div class="mage-showcase deck-option-card deck-color-${deck.faction} is-selected">
+        <div class="mage-showcase-banner">
+          <img
+            class="mage-showcase-portrait"
+            src="${escapeHtml(assetUrl(deck.avatar_asset))}"
+            alt="${escapeHtml(deck.mage_name)}"
+          />
+          <div class="deck-option-meta">
+            <div class="deck-option-badges">
+              <span class="deck-color-pill color-${deck.faction}">${FACTION_FULL_LABEL[deck.faction]}</span>
+              ${deck.badge ? `<span class="deck-badge">${escapeHtml(deck.badge)}</span>` : ''}
+              <span class="deck-count-pill">${deck.card_ids.length} CARDS</span>
+            </div>
+            <div class="deck-option-title">${escapeHtml(deck.name)}</div>
+            <div class="deck-option-mage">Mage: ${escapeHtml(deck.mage_name)}</div>
+          </div>
+        </div>
+
+        ${deck.tagline ? `<p class="deck-option-tagline">${escapeHtml(deck.tagline)}</p>` : ''}
+
+        <div class="mage-showcase-stats">
+          <span class="showcase-stat-pill">⚔ ${stats.creatures} Units</span>
+          <span class="showcase-stat-pill">✦ ${stats.spells} Spells</span>
+          <span class="showcase-stat-pill">★ ${stats.relics} Relics</span>
+          <span class="showcase-stat-pill">💧 Avg ${stats.avgMana} MP</span>
+        </div>
+
+        <div class="showcase-subhead">Signature Cards</div>
+        ${this.renderDeckPreviewStrip(deck)}
+
+        <div class="showcase-subhead">Mana Curve</div>
+        ${this.renderManaCurve(deck)}
+
         <div class="deck-option-footer">
-          <span class="deck-selected-tag">${selected ? '✦ SELECTED' : 'TAP TO CHOOSE'}</span>
+          <span class="deck-selected-tag">✦ DECK READY FOR BATTLE</span>
           <button
+            type="button"
             class="px-btn deck-inspect-btn"
             data-setup-action="inspect-deck"
             data-deck-id="${escapeHtml(deck.id)}"
           >
-            Inspect Cards
+            📜 Inspect All ${deck.card_ids.length} Cards
           </button>
         </div>
       </div>
@@ -383,10 +573,10 @@ export class SetupScreen {
             <div>
               <div class="overlay-title">${escapeHtml(deck.name)}</div>
               <p class="mage-sub">
-                ${FACTION_COLOR_LABEL[deck.faction]} · ${deck.card_ids.length} Cards · Default Mage: ${escapeHtml(deck.mage_name)}
+                ${FACTION_FULL_LABEL[deck.faction]} · ${deck.card_ids.length} Cards · Default Mage: ${escapeHtml(deck.mage_name)}
               </p>
             </div>
-            <button class="px-btn" data-setup-action="close-inspect">✕ Close</button>
+            <button type="button" class="px-btn" data-setup-action="close-inspect">✕ Close</button>
           </div>
           <div class="inspect-card-list">
             ${entries
@@ -429,19 +619,21 @@ export class SetupScreen {
 
   private render(): void {
     const isAi = this.config.mode === 'vs_ai';
+    const p1Deck = this.getDeckById(this.config.p1DeckId);
 
     this.root.innerHTML = `
-      <div class="setup-shell">
+      <div class="setup-shell setup-glow-${p1Deck.faction}">
         <header class="px-panel setup-hero">
-          <div class="setup-hero-badge">✦ SINGLE-COLOR DECKS · 1 FACTION PER DECK ✦</div>
+          <div class="setup-hero-badge">✦ SINGLE-COLOR DECKS · ${this.decks.length} MAGES AVAILABLE ✦</div>
           <h1 class="setup-hero-title">CARD-BATTLER</h1>
           <p class="setup-hero-sub">
-            Every deck is strictly mono-color (Light, Ninja, Tech, Fire, Water, Nature, or Shadow) for crisp faction identity. Pick your Mage name, choose a 24-card deck, and duel the AI or a friend!
+            Open each Mage pulldown to choose a duelist by name and magic color—their full portrait, signature cards, and 24-card deck unfold below!
           </p>
 
           <div class="mode-bar">
             <div class="mode-group">
               <button
+                type="button"
                 class="px-btn ${isAi ? 'px-btn-confirm' : ''}"
                 data-setup-action="set-mode"
                 data-mode="vs_ai"
@@ -449,6 +641,7 @@ export class SetupScreen {
                 🤖 VS AI Opponent
               </button>
               <button
+                type="button"
                 class="px-btn ${!isAi ? 'px-btn-confirm' : ''}"
                 data-setup-action="set-mode"
                 data-mode="local_1v1"
@@ -466,6 +659,7 @@ export class SetupScreen {
                       .map(
                         (diff) => `
                           <button
+                            type="button"
                             class="px-btn diff-btn ${
                               this.config.aiDifficulty === diff ? 'px-btn-end' : ''
                             }"
@@ -485,11 +679,11 @@ export class SetupScreen {
         </header>
 
         <div class="setup-grid">
-          <section class="px-panel setup-column">
+          <section class="px-panel setup-column ${this.openDropdown === 'p1' ? 'has-open-pulldown' : ''}">
             <div class="setup-col-head">
               <h2>⚔ Player 1 (You)</h2>
               <label class="name-field">
-                <span>Mage Name</span>
+                <span>Custom Display Name</span>
                 <input
                   type="text"
                   maxlength="28"
@@ -499,24 +693,15 @@ export class SetupScreen {
                 />
               </label>
             </div>
-            <div class="deck-list">
-              ${this.decks
-                .map((d) =>
-                  this.renderDeckOption(
-                    d,
-                    this.config.p1DeckId === d.id,
-                    'select-p1-deck'
-                  )
-                )
-                .join('')}
-            </div>
+            ${this.renderMagePulldown('p1', this.config.p1DeckId, false)}
+            ${this.renderSelectedMageShowcase(this.config.p1DeckId, false)}
           </section>
 
-          <section class="px-panel setup-column">
+          <section class="px-panel setup-column ${this.openDropdown === 'p2' ? 'has-open-pulldown' : ''}">
             <div class="setup-col-head">
               <h2>${isAi ? '🤖 AI Rival (Player 2)' : '🛡 Challenger (Player 2)'}</h2>
               <label class="name-field">
-                <span>${isAi ? 'Rival Name' : 'Player 2 Name'}</span>
+                <span>${isAi ? 'Rival Display Name' : 'Player 2 Display Name'}</span>
                 <input
                   type="text"
                   maxlength="28"
@@ -526,37 +711,13 @@ export class SetupScreen {
                 />
               </label>
             </div>
-            <div class="deck-list">
-              <div class="deck-option-card random-deck-card ${
-                this.config.p2DeckId === 'random' ? 'is-selected' : ''
-              }">
-                <button
-                  class="deck-option-select"
-                  data-setup-action="select-p2-deck"
-                  data-deck-id="random"
-                  aria-pressed="${this.config.p2DeckId === 'random' ? 'true' : 'false'}"
-                >
-                  <div class="deck-option-title">🎲 Random Rival Deck</div>
-                  <p class="deck-option-tagline">
-                    Surprise me! Pick any of the 24-card decks at random when the duel begins.
-                  </p>
-                </button>
-              </div>
-              ${this.decks
-                .map((d) =>
-                  this.renderDeckOption(
-                    d,
-                    this.config.p2DeckId === d.id,
-                    'select-p2-deck'
-                  )
-                )
-                .join('')}
-            </div>
+            ${this.renderMagePulldown('p2', this.config.p2DeckId, true)}
+            ${this.renderSelectedMageShowcase(this.config.p2DeckId, true)}
           </section>
         </div>
 
         <footer class="setup-launch-bar">
-          <button class="px-btn px-btn-end setup-launch-btn" data-setup-action="start-match">
+          <button type="button" class="px-btn px-btn-end setup-launch-btn" data-setup-action="start-match">
             ⚔ ENTER THE COLOSSEUM ⚔
           </button>
         </footer>

@@ -21,6 +21,8 @@ import { VfxLayer } from './VfxLayer';
 export interface ArenaUIOptions {
   mode: GameMode;
   aiDifficulty: AiDifficulty;
+  p1Faction?: Faction;
+  p2Faction?: Faction;
   onRematch: () => void;
   onOpenSetup: () => void;
 }
@@ -98,10 +100,12 @@ export class ArenaUI {
   private engine: GameEngine;
   private mode: GameMode;
   private aiDifficulty: AiDifficulty;
+  private playerFactions: Record<PlayerId, Faction>;
   private onRematch: () => void;
   private onOpenSetup: () => void;
   private audio: RetroAudio;
   private vfx: VfxLayer;
+  private magicAuraEl: HTMLDivElement;
 
   private selection: SelectionState = { kind: 'none' };
   private statusNotice = '';
@@ -151,8 +155,18 @@ export class ArenaUI {
     this.onOpenSetup = options.onOpenSetup;
     this.audio = new RetroAudio();
     this.vfx = new VfxLayer(document.body);
+    this.magicAuraEl = document.createElement('div');
+    this.magicAuraEl.className = 'magic-edge-aura';
+    this.magicAuraEl.setAttribute('aria-hidden', 'true');
+    this.magicAuraEl.innerHTML =
+      '<div class="magic-flow-ring"></div><div class="magic-edge-vignette"></div>';
+    document.body.appendChild(this.magicAuraEl);
 
     const initialState = this.engine.getState();
+    this.playerFactions = {
+      p1: options.p1Faction ?? this.inferMageFaction(initialState.players.p1),
+      p2: options.p2Faction ?? this.inferMageFaction(initialState.players.p2),
+    };
     this.prevMageHp = {
       p1: initialState.players.p1.hp,
       p2: initialState.players.p2.hp,
@@ -197,6 +211,17 @@ export class ArenaUI {
     this.unsubscribers = [];
     this.audio.destroy();
     this.vfx.destroy();
+    this.magicAuraEl.remove();
+  }
+
+  private inferMageFaction(mage: MageEntity): Faction {
+    const sample =
+      mage.hand[0]?.card ??
+      mage.deck[0]?.card ??
+      mage.discard[0]?.card ??
+      mage.arena.find((c) => c !== null)?.card ??
+      mage.relic?.card;
+    return sample?.faction ?? 'Fire';
   }
 
   private clearAiTimer(): void {
@@ -1130,6 +1155,17 @@ export class ArenaUI {
     const topId: PlayerId = getOpponentId(bottomId);
     const bottomPlayer = state.players[bottomId];
     const topPlayer = state.players[topId];
+    const bottomFaction = this.playerFactions[bottomId];
+    const topFaction = this.playerFactions[topId];
+
+    this.magicAuraEl.className = `magic-edge-aura magic-faction-${bottomFaction} magic-rival-${topFaction}${
+      state.phase === 'COMBAT' ? ' is-combat' : ''
+    }`;
+    this.vfx.setAmbientMagic(
+      bottomFaction,
+      topFaction,
+      state.phase === 'COMBAT'
+    );
 
     const selectedHandCard =
       humanTurn && this.selection.kind === 'hand_card'
@@ -1181,7 +1217,7 @@ export class ArenaUI {
     let newCardStaggerIdx = 0;
 
     this.root.innerHTML = `
-      <div class="arena-shell">
+      <div class="arena-shell magic-faction-${bottomFaction}">
         <header class="px-panel top-strip">
           <div class="top-strip-left">
             <span class="game-logo">[SYSTEM] CARD-BATTLER</span>

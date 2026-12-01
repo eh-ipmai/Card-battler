@@ -201,6 +201,9 @@ export class VfxLayer {
   private ambientAccumulator = 0;
   private fireworkAccumulator = 0;
   private victoryFireworksActive = false;
+  private playerMagicFaction: Faction = 'Fire';
+  private rivalMagicFaction: Faction = 'Nature';
+  private combatMagicIntensity = false;
   private hitStopMs = 0;
   private boundResize: () => void;
 
@@ -224,6 +227,16 @@ export class VfxLayer {
 
   syncUnitAuras(units: TrackedUnitAura[]): void {
     this.trackedUnits = units;
+  }
+
+  setAmbientMagic(
+    playerFaction: Faction,
+    rivalFaction: Faction,
+    combatMode = false
+  ): void {
+    this.playerMagicFaction = playerFaction;
+    this.rivalMagicFaction = rivalFaction;
+    this.combatMagicIntensity = combatMode;
   }
 
   setTargetingArc(
@@ -596,57 +609,128 @@ export class VfxLayer {
     }
   }
 
+  private getFactionMagicShape(faction: Faction): ParticleShape {
+    switch (faction) {
+      case 'Water':
+        return Math.random() < 0.65 ? 'ring' : 'circle';
+      case 'Nature':
+        return Math.random() < 0.7 ? 'leaf' : 'plus';
+      case 'Tech':
+        return Math.random() < 0.55 ? 'diamond' : 'spark';
+      case 'Shadow':
+        return Math.random() < 0.6 ? 'circle' : 'star';
+      case 'Ninja':
+        return Math.random() < 0.55 ? 'star' : 'shard';
+      case 'Light':
+        return Math.random() < 0.7 ? 'star' : 'diamond';
+      case 'Fire':
+      default:
+        return Math.random() < 0.55 ? 'circle' : 'spark';
+    }
+  }
+
   private emitColosseumAtmosphere(dt: number): void {
     this.ambientAccumulator += dt;
-    if (this.ambientAccumulator < 0.13) {
+    const interval = this.combatMagicIntensity ? 0.052 : 0.078;
+    if (this.ambientAccumulator < interval) {
       return;
     }
     this.ambientAccumulator = 0;
 
-    const arena = document.querySelector('.arena-center');
-    if (!arena) return;
-    const rect = arena.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (w === 0 || h === 0) return;
 
-    // Warm torchlight embers rising near all 4 colosseum corners + subtle arcane motes
-    const isCornerEmber = Math.random() < 0.62;
+    // 78% player's errant magic flowing along bottom/left/right viewport edges;
+    // 22% subtle rival magic whispering along the top edge.
+    const isRivalEdge = Math.random() < 0.22;
+    const faction = isRivalEdge ? this.rivalMagicFaction : this.playerMagicFaction;
+    const palette = FACTION_PALETTE[faction];
+
     let x: number;
     let y: number;
-    if (isCornerEmber) {
-      const leftSide = Math.random() < 0.5;
-      const topSide = Math.random() < 0.4;
-      x = leftSide
-        ? rect.left + 14 + Math.random() * 52
-        : rect.right - 14 - Math.random() * 52;
-      y = topSide
-        ? rect.top + 18 + Math.random() * 48
-        : rect.bottom - 16 - Math.random() * 55;
+    let vx: number;
+    let vy: number;
+
+    if (isRivalEdge) {
+      // Drifting gently downward/sideways along the top screen edge
+      x = Math.random() * w;
+      y = 4 + Math.random() * Math.min(64, h * 0.1);
+      vx = (Math.random() - 0.5) * 28;
+      vy = 10 + Math.random() * 20;
     } else {
-      x = rect.left + rect.width * (0.1 + Math.random() * 0.8);
-      y = rect.top + rect.height * (0.15 + Math.random() * 0.75);
+      const edgeRoll = Math.random();
+      const marginX = Math.max(26, Math.min(110, w * 0.095));
+      const marginY = Math.max(26, Math.min(95, h * 0.1));
+
+      if (edgeRoll < 0.38) {
+        // Left margin rising & curling gently inward
+        x = 4 + Math.random() * marginX;
+        y = h * (0.2 + Math.random() * 0.78);
+        vx = 8 + Math.random() * 22;
+        vy = -18 - Math.random() * 34;
+      } else if (edgeRoll < 0.76) {
+        // Right margin rising & curling gently inward
+        x = w - 4 - Math.random() * marginX;
+        y = h * (0.2 + Math.random() * 0.78);
+        vx = -(8 + Math.random() * 22);
+        vy = -18 - Math.random() * 34;
+      } else {
+        // Bottom margin drifting upward around the player's hand
+        x = w * (0.04 + Math.random() * 0.92);
+        y = h - 4 - Math.random() * marginY;
+        vx = (Math.random() - 0.5) * 26;
+        vy = -22 - Math.random() * 36;
+      }
     }
+
+    const boost = this.combatMagicIntensity ? 1.25 : 1;
+    const shape = this.getFactionMagicShape(faction);
+    const colorRoll = Math.random();
+    const color =
+      colorRoll < 0.52
+        ? palette.primary
+        : colorRoll < 0.88
+          ? palette.secondary
+          : palette.core;
 
     this.pushParticle({
       x,
       y,
-      vx: (Math.random() - 0.5) * 18,
-      vy: -16 - Math.random() * 26,
-      size: isCornerEmber ? 1.8 + Math.random() * 2.1 : 1.5 + Math.random() * 1.8,
-      color: isCornerEmber
-        ? Math.random() < 0.6
-          ? '#ffaa3b'
-          : '#ff5e2b'
-        : '#63d8ff',
-      alpha: isCornerEmber ? 0.72 : 0.45,
+      vx: vx * boost,
+      vy: vy * boost,
+      size: (isRivalEdge ? 1.8 : 2.2) + Math.random() * (this.combatMagicIntensity ? 3.2 : 2.4),
+      color,
+      alpha: isRivalEdge ? 0.5 : this.combatMagicIntensity ? 0.82 : 0.68,
       life: 0,
-      maxLife: 1.4 + Math.random() * 1.1,
-      gravity: -8,
-      drag: 0.985,
-      shape: isCornerEmber ? 'circle' : 'star',
-      rot: Math.random() * Math.PI,
-      vrot: (Math.random() - 0.5) * 2.5,
+      maxLife: 1.45 + Math.random() * 1.25,
+      gravity: isRivalEdge ? 5 : faction === 'Nature' ? 4 : -9,
+      drag: 0.988,
+      shape,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 3.4,
       glow: true,
     });
+
+    // Occasional errant electric arc along screen corners for Tech or Combat intensity
+    if (
+      !isRivalEdge &&
+      ((faction === 'Tech' && Math.random() < 0.24) ||
+        (this.combatMagicIntensity && Math.random() < 0.08))
+    ) {
+      const leftCorner = Math.random() < 0.5;
+      const sx = leftCorner ? 12 + Math.random() * 34 : w - 12 - Math.random() * 34;
+      const sy = h * (0.45 + Math.random() * 0.45);
+      this.spawnMiniLightning(
+        sx,
+        sy,
+        sx + (leftCorner ? 44 : -44),
+        sy - 36 - Math.random() * 44,
+        palette.secondary,
+        16,
+        0.18
+      );
+    }
   }
 
   private update(dt: number): void {
@@ -862,6 +946,79 @@ export class VfxLayer {
     }
   }
 
+  private renderErrantMagicPlumes(ctx: CanvasRenderingContext2D): void {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (w === 0 || h === 0) return;
+
+    const pPal = FACTION_PALETTE[this.playerMagicFaction];
+    const rPal = FACTION_PALETTE[this.rivalMagicFaction];
+    const t = this.elapsedClock * (this.combatMagicIntensity ? 1.15 : 0.72);
+    const strength = this.combatMagicIntensity ? 0.2 : 0.14;
+
+    const plumes: {
+      x: number;
+      y: number;
+      r: number;
+      color: string;
+      alpha: number;
+    }[] = [
+      // Left edge drifting up/down
+      {
+        x: -10,
+        y: h * (0.58 + Math.sin(t * 0.9) * 0.26),
+        r: Math.max(150, Math.min(280, w * 0.24)),
+        color: pPal.primary,
+        alpha: strength,
+      },
+      // Right edge drifting counter-phase
+      {
+        x: w + 10,
+        y: h * (0.56 + Math.cos(t * 0.82) * 0.26),
+        r: Math.max(150, Math.min(280, w * 0.24)),
+        color: pPal.secondary,
+        alpha: strength * 0.92,
+      },
+      // Bottom edge flowing beneath your hand
+      {
+        x: w * (0.5 + Math.sin(t * 0.65) * 0.32),
+        y: h + 16,
+        r: Math.max(180, Math.min(340, w * 0.3)),
+        color: pPal.primary,
+        alpha: strength * 1.1,
+      },
+      // Subtle rival magic plume whispering along the top edge
+      {
+        x: w * (0.5 + Math.cos(t * 0.58) * 0.28),
+        y: -18,
+        r: Math.max(130, Math.min(240, w * 0.2)),
+        color: rPal.primary,
+        alpha: strength * 0.62,
+      },
+    ];
+
+    for (const plume of plumes) {
+      ctx.save();
+      ctx.globalAlpha = plume.alpha;
+      const grad = ctx.createRadialGradient(
+        plume.x,
+        plume.y,
+        0,
+        plume.x,
+        plume.y,
+        plume.r
+      );
+      grad.addColorStop(0, plume.color);
+      grad.addColorStop(0.5, plume.color);
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(plume.x, plume.y, plume.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   private renderCanvas(): void {
     const ctx = this.ctx;
     if (!ctx) return;
@@ -870,6 +1027,9 @@ export class VfxLayer {
 
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
+
+    // Flowing faction-colored errant magic plumes around the viewport margins
+    this.renderErrantMagicPlumes(ctx);
 
     // Tidal wave sweeps
     for (const w of this.waves) {

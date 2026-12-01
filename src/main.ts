@@ -72,6 +72,8 @@ function startMatch(config: MatchSetupConfig): void {
   activeUI = new ArenaUI(appRoot, engine, {
     mode: config.mode,
     aiDifficulty: config.aiDifficulty,
+    p1Faction: deck1.faction,
+    p2Faction: deck2.faction,
     onRematch: () => startMatch(config),
     onOpenSetup: openSetupLobby,
   });
