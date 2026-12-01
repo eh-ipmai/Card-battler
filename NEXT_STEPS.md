@@ -25,12 +25,12 @@ Use this file when restarting the Codespace or starting a new AI session so work
 
 ### Already Upgraded to Tide-Crab-Tier `.jpg` Art
 - **All 8/8 Mage Portraits** (`p1_mage.jpg`, `p2_mage.jpg`, `zeldo_mage.jpg`, `pokecritters_mage.jpg`, `brickjago_mage.jpg`, `rickard_mage.jpg`, `water_mage.jpg`, `shadow_mage.jpg`) — **100% DONE!**
-- **15/109 Cards** (`fire_001..005`, `tech_001..003`, `shadow_001`, `water_001`, `nj_001`, `zl_001`, `zl_002`, `zl_003`, `zl_008`).
+- **26/109 Cards** (`fire_001..005`, `tech_001..003`, `shadow_001`, `water_001`, `nj_001`, `zl_001..011`, `zl_013..014`, `pk_001..002`).
 
-### Remaining to Upgrade (94 `.png` Cards)
-Image generation paused on `2026-11-30T21:35Z` due to the 5-hour image-generation quota (`HTTP 429 RESOURCE_EXHAUSTED`). All 94 remaining prompts are saved in order inside [`scripts/ai-art-workflow.py`](scripts/ai-art-workflow.py):
-- **Chronicles of Zeldo (10 left)**: `zl_004..007`, `zl_009..014`
-- **Pocket-Critters (14 left)**: `pk_001..014`
+### Remaining to Upgrade (83 `.png` Cards)
+Image generation paused on `2026-12-01T14:40Z` due to the 5-hour image-generation quota (`HTTP 429 RESOURCE_EXHAUSTED`, resets in ~5h). All remaining prompts are saved in order inside [`scripts/ai-art-workflow.py`](scripts/ai-art-workflow.py):
+- **Chronicles of Zeldo (1 left)**: `zl_012`
+- **Pocket-Critters (12 left)**: `pk_003..014`
 - **Brickjago (13 left)**: `nj_002..014`
 - **Dimension C-138 (14 left)**: `rm_001..014`
 - **Water (11 left)**: `water_002..012`

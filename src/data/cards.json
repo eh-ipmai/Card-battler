@@ -1751,7 +1751,7 @@
         "target": null,
         "value": null
       },
-      "art_asset": "assets/cards/pk_001.png",
+      "art_asset": "assets/cards/pk_001.jpg",
       "sprite_sheet": "assets/sprites/pk_001_sheet.png",
       "motion_profile": "stalk",
       "animation_cue": "pixel_bolt_zip",
@@ -1774,7 +1774,7 @@
         "target": null,
         "value": null
       },
-      "art_asset": "assets/cards/pk_002.png",
+      "art_asset": "assets/cards/pk_002.jpg",
       "sprite_sheet": "assets/sprites/pk_002_sheet.png",
       "motion_profile": "breathe",
       "animation_cue": "pixel_vine_slam",
@@ -2122,7 +2122,7 @@
         "target": "self",
         "value": 1
       },
-      "art_asset": "assets/cards/zl_004.png",
+      "art_asset": "assets/cards/zl_004.jpg",
       "sprite_sheet": "assets/sprites/zl_004_sheet.png",
       "motion_profile": "hover",
       "animation_cue": "pixel_radar_ping",
@@ -2145,7 +2145,7 @@
         "target": null,
         "value": null
       },
-      "art_asset": "assets/cards/zl_005.png",
+      "art_asset": "assets/cards/zl_005.jpg",
       "sprite_sheet": "assets/sprites/zl_005_sheet.png",
       "motion_profile": "heavy",
       "animation_cue": "pixel_shield_clang",
@@ -2168,7 +2168,7 @@
         "target": "self",
         "value": 2
       },
-      "art_asset": "assets/cards/zl_006.png",
+      "art_asset": "assets/cards/zl_006.jpg",
       "sprite_sheet": "assets/sprites/zl_006_sheet.png",
       "motion_profile": "breathe",
       "animation_cue": "pixel_leaf_heal",
@@ -2191,7 +2191,7 @@
         "target": "self",
         "value": 1
       },
-      "art_asset": "assets/cards/zl_007.png",
+      "art_asset": "assets/cards/zl_007.jpg",
       "sprite_sheet": "assets/sprites/zl_007_sheet.png",
       "motion_profile": "breathe",
       "animation_cue": "pixel_radar_ping",
@@ -2237,7 +2237,7 @@
         "target": "enemy_mage",
         "value": 2
       },
-      "art_asset": "assets/cards/zl_009.png",
+      "art_asset": "assets/cards/zl_009.jpg",
       "sprite_sheet": "assets/sprites/zl_009_sheet.png",
       "motion_profile": "heavy",
       "animation_cue": "pixel_lava_charge",
@@ -2258,7 +2258,7 @@
         "target": "friendly_creature",
         "value": 3
       },
-      "art_asset": "assets/cards/zl_010.png",
+      "art_asset": "assets/cards/zl_010.jpg",
       "animation_cue": "pixel_level_up",
       "flavor_text": "Pulled from a stone pedestal. Glows when evil is mildly nearby."
     },
@@ -2277,7 +2277,7 @@
         "target": "single_enemy",
         "value": 3
       },
-      "art_asset": "assets/cards/zl_011.png",
+      "art_asset": "assets/cards/zl_011.jpg",
       "animation_cue": "pixel_fireball_burst",
       "flavor_text": "Barges into a villager house and hurls their ceramics at foes!"
     },
@@ -2315,7 +2315,7 @@
         "target": "self",
         "value": 2
       },
-      "art_asset": "assets/cards/zl_013.png",
+      "art_asset": "assets/cards/zl_013.jpg",
       "animation_cue": "pixel_emerald_glow",
       "flavor_text": "A glowing fairy stuffed in a mason jar that mends your hearts every turn."
     },
@@ -2334,7 +2334,7 @@
         "target": "enemy_mage",
         "value": 1
       },
-      "art_asset": "assets/cards/zl_014.png",
+      "art_asset": "assets/cards/zl_014.jpg",
       "animation_cue": "pixel_crown_spark",
       "flavor_text": "Three shiny golden triangles of Power, Courage, and Slightly Better Mana."
     }
@@ -2347,7 +2347,7 @@
       "mage_name": "Lonk, Hero of Pottery",
       "avatar_asset": "assets/mages/zeldo_mage.jpg",
       "tagline": "Pure Mono-Light dungeon adventuring! Smash clay pots, dodge angry chickens & wield the Golden Triangle.",
-      "badge": "NEW · QUEST",
+      "badge": "NEW \u00b7 QUEST",
       "card_ids": [
         "zl_001",
         "zl_001",
@@ -2382,7 +2382,7 @@
       "mage_name": "Trainer Ashy Ketch-All",
       "avatar_asset": "assets/mages/pokecritters_mage.jpg",
       "tagline": "Pure Mono-Nature tall-grass mayhem! Zappy-Chu rushes, Snore-Lump walls, Capture Spheres & Hyper-Beams.",
-      "badge": "NEW · CRITTERS",
+      "badge": "NEW \u00b7 CRITTERS",
       "card_ids": [
         "pk_001",
         "pk_001",
@@ -2417,7 +2417,7 @@
       "mage_name": "Sensei Woo",
       "avatar_asset": "assets/mages/brickjago_mage.jpg",
       "tagline": "Pure Mono-Ninja brick-built martial arts! Spin-Fu tornadoes, Golden Weapons & four-armed dojo rivals.",
-      "badge": "NEW · NINJA",
+      "badge": "NEW \u00b7 NINJA",
       "card_ids": [
         "nj_001",
         "nj_001",
@@ -2487,7 +2487,7 @@
       "mage_name": "Pyro Mage",
       "avatar_asset": "assets/mages/p1_mage.jpg",
       "tagline": "Pure Mono-Fire aggression: blazing Haste rushes, molten burn spells, and Pierce drakes.",
-      "badge": "AGGRO · BURN",
+      "badge": "AGGRO \u00b7 BURN",
       "card_ids": [
         "fire_001",
         "fire_001",
@@ -2522,7 +2522,7 @@
       "mage_name": "Frost Mage",
       "avatar_asset": "assets/mages/water_mage.jpg",
       "tagline": "Pure Mono-Water control: reef Guard walls, Ranged frost snipers, sweeping waves & Kraken finishers.",
-      "badge": "CONTROL · TEMPO",
+      "badge": "CONTROL \u00b7 TEMPO",
       "card_ids": [
         "water_001",
         "water_001",
@@ -2557,7 +2557,7 @@
       "mage_name": "Grove Mage",
       "avatar_asset": "assets/mages/p2_mage.jpg",
       "tagline": "Pure Mono-Nature resilience: towering Guard treants, steady healing, HP buffs & Oak Behemoths.",
-      "badge": "HEAL · RAMP",
+      "badge": "HEAL \u00b7 RAMP",
       "card_ids": [
         "nature_008",
         "nature_008",
@@ -2592,7 +2592,7 @@
       "mage_name": "Umbra Mage",
       "avatar_asset": "assets/mages/shadow_mage.jpg",
       "tagline": "Pure Mono-Shadow cunning: cursed death-triggers, Haste assassins, and relentless void drain.",
-      "badge": "CURSE · ASSASSIN",
+      "badge": "CURSE \u00b7 ASSASSIN",
       "card_ids": [
         "shadow_002",
         "shadow_002",
