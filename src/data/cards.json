@@ -157,7 +157,7 @@
       "faction": "Fire",
       "mana_cost": 5,
       "attack": 6,
-      "health": 4,
+      "health": 5,
       "keywords": [
         "Pierce"
       ],
@@ -249,7 +249,7 @@
       "effect": {
         "action": "damage",
         "target": "enemy_mage",
-        "value": 4
+        "value": 5
       },
       "art_asset": "assets/cards/fire_012.png",
       "animation_cue": "pixel_fireball_burst",
@@ -1416,7 +1416,7 @@
       "name": "Council of Rickards",
       "type": "Creature",
       "faction": "Tech",
-      "mana_cost": 6,
+      "mana_cost": 5,
       "attack": 6,
       "health": 5,
       "keywords": [
@@ -1905,7 +1905,7 @@
       "faction": "Nature",
       "mana_cost": 4,
       "attack": 5,
-      "health": 3,
+      "health": 4,
       "keywords": [
         "Pierce"
       ],
@@ -2375,7 +2375,7 @@
       "faction": "Shadow",
       "mana_cost": 1,
       "attack": 1,
-      "health": 3,
+      "health": 2,
       "keywords": [],
       "trigger": "onSummon",
       "effect": {
@@ -2396,7 +2396,7 @@
       "faction": "Shadow",
       "mana_cost": 2,
       "attack": 2,
-      "health": 5,
+      "health": 4,
       "keywords": [
         "Guard"
       ],
@@ -2672,7 +2672,7 @@
       "faction": "Fire",
       "mana_cost": 2,
       "attack": 2,
-      "health": 5,
+      "health": 4,
       "keywords": [
         "Guard"
       ],
@@ -2806,7 +2806,7 @@
       "type": "Creature",
       "faction": "Fire",
       "mana_cost": 5,
-      "attack": 7,
+      "attack": 6,
       "health": 5,
       "keywords": [
         "Pierce"
@@ -3041,7 +3041,7 @@
       "faction": "Light",
       "mana_cost": 3,
       "attack": 3,
-      "health": 6,
+      "health": 5,
       "keywords": [
         "Guard"
       ],
@@ -3280,7 +3280,49 @@
         "sw_009",
         "sw_009",
         "sw_010"
-      ]
+      ],
+      "matchups": {
+        "strong_against": [
+          {
+            "deck_id": "starter_mono_nature",
+            "win_rate": 70
+          },
+          {
+            "deck_id": "starter_ring_fellowship",
+            "win_rate": 70
+          },
+          {
+            "deck_id": "starter_dimension_c138",
+            "win_rate": 59
+          }
+        ],
+        "weak_against": [
+          {
+            "deck_id": "starter_brickjago",
+            "win_rate": 24
+          },
+          {
+            "deck_id": "starter_mono_shadow",
+            "win_rate": 26
+          },
+          {
+            "deck_id": "starter_mono_fire",
+            "win_rate": 28
+          }
+        ],
+        "vs": {
+          "starter_mono_nature": 70,
+          "starter_ring_fellowship": 70,
+          "starter_dimension_c138": 59,
+          "starter_plumber_kingdom": 47,
+          "starter_pokecritters": 47,
+          "starter_zeldo": 47,
+          "starter_mono_water": 43,
+          "starter_mono_fire": 28,
+          "starter_mono_shadow": 26,
+          "starter_brickjago": 24
+        }
+      }
     },
     {
       "id": "starter_plumber_kingdom",
@@ -3315,7 +3357,49 @@
         "mb_008",
         "mb_009",
         "mb_009"
-      ]
+      ],
+      "matchups": {
+        "strong_against": [
+          {
+            "deck_id": "starter_mono_water",
+            "win_rate": 62
+          },
+          {
+            "deck_id": "starter_ring_fellowship",
+            "win_rate": 62
+          },
+          {
+            "deck_id": "starter_mono_nature",
+            "win_rate": 56
+          }
+        ],
+        "weak_against": [
+          {
+            "deck_id": "starter_mono_fire",
+            "win_rate": 37
+          },
+          {
+            "deck_id": "starter_pokecritters",
+            "win_rate": 39
+          },
+          {
+            "deck_id": "starter_brickjago",
+            "win_rate": 43
+          }
+        ],
+        "vs": {
+          "starter_mono_water": 62,
+          "starter_ring_fellowship": 62,
+          "starter_mono_nature": 56,
+          "starter_mono_shadow": 55,
+          "starter_space_skirmish": 53,
+          "starter_dimension_c138": 48,
+          "starter_zeldo": 45,
+          "starter_brickjago": 43,
+          "starter_pokecritters": 39,
+          "starter_mono_fire": 37
+        }
+      }
     },
     {
       "id": "starter_ring_fellowship",
@@ -3350,7 +3434,49 @@
         "lr_008",
         "lr_009",
         "lr_009"
-      ]
+      ],
+      "matchups": {
+        "strong_against": [
+          {
+            "deck_id": "starter_brickjago",
+            "win_rate": 84
+          },
+          {
+            "deck_id": "starter_mono_nature",
+            "win_rate": 72
+          },
+          {
+            "deck_id": "starter_pokecritters",
+            "win_rate": 72
+          }
+        ],
+        "weak_against": [
+          {
+            "deck_id": "starter_mono_water",
+            "win_rate": 15
+          },
+          {
+            "deck_id": "starter_space_skirmish",
+            "win_rate": 30
+          },
+          {
+            "deck_id": "starter_plumber_kingdom",
+            "win_rate": 38
+          }
+        ],
+        "vs": {
+          "starter_brickjago": 84,
+          "starter_mono_nature": 72,
+          "starter_pokecritters": 72,
+          "starter_mono_fire": 63,
+          "starter_zeldo": 56,
+          "starter_dimension_c138": 50,
+          "starter_mono_shadow": 45,
+          "starter_plumber_kingdom": 38,
+          "starter_space_skirmish": 30,
+          "starter_mono_water": 15
+        }
+      }
     },
     {
       "id": "starter_zeldo",
@@ -3385,7 +3511,49 @@
         "zl_012",
         "zl_014",
         "zl_009"
-      ]
+      ],
+      "matchups": {
+        "strong_against": [
+          {
+            "deck_id": "starter_pokecritters",
+            "win_rate": 64
+          },
+          {
+            "deck_id": "starter_mono_nature",
+            "win_rate": 58
+          },
+          {
+            "deck_id": "starter_mono_shadow",
+            "win_rate": 58
+          }
+        ],
+        "weak_against": [
+          {
+            "deck_id": "starter_dimension_c138",
+            "win_rate": 31
+          },
+          {
+            "deck_id": "starter_mono_water",
+            "win_rate": 34
+          },
+          {
+            "deck_id": "starter_ring_fellowship",
+            "win_rate": 44
+          }
+        ],
+        "vs": {
+          "starter_pokecritters": 64,
+          "starter_mono_nature": 58,
+          "starter_mono_shadow": 58,
+          "starter_plumber_kingdom": 55,
+          "starter_brickjago": 54,
+          "starter_space_skirmish": 53,
+          "starter_mono_fire": 48,
+          "starter_ring_fellowship": 44,
+          "starter_mono_water": 34,
+          "starter_dimension_c138": 31
+        }
+      }
     },
     {
       "id": "starter_pokecritters",
@@ -3420,7 +3588,49 @@
         "pk_008",
         "pk_008",
         "pk_010"
-      ]
+      ],
+      "matchups": {
+        "strong_against": [
+          {
+            "deck_id": "starter_mono_fire",
+            "win_rate": 73
+          },
+          {
+            "deck_id": "starter_mono_water",
+            "win_rate": 64
+          },
+          {
+            "deck_id": "starter_mono_shadow",
+            "win_rate": 61
+          }
+        ],
+        "weak_against": [
+          {
+            "deck_id": "starter_mono_nature",
+            "win_rate": 21
+          },
+          {
+            "deck_id": "starter_ring_fellowship",
+            "win_rate": 28
+          },
+          {
+            "deck_id": "starter_zeldo",
+            "win_rate": 36
+          }
+        ],
+        "vs": {
+          "starter_mono_fire": 73,
+          "starter_mono_water": 64,
+          "starter_mono_shadow": 61,
+          "starter_plumber_kingdom": 61,
+          "starter_brickjago": 56,
+          "starter_dimension_c138": 53,
+          "starter_space_skirmish": 53,
+          "starter_zeldo": 36,
+          "starter_ring_fellowship": 28,
+          "starter_mono_nature": 21
+        }
+      }
     },
     {
       "id": "starter_brickjago",
@@ -3455,7 +3665,49 @@
         "nj_007",
         "nj_007",
         "nj_009"
-      ]
+      ],
+      "matchups": {
+        "strong_against": [
+          {
+            "deck_id": "starter_space_skirmish",
+            "win_rate": 76
+          },
+          {
+            "deck_id": "starter_mono_water",
+            "win_rate": 71
+          },
+          {
+            "deck_id": "starter_mono_fire",
+            "win_rate": 68
+          }
+        ],
+        "weak_against": [
+          {
+            "deck_id": "starter_mono_nature",
+            "win_rate": 15
+          },
+          {
+            "deck_id": "starter_ring_fellowship",
+            "win_rate": 16
+          },
+          {
+            "deck_id": "starter_pokecritters",
+            "win_rate": 44
+          }
+        ],
+        "vs": {
+          "starter_space_skirmish": 76,
+          "starter_mono_water": 71,
+          "starter_mono_fire": 68,
+          "starter_mono_shadow": 64,
+          "starter_plumber_kingdom": 57,
+          "starter_dimension_c138": 53,
+          "starter_zeldo": 46,
+          "starter_pokecritters": 44,
+          "starter_ring_fellowship": 16,
+          "starter_mono_nature": 15
+        }
+      }
     },
     {
       "id": "starter_dimension_c138",
@@ -3490,7 +3742,49 @@
         "rm_007",
         "rm_008",
         "rm_014"
-      ]
+      ],
+      "matchups": {
+        "strong_against": [
+          {
+            "deck_id": "starter_zeldo",
+            "win_rate": 69
+          },
+          {
+            "deck_id": "starter_mono_nature",
+            "win_rate": 57
+          },
+          {
+            "deck_id": "starter_plumber_kingdom",
+            "win_rate": 52
+          }
+        ],
+        "weak_against": [
+          {
+            "deck_id": "starter_space_skirmish",
+            "win_rate": 41
+          },
+          {
+            "deck_id": "starter_mono_shadow",
+            "win_rate": 42
+          },
+          {
+            "deck_id": "starter_mono_fire",
+            "win_rate": 43
+          }
+        ],
+        "vs": {
+          "starter_zeldo": 69,
+          "starter_mono_nature": 57,
+          "starter_plumber_kingdom": 52,
+          "starter_ring_fellowship": 50,
+          "starter_brickjago": 47,
+          "starter_pokecritters": 47,
+          "starter_mono_water": 45,
+          "starter_mono_fire": 43,
+          "starter_mono_shadow": 42,
+          "starter_space_skirmish": 41
+        }
+      }
     },
     {
       "id": "starter_mono_fire",
@@ -3525,7 +3819,49 @@
         "fire_007",
         "fire_008",
         "fire_008"
-      ]
+      ],
+      "matchups": {
+        "strong_against": [
+          {
+            "deck_id": "starter_mono_water",
+            "win_rate": 80
+          },
+          {
+            "deck_id": "starter_space_skirmish",
+            "win_rate": 72
+          },
+          {
+            "deck_id": "starter_plumber_kingdom",
+            "win_rate": 63
+          }
+        ],
+        "weak_against": [
+          {
+            "deck_id": "starter_mono_nature",
+            "win_rate": 17
+          },
+          {
+            "deck_id": "starter_pokecritters",
+            "win_rate": 27
+          },
+          {
+            "deck_id": "starter_brickjago",
+            "win_rate": 32
+          }
+        ],
+        "vs": {
+          "starter_mono_water": 80,
+          "starter_space_skirmish": 72,
+          "starter_plumber_kingdom": 63,
+          "starter_mono_shadow": 62,
+          "starter_dimension_c138": 57,
+          "starter_zeldo": 52,
+          "starter_ring_fellowship": 37,
+          "starter_brickjago": 32,
+          "starter_pokecritters": 27,
+          "starter_mono_nature": 17
+        }
+      }
     },
     {
       "id": "starter_mono_water",
@@ -3560,7 +3896,49 @@
         "water_012",
         "water_006",
         "water_006"
-      ]
+      ],
+      "matchups": {
+        "strong_against": [
+          {
+            "deck_id": "starter_ring_fellowship",
+            "win_rate": 85
+          },
+          {
+            "deck_id": "starter_mono_nature",
+            "win_rate": 83
+          },
+          {
+            "deck_id": "starter_zeldo",
+            "win_rate": 66
+          }
+        ],
+        "weak_against": [
+          {
+            "deck_id": "starter_mono_fire",
+            "win_rate": 20
+          },
+          {
+            "deck_id": "starter_mono_shadow",
+            "win_rate": 23
+          },
+          {
+            "deck_id": "starter_brickjago",
+            "win_rate": 29
+          }
+        ],
+        "vs": {
+          "starter_ring_fellowship": 85,
+          "starter_mono_nature": 83,
+          "starter_zeldo": 66,
+          "starter_space_skirmish": 57,
+          "starter_dimension_c138": 55,
+          "starter_plumber_kingdom": 38,
+          "starter_pokecritters": 36,
+          "starter_brickjago": 29,
+          "starter_mono_shadow": 23,
+          "starter_mono_fire": 20
+        }
+      }
     },
     {
       "id": "starter_mono_nature",
@@ -3595,7 +3973,49 @@
         "nature_002",
         "nature_002",
         "nature_004"
-      ]
+      ],
+      "matchups": {
+        "strong_against": [
+          {
+            "deck_id": "starter_brickjago",
+            "win_rate": 85
+          },
+          {
+            "deck_id": "starter_mono_fire",
+            "win_rate": 83
+          },
+          {
+            "deck_id": "starter_pokecritters",
+            "win_rate": 79
+          }
+        ],
+        "weak_against": [
+          {
+            "deck_id": "starter_mono_water",
+            "win_rate": 17
+          },
+          {
+            "deck_id": "starter_ring_fellowship",
+            "win_rate": 28
+          },
+          {
+            "deck_id": "starter_space_skirmish",
+            "win_rate": 30
+          }
+        ],
+        "vs": {
+          "starter_brickjago": 85,
+          "starter_mono_fire": 83,
+          "starter_pokecritters": 79,
+          "starter_mono_shadow": 77,
+          "starter_plumber_kingdom": 44,
+          "starter_dimension_c138": 43,
+          "starter_zeldo": 42,
+          "starter_space_skirmish": 30,
+          "starter_ring_fellowship": 28,
+          "starter_mono_water": 17
+        }
+      }
     },
     {
       "id": "starter_mono_shadow",
@@ -3630,7 +4050,49 @@
         "shadow_008",
         "shadow_007",
         "shadow_007"
-      ]
+      ],
+      "matchups": {
+        "strong_against": [
+          {
+            "deck_id": "starter_mono_water",
+            "win_rate": 77
+          },
+          {
+            "deck_id": "starter_space_skirmish",
+            "win_rate": 74
+          },
+          {
+            "deck_id": "starter_dimension_c138",
+            "win_rate": 58
+          }
+        ],
+        "weak_against": [
+          {
+            "deck_id": "starter_mono_nature",
+            "win_rate": 23
+          },
+          {
+            "deck_id": "starter_brickjago",
+            "win_rate": 36
+          },
+          {
+            "deck_id": "starter_mono_fire",
+            "win_rate": 38
+          }
+        ],
+        "vs": {
+          "starter_mono_water": 77,
+          "starter_space_skirmish": 74,
+          "starter_dimension_c138": 58,
+          "starter_ring_fellowship": 55,
+          "starter_plumber_kingdom": 45,
+          "starter_zeldo": 42,
+          "starter_pokecritters": 39,
+          "starter_mono_fire": 38,
+          "starter_brickjago": 36,
+          "starter_mono_nature": 23
+        }
+      }
     }
   ]
 }

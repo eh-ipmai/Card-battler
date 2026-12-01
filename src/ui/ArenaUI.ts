@@ -1483,10 +1483,13 @@ export class ArenaUI {
     const tookDamage = mage.hp < prevHp;
     const lowHp = mage.hp <= 6;
 
-    const manaPips = Array.from({ length: Math.max(mage.max_mana, 1) }, (_, idx) => {
-      const filled = idx < mage.current_mana;
-      return `<span class="mana-pip ${filled ? 'filled' : ''}" style="--pip-idx: ${idx};"></span>`;
-    }).join('');
+    const manaPips = Array.from(
+      { length: Math.max(mage.max_mana, mage.current_mana, 1) },
+      (_, idx) => {
+        const filled = idx < mage.current_mana;
+        return `<span class="mana-pip ${filled ? 'filled' : ''}" style="--pip-idx: ${idx};"></span>`;
+      }
+    ).join('');
 
     const relicMarkup = mage.relic
       ? `

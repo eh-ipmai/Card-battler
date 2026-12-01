@@ -177,6 +177,115 @@ export class SetupScreen {
     return this.decks.find((d) => d.id === id) ?? this.decks[0];
   }
 
+  private getShortDeckName(id: string): string {
+    const deck = this.decks.find((d) => d.id === id);
+    if (!deck) return id;
+    return deck.name.split(':')[0].trim();
+  }
+
+  private getHeadToHeadRate(deck: StarterDeckDefinition, opponentDeckId: string | null): number | null {
+    if (!opponentDeckId || opponentDeckId === 'random') return null;
+    if (deck.id === opponentDeckId) return 50;
+    const rate = deck.matchups?.vs?.[opponentDeckId];
+    return typeof rate === 'number' ? rate : null;
+  }
+
+  private renderMatchupScout(
+    deck: StarterDeckDefinition,
+    opponentDeckId: string | null
+  ): string {
+    const matchups = deck.matchups;
+    if (!matchups) return '';
+
+    const renderPills = (
+      entries: { deck_id: string; win_rate: number }[],
+      kind: 'strong' | 'weak'
+    ) =>
+      entries
+        .map((entry) => {
+          const oppName = this.getShortDeckName(entry.deck_id);
+          const isCurrentOpp = opponentDeckId === entry.deck_id;
+          return `
+            <span
+              class="matchup-pill matchup-${kind} ${isCurrentOpp ? 'matchup-is-opponent' : ''}"
+              title="Simulated ${entry.win_rate}% win rate vs ${escapeHtml(oppName)}"
+            >
+              <span class="matchup-opp-name">${escapeHtml(oppName)}</span>
+              <span class="matchup-pct">${entry.win_rate}%</span>
+            </span>
+          `;
+        })
+        .join('');
+
+    return `
+      <div class="matchup-scout" aria-label="Deck Matchup Scout">
+        <div class="matchup-row">
+          <span class="matchup-row-label matchup-label-strong">▲ Strong vs</span>
+          <div class="matchup-pills">${renderPills(matchups.strong_against, 'strong')}</div>
+        </div>
+        <div class="matchup-row">
+          <span class="matchup-row-label matchup-label-weak">▼ Weak vs</span>
+          <div class="matchup-pills">${renderPills(matchups.weak_against, 'weak')}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  private renderHeadToHeadBanner(): string {
+    if (this.config.p2DeckId === 'random') {
+      return `
+        <div class="px-panel matchup-forecast-bar is-even">
+          <span class="forecast-label">🎲 MYSTERY MATCHUP</span>
+          <span class="forecast-summary">
+            Rival deck is hidden until battle starts — check your Strong/Weak matchups above!
+          </span>
+        </div>
+      `;
+    }
+
+    const p1Deck = this.getDeckById(this.config.p1DeckId);
+    const p2Deck = this.getDeckById(this.config.p2DeckId);
+    const p1Name = this.getShortDeckName(p1Deck.id);
+    const p2Name = this.getShortDeckName(p2Deck.id);
+    const p1Rate = this.getHeadToHeadRate(p1Deck, p2Deck.id) ?? 50;
+    const p2Rate = 100 - p1Rate;
+
+    const isMirror = p1Deck.id === p2Deck.id;
+    const tierClass = isMirror
+      ? 'is-even'
+      : p1Rate >= 58
+        ? 'is-favorable'
+        : p1Rate <= 42
+          ? 'is-underdog'
+          : 'is-even';
+
+    const verdict = isMirror
+      ? '⚔ Mirror Match (50 / 50)'
+      : p1Rate >= 65
+        ? '▲ Strong Advantage for Player 1'
+        : p1Rate >= 58
+          ? '▲ Favorable for Player 1'
+          : p1Rate <= 35
+            ? '▼ Tough Counter-Matchup for Player 1'
+            : p1Rate <= 42
+              ? '▼ Underdog Matchup for Player 1'
+              : '⚖ Evenly Matched Duel';
+
+    return `
+      <div class="px-panel matchup-forecast-bar ${tierClass}" aria-label="Head-to-Head Matchup Forecast">
+        <div class="forecast-head">
+          <span class="forecast-side forecast-p1">${escapeHtml(p1Name)} <strong>${p1Rate}%</strong></span>
+          <span class="forecast-verdict">${verdict}</span>
+          <span class="forecast-side forecast-p2"><strong>${p2Rate}%</strong> ${escapeHtml(p2Name)}</span>
+        </div>
+        <div class="forecast-meter" aria-hidden="true">
+          <div class="forecast-meter-p1" style="width: ${p1Rate}%"></div>
+          <div class="forecast-meter-p2" style="width: ${p2Rate}%"></div>
+        </div>
+      </div>
+    `;
+  }
+
   private handleInput(event: Event): void {
     const input = event.target as HTMLInputElement | null;
     if (!input) return;
@@ -383,6 +492,7 @@ export class SetupScreen {
   private renderMagePulldown(
     who: 'p1' | 'p2',
     selectedDeckId: string,
+    opponentDeckId: string | null,
     allowRandom: boolean
   ): string {
     const isOpen = this.openDropdown === who;
@@ -447,6 +557,17 @@ export class SetupScreen {
                 ${this.decks
                   .map((deck) => {
                     const active = !isRandom && selectedDeckId === deck.id;
+                    const h2h = this.getHeadToHeadRate(deck, opponentDeckId);
+                    const h2hBadge =
+                      h2h === null
+                        ? ''
+                        : deck.id === opponentDeckId
+                          ? `<span class="option-matchup-pill tier-even" title="Mirror matchup">⚔ 50%</span>`
+                          : h2h >= 58
+                            ? `<span class="option-matchup-pill tier-strong" title="Strong vs opponent (${h2h}%)">▲ ${h2h}%</span>`
+                            : h2h <= 42
+                              ? `<span class="option-matchup-pill tier-weak" title="Weak vs opponent (${h2h}%)">▼ ${h2h}%</span>`
+                              : `<span class="option-matchup-pill tier-even" title="Even vs opponent (${h2h}%)">≈ ${h2h}%</span>`;
                     return `
                       <button
                         type="button"
@@ -460,7 +581,10 @@ export class SetupScreen {
                           <span class="mage-option-check">${active ? '✦' : ''}</span>
                           <span class="mage-option-name">${escapeHtml(deck.mage_name)}</span>
                         </span>
-                        <span class="deck-color-pill color-${deck.faction}">${FACTION_COLOR_LABEL[deck.faction]}</span>
+                        <span class="mage-option-pills">
+                          ${h2hBadge}
+                          <span class="deck-color-pill color-${deck.faction}">${FACTION_COLOR_LABEL[deck.faction]}</span>
+                        </span>
                       </button>
                     `;
                   })
@@ -473,7 +597,11 @@ export class SetupScreen {
     `;
   }
 
-  private renderSelectedMageShowcase(selectedDeckId: string, allowRandom: boolean): string {
+  private renderSelectedMageShowcase(
+    selectedDeckId: string,
+    opponentDeckId: string | null,
+    allowRandom: boolean
+  ): string {
     if (allowRandom && selectedDeckId === 'random') {
       return `
         <div class="mage-showcase deck-option-card random-deck-card is-selected">
@@ -525,6 +653,15 @@ export class SetupScreen {
           <span class="showcase-stat-pill">★ ${stats.relics} Relics</span>
           <span class="showcase-stat-pill">💧 Avg ${stats.avgMana} MP</span>
         </div>
+
+        ${
+          deck.matchups
+            ? `
+              <div class="showcase-subhead">Matchup Scout (Simulated Win Rates)</div>
+              ${this.renderMatchupScout(deck, opponentDeckId)}
+            `
+            : ''
+        }
 
         <div class="showcase-subhead">Signature Cards</div>
         ${this.renderDeckPreviewStrip(deck)}
@@ -578,6 +715,7 @@ export class SetupScreen {
             </div>
             <button type="button" class="px-btn" data-setup-action="close-inspect">✕ Close</button>
           </div>
+          ${this.renderMatchupScout(deck, null)}
           <div class="inspect-card-list">
             ${entries
               .map(
@@ -693,8 +831,8 @@ export class SetupScreen {
                 />
               </label>
             </div>
-            ${this.renderMagePulldown('p1', this.config.p1DeckId, false)}
-            ${this.renderSelectedMageShowcase(this.config.p1DeckId, false)}
+            ${this.renderMagePulldown('p1', this.config.p1DeckId, this.config.p2DeckId, false)}
+            ${this.renderSelectedMageShowcase(this.config.p1DeckId, this.config.p2DeckId, false)}
           </section>
 
           <section class="px-panel setup-column ${this.openDropdown === 'p2' ? 'has-open-pulldown' : ''}">
@@ -711,10 +849,12 @@ export class SetupScreen {
                 />
               </label>
             </div>
-            ${this.renderMagePulldown('p2', this.config.p2DeckId, true)}
-            ${this.renderSelectedMageShowcase(this.config.p2DeckId, true)}
+            ${this.renderMagePulldown('p2', this.config.p2DeckId, this.config.p1DeckId, true)}
+            ${this.renderSelectedMageShowcase(this.config.p2DeckId, this.config.p1DeckId, true)}
           </section>
         </div>
+
+        ${this.renderHeadToHeadBanner()}
 
         <footer class="setup-launch-bar">
           <button type="button" class="px-btn px-btn-end setup-launch-btn" data-setup-action="start-match">

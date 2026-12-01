@@ -18,12 +18,19 @@ import { pathToFileURL } from 'node:url';
 const ROOT = path.resolve(import.meta.dirname, '..');
 
 function parseArgs(argv) {
-  const opts = { games: 30, difficulty: 'ruthless', seed: 1337, json: false };
+  const opts = {
+    games: 30,
+    difficulty: 'ruthless',
+    seed: 1337,
+    json: false,
+    writeMatchups: false,
+  };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--games' && argv[i + 1]) opts.games = Number(argv[++i]);
     else if (argv[i] === '--difficulty' && argv[i + 1]) opts.difficulty = argv[++i];
     else if (argv[i] === '--seed' && argv[i + 1]) opts.seed = Number(argv[++i]);
     else if (argv[i] === '--json') opts.json = true;
+    else if (argv[i] === '--write-matchups') opts.writeMatchups = true;
   }
   return opts;
 }
@@ -420,6 +427,36 @@ async function main() {
     const rateB = 100 - rateA;
     perDeckMatchups.get(m.a).push({ opp: m.b, rate: rateA });
     perDeckMatchups.get(m.b).push({ opp: m.a, rate: rateB });
+  }
+
+  if (opts.writeMatchups) {
+    const cardsPath = path.join(ROOT, 'src/data/cards.json');
+    const raw = JSON.parse(fs.readFileSync(cardsPath, 'utf8'));
+    for (const d of raw.starter_decks) {
+      const list = [...(perDeckMatchups.get(d.id) || [])].sort(
+        (a, b) => b.rate - a.rate || a.opp.localeCompare(b.opp)
+      );
+      const vs = {};
+      for (const entry of list) {
+        vs[entry.opp] = Math.round(entry.rate);
+      }
+      d.matchups = {
+        strong_against: list.slice(0, 3).map((e) => ({
+          deck_id: e.opp,
+          win_rate: Math.round(e.rate),
+        })),
+        weak_against: [...list]
+          .reverse()
+          .slice(0, 3)
+          .map((e) => ({
+            deck_id: e.opp,
+            win_rate: Math.round(e.rate),
+          })),
+        vs,
+      };
+    }
+    fs.writeFileSync(cardsPath, JSON.stringify(raw, null, 2) + '\n');
+    console.log(`Updated matchups metadata for ${raw.starter_decks.length} decks in src/data/cards.json`);
   }
 
   if (opts.json) {

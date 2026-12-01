@@ -105,6 +105,12 @@ describe('cards.json dataset and starter decks', () => {
         counts.set(id, next);
       }
       expect(fs.existsSync(path.resolve('public', deck.avatar_asset))).toBe(true);
+      expect(deck.matchups).toBeDefined();
+      expect(deck.matchups?.strong_against.length).toBe(3);
+      expect(deck.matchups?.weak_against.length).toBe(3);
+      expect(Object.keys(deck.matchups?.vs ?? {}).length).toBe(
+        dataset.starter_decks.length - 1
+      );
     }
 
     for (const card of dataset.cards) {
@@ -195,7 +201,7 @@ describe('cards.json dataset and starter decks', () => {
 });
 
 describe('GameEngine — Starting conditions, Mana curve, Hand cap & Fatigue', () => {
-  it('deals 3 opening cards to P1 (+1 Turn 1 draw = 4) and 4 opening cards to P2, with 1/1 Mana on each first turn', () => {
+  it('deals 3 opening cards to P1 (20 HP, 1/1 Mana) and 4 to P2 with Second-Player Surge (22 HP, 2/1 Mana on Turn 2, 2/2 on Turn 4)', () => {
     const filler = Array.from({ length: 15 }, (_, i) =>
       makeCard({ id: `c_${i}` })
     );
@@ -203,7 +209,9 @@ describe('GameEngine — Starting conditions, Mana curve, Hand cap & Fatigue', (
     const state = engine.getState();
 
     expect(state.players.p1.hp).toBe(20);
-    expect(state.players.p2.hp).toBe(20);
+    expect(state.players.p1.max_hp).toBe(20);
+    expect(state.players.p2.hp).toBe(22);
+    expect(state.players.p2.max_hp).toBe(22);
     expect(state.players.p1.hand.length).toBe(4);
     expect(state.players.p2.hand.length).toBe(4);
     expect(state.players.p1.current_mana).toBe(1);
@@ -213,8 +221,15 @@ describe('GameEngine — Starting conditions, Mana curve, Hand cap & Fatigue', (
     engine.endTurn();
     expect(engine.getState().active_player).toBe('p2');
     expect(engine.getPlayer('p2').hand.length).toBe(5);
-    expect(engine.getPlayer('p2').current_mana).toBe(1);
+    expect(engine.getPlayer('p2').current_mana).toBe(2);
     expect(engine.getPlayer('p2').max_mana).toBe(1);
+
+    // Next P2 turn (Turn 4) returns to standard mana progression (2/2)
+    engine.endTurn();
+    engine.endTurn();
+    expect(engine.getState().active_player).toBe('p2');
+    expect(engine.getPlayer('p2').current_mana).toBe(2);
+    expect(engine.getPlayer('p2').max_mana).toBe(2);
   });
 
   it('caps Max Mana at 10, discards draws over hand size 7, and escalates fatigue on empty deck', () => {
@@ -279,11 +294,11 @@ describe('GameEngine — Strict Turn Phase Enforcement', () => {
     // Playing cards rejected during Combat Phase
     expect(engine.playCard(0, 1).ok).toBe(false);
 
-    // Haste attack succeeds in Combat Phase
+    // Haste attack succeeds in Combat Phase (22 -> 20)
     expect(
       engine.declareAttack(0, { kind: 'mage', player_id: 'p2' }).ok
     ).toBe(true);
-    expect(engine.getPlayer('p2').hp).toBe(18);
+    expect(engine.getPlayer('p2').hp).toBe(20);
   });
 });
 
@@ -323,7 +338,7 @@ describe('GameEngine — Approved v1 Keywords (Haste, Guard, Ranged, Pierce)', (
     expect(
       engine.declareAttack(1, { kind: 'mage', player_id: 'p2' }).ok
     ).toBe(true);
-    expect(engine.getPlayer('p2').hp).toBe(16);
+    expect(engine.getPlayer('p2').hp).toBe(18);
   });
 
   it('Guard forces attackers to target Guard units before non-Guard units or the Mage', () => {
@@ -373,11 +388,11 @@ describe('GameEngine — Approved v1 Keywords (Haste, Guard, Ranged, Pierce)', (
     ).toBe(true);
     expect(engine.getPlayer('p2').arena[0]).toBeNull();
 
-    // Now that Guard is gone, second striker can hit P2 Mage directly!
+    // Now that Guard is gone, second striker can hit P2 Mage directly! (22 -> 19)
     expect(
       engine.declareAttack(1, { kind: 'mage', player_id: 'p2' }).ok
     ).toBe(true);
-    expect(engine.getPlayer('p2').hp).toBe(17);
+    expect(engine.getPlayer('p2').hp).toBe(19);
   });
 
   it('Ranged deals full attack damage while taking 0 counter-damage', () => {
@@ -453,9 +468,9 @@ describe('GameEngine — Approved v1 Keywords (Haste, Guard, Ranged, Pierce)', (
       }).ok
     ).toBe(true);
 
-    // Chump destroyed; 6 - 2 = 4 overflow Pierce damage hits P2 Mage (20 -> 16)
+    // Chump destroyed; 6 - 2 = 4 overflow Pierce damage hits P2 Mage (22 -> 18)
     expect(engine.getPlayer('p2').arena[0]).toBeNull();
-    expect(engine.getPlayer('p2').hp).toBe(16);
+    expect(engine.getPlayer('p2').hp).toBe(18);
     // Rhino took 1 counter-damage from chump (4 -> 3)
     expect(engine.getPlayer('p1').arena[0]?.current_health).toBe(3);
   });
@@ -503,16 +518,16 @@ describe('GameEngine — Mage Relic Slot, Triggers, Spells, Temp Buffs & EventBu
     engine.endTurn();
     engine.endTurn();
 
-    // P1 replaces Cursed Idol with Ember Crown -> triggers Cursed Idol's onDestroy (3 dmg)
+    // P1 replaces Cursed Idol with Ember Crown -> triggers Cursed Idol's onDestroy (3 dmg: 22 -> 19)
     expect(engine.playCard(0).ok).toBe(true);
     expect(engine.getPlayer('p1').relic?.card.id).toBe('ember_crown');
     expect(destroyedEvents.length).toBe(1);
-    expect(engine.getPlayer('p2').hp).toBe(17);
+    expect(engine.getPlayer('p2').hp).toBe(19);
 
-    // Next P1 turn -> Ember Crown startOfTurn deals 2 more damage (17 -> 15)
+    // Next P1 turn -> Ember Crown startOfTurn deals 2 more damage (19 -> 17)
     engine.endTurn();
     engine.endTurn();
-    expect(engine.getPlayer('p2').hp).toBe(15);
+    expect(engine.getPlayer('p2').hp).toBe(17);
   });
 
   it('mutates state before emitting EventBus events and cleans up temporary buffs at End Phase', () => {
@@ -542,7 +557,7 @@ describe('GameEngine — Mage Relic Slot, Triggers, Spells, Temp Buffs & EventBu
 
     bus.on('ON_DAMAGE_DEALT', ({ target_id }) => {
       if (target_id === 'mage_p2') {
-        observedDamageAlreadyApplied = engine.getPlayer('p2').hp === 16;
+        observedDamageAlreadyApplied = engine.getPlayer('p2').hp === 18;
       }
     });
 

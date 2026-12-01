@@ -61,7 +61,7 @@ describe('AiOpponent — Tactical Decision Engine', () => {
     }
 
     expect(engine.getState().active_player).toBe('p1');
-    expect(engine.getPlayer('p1').hp).toBe(18); // AI summoned Haste bot & struck for 2!
+    expect(engine.getPlayer('p1').hp).toBe(16); // AI used 2/1 Second-Player Surge Mana to summon two Haste bots & strike for 4!
     expect(
       engine.getPlayer('p2').arena.some((c) => c !== null)
     ).toBe(true);

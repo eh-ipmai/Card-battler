@@ -13,6 +13,8 @@ import {
 } from './types';
 
 export const MAX_MAGE_HP = 20;
+export const P2_STARTING_HP_BONUS = 2;
+export const P2_FIRST_TURN_BONUS_MANA = 1;
 export const MAX_MANA_CAP = 10;
 export const MAX_HAND_SIZE = 7;
 export const ARENA_SLOT_COUNT = 5;
@@ -652,7 +654,11 @@ export class GameEngine {
     // START Phase
     this.state.phase = 'START';
     activePlayer.max_mana = Math.min(MAX_MANA_CAP, activePlayer.max_mana + 1);
-    activePlayer.current_mana = activePlayer.max_mana;
+    const isP2OpeningTurn =
+      activeId === 'p2' && this.state.turn_number === 2;
+    activePlayer.current_mana =
+      activePlayer.max_mana +
+      (isP2OpeningTurn ? P2_FIRST_TURN_BONUS_MANA : 0);
 
     for (const creature of activePlayer.arena) {
       if (creature) {
@@ -662,7 +668,7 @@ export class GameEngine {
     }
 
     this.logAction(
-      `--- Turn ${this.state.turn_number}: ${activePlayer.mage_name} (${activePlayer.current_mana}/${activePlayer.max_mana} Mana) ---`
+      `--- Turn ${this.state.turn_number}: ${activePlayer.mage_name} (${activePlayer.current_mana}/${activePlayer.max_mana} Mana${isP2OpeningTurn ? ' · +1 Second-Player Surge' : ''}) ---`
     );
     this.events.emit('ON_TURN_CHANGE', {
       active_player: activeId,
@@ -1025,11 +1031,13 @@ export class GameEngine {
     config: PlayerConfig,
     deck: CardInstance[]
   ): MageEntity {
+    const startingHp =
+      MAX_MAGE_HP + (playerId === 'p2' ? P2_STARTING_HP_BONUS : 0);
     return {
       player_id: playerId,
       mage_name: config.mage_name,
-      hp: MAX_MAGE_HP,
-      max_hp: MAX_MAGE_HP,
+      hp: startingHp,
+      max_hp: startingHp,
       current_mana: 0,
       max_mana: 0,
       avatar_asset: config.avatar_asset,

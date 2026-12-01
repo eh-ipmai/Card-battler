@@ -112,6 +112,17 @@ export type CardPlayTarget =
   | { kind: 'creature'; player_id: PlayerId; slot_index: number }
   | { kind: 'mage'; player_id: PlayerId };
 
+export interface DeckMatchupEntry {
+  deck_id: string;
+  win_rate: number;
+}
+
+export interface DeckMatchups {
+  strong_against: DeckMatchupEntry[];
+  weak_against: DeckMatchupEntry[];
+  vs: Record<string, number | undefined>;
+}
+
 export interface StarterDeckDefinition {
   id: string;
   name: string;
@@ -121,6 +132,7 @@ export interface StarterDeckDefinition {
   tagline?: string;
   badge?: string;
   card_ids: string[];
+  matchups?: DeckMatchups;
 }
 
 export interface CardsDataset {
