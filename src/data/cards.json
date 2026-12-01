@@ -2337,9 +2337,1010 @@
       "art_asset": "assets/cards/zl_014.jpg",
       "animation_cue": "pixel_crown_spark",
       "flavor_text": "Three shiny golden triangles of Power, Courage, and Slightly Better Mana."
+    },
+    {
+      "id": "sw_001",
+      "name": "Bucket-Helm Trooper",
+      "type": "Creature",
+      "faction": "Shadow",
+      "mana_cost": 1,
+      "attack": 2,
+      "health": 1,
+      "keywords": [
+        "Ranged"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/sw_001.png",
+      "sprite_sheet": "assets/sprites/sw_001_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_shadow_bolt",
+      "flavor_text": "Fires wildly in every direction except the intended target."
+    },
+    {
+      "id": "sw_002",
+      "name": "Trash-Can Astromech",
+      "type": "Creature",
+      "faction": "Shadow",
+      "mana_cost": 1,
+      "attack": 1,
+      "health": 2,
+      "keywords": [],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "draw",
+        "target": "self",
+        "value": 1
+      },
+      "art_asset": "assets/cards/sw_002.png",
+      "sprite_sheet": "assets/sprites/sw_002_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_radar_ping",
+      "flavor_text": "Beeps censored profanities that somehow unlock every blast door."
+    },
+    {
+      "id": "sw_003",
+      "name": "Fuzzball Co-Pilot",
+      "type": "Creature",
+      "faction": "Shadow",
+      "mana_cost": 2,
+      "attack": 2,
+      "health": 4,
+      "keywords": [
+        "Guard"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/sw_003.png",
+      "sprite_sheet": "assets/sprites/sw_003_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_shield_clang",
+      "flavor_text": "Seven feet of angry shag carpet who insists on winning board games."
+    },
+    {
+      "id": "sw_004",
+      "name": "Scoundrel Smuggler",
+      "type": "Creature",
+      "faction": "Shadow",
+      "mana_cost": 2,
+      "attack": 3,
+      "health": 2,
+      "keywords": [
+        "Haste"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/sw_004.png",
+      "sprite_sheet": "assets/sprites/sw_004_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_shadow_slash",
+      "flavor_text": "Always shoots first, regardless of later special-edition edits."
+    },
+    {
+      "id": "sw_005",
+      "name": "Swamp Frog Master",
+      "type": "Creature",
+      "faction": "Shadow",
+      "mana_cost": 3,
+      "attack": 2,
+      "health": 3,
+      "keywords": [],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 2
+      },
+      "art_asset": "assets/cards/sw_005.png",
+      "sprite_sheet": "assets/sprites/sw_005_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_emerald_glow",
+      "flavor_text": "Backwards he speaks, yet whack your shins with his cane he will."
+    },
+    {
+      "id": "sw_006",
+      "name": "Laser-Sword Farmboy",
+      "type": "Creature",
+      "faction": "Shadow",
+      "mana_cost": 3,
+      "attack": 4,
+      "health": 3,
+      "keywords": [
+        "Pierce"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/sw_006.png",
+      "sprite_sheet": "assets/sprites/sw_006_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_shadow_slash",
+      "flavor_text": "Swings a glowing plasma flashlight with reckless moisture-farmer optimism."
+    },
+    {
+      "id": "sw_007",
+      "name": "Jetpack Bounty Dude",
+      "type": "Creature",
+      "faction": "Shadow",
+      "mana_cost": 4,
+      "attack": 4,
+      "health": 3,
+      "keywords": [
+        "Ranged"
+      ],
+      "trigger": "onDestroy",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 2
+      },
+      "art_asset": "assets/cards/sw_007.png",
+      "sprite_sheet": "assets/sprites/sw_007_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_shadow_bolt",
+      "flavor_text": "Looks effortlessly cool until someone accidentally pokes his jetpack."
+    },
+    {
+      "id": "sw_008",
+      "name": "Dark Asthma Lord",
+      "type": "Creature",
+      "faction": "Shadow",
+      "mana_cost": 5,
+      "attack": 5,
+      "health": 5,
+      "keywords": [
+        "Pierce",
+        "Guard"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/sw_008.png",
+      "sprite_sheet": "assets/sprites/sw_008_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_shadow_slash",
+      "flavor_text": "Heavy mechanical wheezing echoes down the hallway long before he arrives."
+    },
+    {
+      "id": "sw_009",
+      "name": "Wrinkle-Emperor Zap",
+      "type": "Creature",
+      "faction": "Shadow",
+      "mana_cost": 6,
+      "attack": 6,
+      "health": 5,
+      "keywords": [],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 3
+      },
+      "art_asset": "assets/cards/sw_009.png",
+      "sprite_sheet": "assets/sprites/sw_009_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_crown_spark",
+      "flavor_text": "Cackles maniacally about unlimited amperage from his dark swivel chair."
+    },
+    {
+      "id": "sw_010",
+      "name": "Glow-Stick Overdrive",
+      "type": "Spell",
+      "faction": "Shadow",
+      "mana_cost": 1,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "buff_atk",
+        "target": "friendly_creature",
+        "value": 3
+      },
+      "art_asset": "assets/cards/sw_010.png",
+      "animation_cue": "pixel_gear_surge",
+      "flavor_text": "Turns a neon plastic tube into an OSHA-violating plasma broadsword."
+    },
+    {
+      "id": "sw_011",
+      "name": "Mind-Pinch Squeeze",
+      "type": "Spell",
+      "faction": "Shadow",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "single_enemy",
+        "value": 3
+      },
+      "art_asset": "assets/cards/sw_011.png",
+      "animation_cue": "pixel_shadow_bolt",
+      "flavor_text": "Finds your rival's lack of arena blockers deeply disturbing."
+    },
+    {
+      "id": "sw_012",
+      "name": "Moon-Base Superlaser",
+      "type": "Spell",
+      "faction": "Shadow",
+      "mana_cost": 4,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "all_enemies",
+        "value": 3
+      },
+      "art_asset": "assets/cards/sw_012.png",
+      "animation_cue": "pixel_shadow_bolt",
+      "flavor_text": "Definitely not a moon. Just one teeny exhaust port away from perfection."
+    },
+    {
+      "id": "sw_013",
+      "name": "Hologram Distress Call",
+      "type": "Relic",
+      "faction": "Shadow",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 2
+      },
+      "art_asset": "assets/cards/sw_013.png",
+      "animation_cue": "pixel_radar_ping",
+      "flavor_text": "Flickers helpfully in blue static to patch up your Mage every turn."
+    },
+    {
+      "id": "sw_014",
+      "name": "Suspiciously Round Moon",
+      "type": "Relic",
+      "faction": "Shadow",
+      "mana_cost": 3,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
+      },
+      "art_asset": "assets/cards/sw_014.png",
+      "animation_cue": "pixel_crown_spark",
+      "flavor_text": "Orbits menacingly above the arena, pinging the rival Mage for 1 each turn."
+    },
+    {
+      "id": "mb_001",
+      "name": "Grumpy Walking Shroom",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 1,
+      "attack": 2,
+      "health": 1,
+      "keywords": [
+        "Haste"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/mb_001.png",
+      "sprite_sheet": "assets/sprites/mb_001_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_flame_dash",
+      "flavor_text": "Waddles straight into danger with zero arms and boundless spite."
+    },
+    {
+      "id": "mb_002",
+      "name": "Green-Cap Nervous Bro",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 1,
+      "attack": 1,
+      "health": 3,
+      "keywords": [
+        "Guard"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/mb_002.png",
+      "sprite_sheet": "assets/sprites/mb_002_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_shield_clang",
+      "flavor_text": "Trembles nonstop, yet somehow jumps higher than his famous sibling."
+    },
+    {
+      "id": "mb_003",
+      "name": "Helmet Shell-Turtle",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 2,
+      "attack": 2,
+      "health": 3,
+      "keywords": [],
+      "trigger": "onDestroy",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 2
+      },
+      "art_asset": "assets/cards/mb_003.png",
+      "sprite_sheet": "assets/sprites/mb_003_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_fireball_burst",
+      "flavor_text": "Kick its shell once and watch it ricochet straight into the rival Mage."
+    },
+    {
+      "id": "mb_004",
+      "name": "Tongue-Flick Green Dino",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 2,
+      "attack": 2,
+      "health": 2,
+      "keywords": [],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "draw",
+        "target": "self",
+        "value": 1
+      },
+      "art_asset": "assets/cards/mb_004.png",
+      "sprite_sheet": "assets/sprites/mb_004_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_level_up",
+      "flavor_text": "Eats literally anything on the board and lays a suspiciously speckled egg."
+    },
+    {
+      "id": "mb_005",
+      "name": "Chomp-Pipe Flesh-Plant",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 3,
+      "attack": 3,
+      "health": 3,
+      "keywords": [
+        "Ranged"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/mb_005.png",
+      "sprite_sheet": "assets/sprites/mb_005_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_fire_arrow",
+      "flavor_text": "Pops out of shiny green plumbing pipes to spit blistering fireballs."
+    },
+    {
+      "id": "mb_006",
+      "name": "Parasol Monarch Peach-y",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 3,
+      "attack": 2,
+      "health": 4,
+      "keywords": [],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 3
+      },
+      "art_asset": "assets/cards/mb_006.png",
+      "sprite_sheet": "assets/sprites/mb_006_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_leaf_heal",
+      "flavor_text": "Floats gracefully into battle—and miraculously didn't get kidnapped today."
+    },
+    {
+      "id": "mb_007",
+      "name": "Chained Barking Iron-Ball",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 4,
+      "attack": 5,
+      "health": 3,
+      "keywords": [
+        "Haste",
+        "Pierce"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/mb_007.png",
+      "sprite_sheet": "assets/sprites/mb_007_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_lava_charge",
+      "flavor_text": "Strains furiously against a tiny wooden stake until something snaps."
+    },
+    {
+      "id": "mb_008",
+      "name": "Spiky Lava Turtle-King",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 5,
+      "attack": 6,
+      "health": 5,
+      "keywords": [
+        "Pierce"
+      ],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 2
+      },
+      "art_asset": "assets/cards/mb_008.png",
+      "sprite_sheet": "assets/sprites/mb_008_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_crown_spark",
+      "flavor_text": "Spikes, lava moat, and an inexplicably large eight-castle real estate portfolio."
+    },
+    {
+      "id": "mb_009",
+      "name": "Rainbow Star Plumber",
+      "type": "Creature",
+      "faction": "Fire",
+      "mana_cost": 6,
+      "attack": 7,
+      "health": 5,
+      "keywords": [
+        "Haste",
+        "Pierce"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/mb_009.png",
+      "sprite_sheet": "assets/sprites/mb_009_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_level_up",
+      "flavor_text": "Flashing neon colors while frantic sped-up chiptune music blasts nearby."
+    },
+    {
+      "id": "mb_010",
+      "name": "Mega Growth Toadstool",
+      "type": "Spell",
+      "faction": "Fire",
+      "mana_cost": 1,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "buff_hp",
+        "target": "friendly_creature",
+        "value": 3
+      },
+      "art_asset": "assets/cards/mb_010.png",
+      "animation_cue": "pixel_level_up",
+      "flavor_text": "Plays a classic power-up chime and doubles your fighter's waistline."
+    },
+    {
+      "id": "mb_011",
+      "name": "Spicy Fire-Blossom",
+      "type": "Spell",
+      "faction": "Fire",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "single_enemy",
+        "value": 3
+      },
+      "art_asset": "assets/cards/mb_011.png",
+      "animation_cue": "pixel_fireball_burst",
+      "flavor_text": "Turns overalls bright white and lets you lob bouncing fireballs at foes."
+    },
+    {
+      "id": "mb_012",
+      "name": "Blue Spiky Wing-Shell",
+      "type": "Spell",
+      "faction": "Fire",
+      "mana_cost": 4,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "all_enemies",
+        "value": 3
+      },
+      "art_asset": "assets/cards/mb_012.png",
+      "animation_cue": "pixel_fireball_burst",
+      "flavor_text": "Ruins lifelong friendships across every lane on lap three."
+    },
+    {
+      "id": "mb_013",
+      "name": "Green Extra-Life Shroom",
+      "type": "Relic",
+      "faction": "Fire",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 2
+      },
+      "art_asset": "assets/cards/mb_013.png",
+      "animation_cue": "pixel_emerald_glow",
+      "flavor_text": "Emits a cheerful jingle and tops off your health every single turn."
+    },
+    {
+      "id": "mb_014",
+      "name": "Question-Mark Brick Block",
+      "type": "Relic",
+      "faction": "Fire",
+      "mana_cost": 3,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
+      },
+      "art_asset": "assets/cards/mb_014.png",
+      "animation_cue": "pixel_crown_spark",
+      "flavor_text": "Headbutt it each morning for shiny gold coins and mild concussion sparks."
+    },
+    {
+      "id": "lr_001",
+      "name": "Barefoot Ring-Hiker",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 1,
+      "attack": 1,
+      "health": 2,
+      "keywords": [],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "draw",
+        "target": "self",
+        "value": 1
+      },
+      "art_asset": "assets/cards/lr_001.png",
+      "sprite_sheet": "assets/sprites/lr_001_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_level_up",
+      "flavor_text": "Really just wanted to stay home in his cozy hill-hole and eat elevenses."
+    },
+    {
+      "id": "lr_002",
+      "name": "Loyal Tater-Gardener",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 1,
+      "attack": 1,
+      "health": 3,
+      "keywords": [
+        "Guard"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/lr_002.png",
+      "sprite_sheet": "assets/sprites/lr_002_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_shield_clang",
+      "flavor_text": "Can't carry the shiny ring for you, but can definitely carry this match."
+    },
+    {
+      "id": "lr_003",
+      "name": "Sneaky Cave-Riddler",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 2,
+      "attack": 3,
+      "health": 1,
+      "keywords": [
+        "Haste"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/lr_003.png",
+      "sprite_sheet": "assets/sprites/lr_003_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_shadow_slash",
+      "flavor_text": "Hisses aggressively over shiny jewelry, pocketses, and raw pond fish."
+    },
+    {
+      "id": "lr_004",
+      "name": "Blonde Elf Bow-Surfer",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 2,
+      "attack": 2,
+      "health": 2,
+      "keywords": [
+        "Ranged"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/lr_004.png",
+      "sprite_sheet": "assets/sprites/lr_004_sheet.png",
+      "motion_profile": "breathe",
+      "animation_cue": "pixel_fire_arrow",
+      "flavor_text": "Shield-surfs down castle staircases while effortlessly sniping targets."
+    },
+    {
+      "id": "lr_005",
+      "name": "Grumpy Braided Axe-Dwarf",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 3,
+      "attack": 3,
+      "health": 4,
+      "keywords": [
+        "Guard"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/lr_005.png",
+      "sprite_sheet": "assets/sprites/lr_005_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_shield_clang",
+      "flavor_text": "Still only counts as one—unless you politely toss him over the gap."
+    },
+    {
+      "id": "lr_006",
+      "name": "Brooding Ranger Heir",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 3,
+      "attack": 4,
+      "health": 3,
+      "keywords": [
+        "Pierce"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/lr_006.png",
+      "sprite_sheet": "assets/sprites/lr_006_sheet.png",
+      "motion_profile": "stalk",
+      "animation_cue": "pixel_lava_charge",
+      "flavor_text": "Refuses his royal throne until the dramatically optimal third act."
+    },
+    {
+      "id": "lr_007",
+      "name": "Slow-Talking Tree-Elder",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 4,
+      "attack": 3,
+      "health": 6,
+      "keywords": [
+        "Guard"
+      ],
+      "trigger": "onSummon",
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 2
+      },
+      "art_asset": "assets/cards/lr_007.png",
+      "sprite_sheet": "assets/sprites/lr_007_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_leaf_heal",
+      "flavor_text": "Takes three full turns just to finish saying good morning."
+    },
+    {
+      "id": "lr_008",
+      "name": "Convenience Giant Eagle",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 5,
+      "attack": 5,
+      "health": 4,
+      "keywords": [
+        "Haste",
+        "Ranged"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/lr_008.png",
+      "sprite_sheet": "assets/sprites/lr_008_sheet.png",
+      "motion_profile": "hover",
+      "animation_cue": "pixel_fire_arrow",
+      "flavor_text": "Could have ended this walking quest on Turn 1, politely declined."
+    },
+    {
+      "id": "lr_009",
+      "name": "Shadow-Flame Bridge Demon",
+      "type": "Creature",
+      "faction": "Light",
+      "mana_cost": 6,
+      "attack": 7,
+      "health": 6,
+      "keywords": [
+        "Pierce"
+      ],
+      "trigger": null,
+      "effect": {
+        "action": null,
+        "target": null,
+        "value": null
+      },
+      "art_asset": "assets/cards/lr_009.png",
+      "sprite_sheet": "assets/sprites/lr_009_sheet.png",
+      "motion_profile": "heavy",
+      "animation_cue": "pixel_lava_charge",
+      "flavor_text": "Cracks a blazing whip right before failing a dramatic bridge inspection."
+    },
+    {
+      "id": "lr_010",
+      "name": "Elven Travel Cracker",
+      "type": "Spell",
+      "faction": "Light",
+      "mana_cost": 1,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "buff_hp",
+        "target": "friendly_creature",
+        "value": 3
+      },
+      "art_asset": "assets/cards/lr_010.png",
+      "animation_cue": "pixel_emerald_glow",
+      "flavor_text": "One tiny nibble fills the stomach of a grown arena champion."
+    },
+    {
+      "id": "lr_011",
+      "name": "You Shall Not Advance!",
+      "type": "Spell",
+      "faction": "Light",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "single_enemy",
+        "value": 3
+      },
+      "art_asset": "assets/cards/lr_011.png",
+      "animation_cue": "pixel_crown_spark",
+      "flavor_text": "Slams a glowing wizard staff onto stone with booming bridge authority."
+    },
+    {
+      "id": "lr_012",
+      "name": "Volcano Jewelry Toss",
+      "type": "Spell",
+      "faction": "Light",
+      "mana_cost": 4,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": null,
+      "effect": {
+        "action": "damage",
+        "target": "all_enemies",
+        "value": 3
+      },
+      "art_asset": "assets/cards/lr_012.png",
+      "animation_cue": "pixel_fireball_burst",
+      "flavor_text": "Drops one cursed gold band into magma and explodes the whole dark tower."
+    },
+    {
+      "id": "lr_013",
+      "name": "Second Breakfast Basket",
+      "type": "Relic",
+      "faction": "Light",
+      "mana_cost": 2,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "heal",
+        "target": "self",
+        "value": 2
+      },
+      "art_asset": "assets/cards/lr_013.png",
+      "animation_cue": "pixel_leaf_heal",
+      "flavor_text": "Packed with crispy bacon, warm scones, and nice golden mushrooms."
+    },
+    {
+      "id": "lr_014",
+      "name": "The One Shiny Ring",
+      "type": "Relic",
+      "faction": "Light",
+      "mana_cost": 3,
+      "attack": null,
+      "health": null,
+      "keywords": [],
+      "trigger": "startOfTurn",
+      "effect": {
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
+      },
+      "art_asset": "assets/cards/lr_014.png",
+      "animation_cue": "pixel_crown_spark",
+      "flavor_text": "Whispers ominous poetry while gently scorching your rival every turn."
     }
   ],
   "starter_decks": [
+    {
+      "id": "starter_space_skirmish",
+      "name": "Space Skirmish: Episode IV-ish",
+      "faction": "Shadow",
+      "mage_name": "Dark Invader",
+      "avatar_asset": "assets/mages/space_skirmish_mage.png",
+      "tagline": "Pure Mono-Shadow galactic opera! Laser-swords, grumpy dark lords, fuzzy co-pilots & suspiciously round moon bases.",
+      "badge": "NEW · GALAXY",
+      "card_ids": [
+        "sw_001",
+        "sw_001",
+        "sw_002",
+        "sw_002",
+        "sw_010",
+        "sw_010",
+        "sw_003",
+        "sw_003",
+        "sw_004",
+        "sw_004",
+        "sw_011",
+        "sw_011",
+        "sw_013",
+        "sw_005",
+        "sw_005",
+        "sw_006",
+        "sw_006",
+        "sw_014",
+        "sw_007",
+        "sw_007",
+        "sw_012",
+        "sw_012",
+        "sw_008",
+        "sw_009"
+      ]
+    },
+    {
+      "id": "starter_plumber_kingdom",
+      "name": "Super Plumber Bros: Spore Kingdom",
+      "faction": "Fire",
+      "mage_name": "Marv, Red-Cap Plumber",
+      "avatar_asset": "assets/mages/plumber_mage.png",
+      "tagline": "Pure Mono-Fire pipe-jumping chaos! Spicy fire-blossoms, grumpy walking shrooms, green dinos & spiky turtle kings.",
+      "badge": "NEW · PLUMBER",
+      "card_ids": [
+        "mb_001",
+        "mb_001",
+        "mb_002",
+        "mb_002",
+        "mb_010",
+        "mb_010",
+        "mb_003",
+        "mb_003",
+        "mb_004",
+        "mb_004",
+        "mb_011",
+        "mb_011",
+        "mb_013",
+        "mb_005",
+        "mb_005",
+        "mb_006",
+        "mb_006",
+        "mb_014",
+        "mb_007",
+        "mb_007",
+        "mb_012",
+        "mb_012",
+        "mb_008",
+        "mb_009"
+      ]
+    },
+    {
+      "id": "starter_ring_fellowship",
+      "name": "Lord of the Bling: Second Breakfast",
+      "faction": "Light",
+      "mage_name": "Grandalf the Mildly Gray",
+      "avatar_asset": "assets/mages/ring_fellowship_mage.png",
+      "tagline": "Pure Mono-Light epic walking quest! Barefoot snack-lovers, braided axe-dwarves, giant eagles & one shiny jewelry problem.",
+      "badge": "NEW · FELLOWSHIP",
+      "card_ids": [
+        "lr_001",
+        "lr_001",
+        "lr_002",
+        "lr_002",
+        "lr_010",
+        "lr_010",
+        "lr_003",
+        "lr_003",
+        "lr_004",
+        "lr_004",
+        "lr_011",
+        "lr_011",
+        "lr_013",
+        "lr_005",
+        "lr_005",
+        "lr_006",
+        "lr_006",
+        "lr_014",
+        "lr_007",
+        "lr_007",
+        "lr_012",
+        "lr_012",
+        "lr_008",
+        "lr_009"
+      ]
+    },
     {
       "id": "starter_zeldo",
       "name": "Chronicles of Zeldo: Pot-Smasher's Quest",

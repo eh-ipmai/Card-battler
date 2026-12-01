@@ -181,6 +181,7 @@ export class ArenaUI {
     this.syncEntityMeta();
     this.syncCanvasAuras();
     this.recordRenderSnapshot();
+    this.audio.startMusic();
     this.maybeScheduleAiTurn();
   }
 
@@ -194,6 +195,7 @@ export class ArenaUI {
       unsub();
     }
     this.unsubscribers = [];
+    this.audio.destroy();
     this.vfx.destroy();
   }
 
@@ -626,6 +628,7 @@ export class ArenaUI {
 
       this.engine.events.on('ON_PHASE_CHANGE', ({ phase }) => {
         record('ON_PHASE_CHANGE', `Entered ${phase} phase`);
+        this.audio.setBattleIntensity(phase === 'COMBAT' ? 'combat' : 'main');
         if (phase === 'COMBAT') {
           this.audio.playCombatStart();
           this.pendingVfx.push(() => {
@@ -764,6 +767,9 @@ export class ArenaUI {
     }
 
     const state = this.engine.getState();
+    if (action !== 'toggle-music' && state.winner === null) {
+      this.audio.ensureMusicPlaying();
+    }
 
     switch (action) {
       case 'restart': {
@@ -785,6 +791,14 @@ export class ArenaUI {
         if (this.audio.isEnabled()) {
           this.audio.playSelect();
         }
+        this.render();
+        return;
+      }
+
+      case 'toggle-music': {
+        const nextEnabled = !this.audio.isMusicEnabled();
+        this.audio.setMusicEnabled(nextEnabled);
+        this.audio.playSelect();
         this.render();
         return;
       }
@@ -1183,8 +1197,19 @@ export class ArenaUI {
             }
           </div>
           <div class="top-strip-right">
-            <button class="px-btn" data-action="toggle-sfx">
+            <button
+              class="px-btn"
+              data-action="toggle-sfx"
+              aria-pressed="${this.audio.isEnabled() ? 'true' : 'false'}"
+            >
               SFX: ${this.audio.isEnabled() ? 'ON' : 'OFF'}
+            </button>
+            <button
+              class="px-btn"
+              data-action="toggle-music"
+              aria-pressed="${this.audio.isMusicEnabled() ? 'true' : 'false'}"
+            >
+              ♫ BGM: ${this.audio.isMusicEnabled() ? 'ON' : 'OFF'}
             </button>
             ${
               this.mode === 'local_1v1'

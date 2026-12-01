@@ -50,7 +50,22 @@ describe('cards.json dataset and starter decks', () => {
     const dataset = getCardsDataset();
     const catalog = getCardCatalog();
 
-    expect(dataset.starter_decks.length).toBeGreaterThanOrEqual(8);
+    expect(dataset.starter_decks.length).toBeGreaterThanOrEqual(11);
+    expect(
+      dataset.starter_decks.some(
+        (d) => d.id === 'starter_space_skirmish' && d.faction === 'Shadow'
+      )
+    ).toBe(true);
+    expect(
+      dataset.starter_decks.some(
+        (d) => d.id === 'starter_plumber_kingdom' && d.faction === 'Fire'
+      )
+    ).toBe(true);
+    expect(
+      dataset.starter_decks.some(
+        (d) => d.id === 'starter_ring_fellowship' && d.faction === 'Light'
+      )
+    ).toBe(true);
     expect(
       dataset.starter_decks.some(
         (d) => d.id === 'starter_zeldo' && d.faction === 'Light'

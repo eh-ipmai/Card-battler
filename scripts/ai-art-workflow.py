@@ -142,6 +142,59 @@ ITEMS = [
     # Tech — 2
     ("tech_004", "Heavy brass-and-iron steampunk defensive tesla coil turret ('Tesla Turret') mounted on a fortified stone pedestal crackling with bright cyan-and-gold arcs of electricity."),
     ("tech_005", "Ornate glowing hexagonal hard-light brass-and-sapphire energy shield core ('Aegis Core') hovering above a steampunk gear pedestal projecting a radiant golden barrier."),
+
+    # New Parody Deck Mage Portraits — 3
+    ("mages", "space_skirmish_mage", "Heroic dramatic bust portrait of a menacing obsidian-armored galactic dark knight mage ('Dark Invader') in a sweeping black cape and gleaming dark-iron horned visor helmet holding a blazing crimson plasma sword amidst starlight and violet nebulae."),
+    ("mages", "plumber_mage", "Heroic dramatic bust portrait of a cheerful mustachioed red-cap fantasy plumber mage ('Marv, Red-Cap Plumber') in royal-blue overalls and crimson cap conjuring a crackling golden-orange bouncing fireball inside a castle courtyard."),
+    ("mages", "ring_fellowship_mage", "Heroic dramatic bust portrait of a wise silver-bearded grey wizard mage ('Grandalf the Mildly Gray') wearing a tall pointed grey hat and weathered cloak holding a gnarled wooden staff crowned with blazing celestial white-gold light."),
+
+    # Space Skirmish: Episode IV-ish (Shadow) — 14
+    ("sw_001", "Clumsy white-armored sci-fi space trooper ('Bucket-Helm Trooper') in glossy bucket helmet firing a wildly stray crimson laser bolt down a dark neon-lit starship corridor."),
+    ("sw_002", "Plucky domed silver-and-cobalt cylindrical trash-can astromech droid ('Trash-Can Astromech') projecting a glowing cyan holographic spark amidst flickering starship control panels."),
+    ("sw_003", "Towering shaggy brown-furred galactic co-pilot warrior ('Fuzzball Co-Pilot') wearing a metallic bandolier belt roaring fiercely while bracing a glowing energy crossbow in a spaceship bay."),
+    ("sw_004", "Cocky galactic rogue smuggler ('Scoundrel Smuggler') in a dark vest and cream shirt firing a smoking retro plasma pistol with crimson sparks inside a neon cantina."),
+    ("sw_005", "Tiny wise emerald-skinned long-eared swamp frog mystic ('Swamp Frog Master') in tattered robes levitating glowing mossy pebbles with serene green energy in a misty moonlit bog."),
+    ("sw_006", "Determined young blonde moisture-farm hero ('Laser-Sword Farmboy') in tan desert tunic gripping a blazing cyan plasma broadsword beneath twin alien suns."),
+    ("sw_007", "Cool battle-scarred sage-green armored sci-fi bounty hunter ('Jetpack Bounty Dude') with T-visor helmet blasting upward on twin fiery orange jetpack thrusters through asteroid smoke."),
+    ("sw_008", "Towering obsidian-armored dark galactic warlord ('Dark Asthma Lord') with billowing black cape and glowing chest console brandishing a fierce crimson plasma sword in a foggy starship hall."),
+    ("sw_009", "Sinister hooded wrinkled dark space sorcerer ('Wrinkle-Emperor Zap') seated before a starry viewport unleashing blinding violet-and-cyan force lightning from both outstretched hands."),
+    ("sw_010", "Close-up dramatic action shot of a neon-violet overcharged plasma laser sword ('Glow-Stick Overdrive') erupting with dazzling electric arcs and magenta sparks in pitch darkness."),
+    ("sw_011", "Menacing invisible telekinetic dark-violet vortex ring ('Mind-Pinch Squeeze') crushing glowing purple runic energy in mid-air with crackling magenta shockwaves."),
+    ("sw_012", "Colossal metallic orbital battle sphere firing a blinding emerald superlaser beam ('Moon-Base Superlaser') diagonally across deep purple starfields with explosive energy rings."),
+    ("sw_013", "Flickering translucent cyan holographic projection of a hooded galactic princess ('Hologram Distress Call') rising from a metallic deck emitter amidst glowing scanlines."),
+    ("sw_014", "Ominous colossal steel-plated spherical moon-sized space fortress ('Suspiciously Round Moon') looming in deep violet space with a glowing emerald firing dish."),
+
+    # Super Plumber Bros: Spore Kingdom (Fire) — 14
+    ("mb_001", "Grumpy stout chestnut-brown walking mushroom minion ('Grumpy Walking Shroom') with thick furrowed eyebrows and tiny fangs charging furiously across brick cobblestones."),
+    ("mb_002", "Tall nervous green-capped plumber sibling ('Green-Cap Nervous Bro') in blue overalls trembling courageously while holding up a glowing emerald shield in a haunted castle hall."),
+    ("mb_003", "Fiery glossy red-shelled fantasy turtle ('Helmet Shell-Turtle') spinning rapidly like a blazing meteor down a brick bridge leaving trailing orange sparks."),
+    ("mb_004", "Cheerful bright-green saddle-backed friendly dinosaur ('Tongue-Flick Green Dino') with big sneakers extending a playful pink tongue surrounded by sparkling speckled eggs."),
+    ("mb_005", "Ferocious red white-spotted chomping carnivorous plant ('Chomp-Pipe Flesh-Plant') erupting from a shiny emerald plumbing pipe while spitting a glowing fireball."),
+    ("mb_006", "Graceful royal princess ('Parasol Monarch Peach-y') in a flowing pink-and-gold gown floating gently beneath an ornate glowing parasol surrounded by warm healing hearts."),
+    ("mb_007", "Fierce snapping obsidian iron sphere beast ('Chained Barking Iron-Ball') with gleaming white fangs lunging furiously at the end of a heavy glowing iron chain."),
+    ("mb_008", "Colossal horned spiky-shelled fire-breathing dragon-turtle king ('Spiky Lava Turtle-King') roaring torrents of orange flame atop a crumbling lava-moat fortress bridge."),
+    ("mb_009", "Radiant heroic plumber champion ('Rainbow Star Plumber') blazing with dazzling prismatic rainbow starlight and golden trails sprinting forward at supersonic speed."),
+    ("mb_010", "Magical gleaming scarlet white-spotted oversized fantasy mushroom ('Mega Growth Toadstool') levitating over stone bricks radiating ascending golden power-up sparkles."),
+    ("mb_011", "Luminous blazing red-orange-and-gold enchanted fire flower ('Spicy Fire-Blossom') blooming atop emerald leaves while spinning crackling fireballs orbit its petals."),
+    ("mb_012", "Menacing sapphire-blue spiked winged turtle shell ('Blue Spiky Wing-Shell') streaking dynamically through fiery clouds ringed by explosive cyan shockwaves."),
+    ("mb_013", "Glowing emerald-green white-spotted enchanted mushroom ('Green Extra-Life Shroom') resting on ancient brick stones radiating soothing green healing chimes and sparkles."),
+    ("mb_014", "Ornate riveted gleaming golden dungeon brick cube ('Question-Mark Brick Block') levitating above fiery bricks while bursting with glowing gold coins and starlight sparks."),
+
+    # Lord of the Bling: Second Breakfast (Light) — 14
+    ("lr_001", "Brave curly-haired barefoot fantasy halfling traveler ('Barefoot Ring-Hiker') in a forest-green cloak clutching a gleaming blue-glowing short sword beneath starlit hills."),
+    ("lr_002", "Stalwart loyal curly-haired halfling gardener ('Loyal Tater-Gardener') standing bravely as a defender gripping a heavy cast-iron frying pan like a shield in rocky shadowlands."),
+    ("lr_003", "Wiry crouched pale cave-dwelling creature ('Sneaky Cave-Riddler') with huge glowing cyan eyes lurking beside dark cavern water while clutching a glimmering gold band."),
+    ("lr_004", "Graceful golden-haired woodland elf archer ('Blonde Elf Bow-Surfer') surfing dynamically down stone steps on a gleaming shield while loosing a radiant cyan arrow."),
+    ("lr_005", "Stout braided fiery-red-bearded armored dwarf warrior ('Grumpy Braided Axe-Dwarf') in horned steel helm swinging a gleaming double-bladed battle axe in a torchlit hall."),
+    ("lr_006", "Noble rugged dark-haired fantasy ranger king ('Brooding Ranger Heir') in weathered cloak raising a reforged radiant silver broadsword amidst sunlit mist."),
+    ("lr_007", "Towering ancient mossy walking oak tree-shepherd ('Slow-Talking Tree-Elder') with glowing amber eyes and leafy beard striding purposefully through an enchanted grove."),
+    ("lr_008", "Majestic colossal golden-brown giant fantasy eagle ('Convenience Giant Eagle') with vast feathered wings banking dramatically through sunlit mountain clouds."),
+    ("lr_009", "Colossal terrifying horned demon of shadow and raging fire ('Shadow-Flame Bridge Demon') with smoky wings cracking a blazing magma whip across a crumbling chasm bridge."),
+    ("lr_010", "Warm glowing golden wafer biscuit wrapped neatly in fresh emerald-green elven leaves ('Elven Travel Cracker') radiating restorative woodland light and sparkles."),
+    ("lr_011", "Dramatic gnarled wizard staff slamming onto a narrow stone bridge ('You Shall Not Advance!') unleashing a blinding golden-white divine shockwave dome."),
+    ("lr_012", "Glowing cursed golden band tumbling dramatically into the roaring crimson lava caldera of an erupting dark volcano ('Volcano Jewelry Toss') with volcanic lightning."),
+    ("lr_013", "Cozy rustic woven picnic basket overflowing with warm golden pastries, mushrooms, and sizzling breakfast treats ('Second Breakfast Basket') glowing with warm healing light."),
+    ("lr_014", "Single ornate gleaming golden band ('The One Shiny Ring') levitating amidst blazing fiery runes and golden rim light over a dark obsidian pedestal."),
 ]
 
 SCHEMA = {
@@ -152,16 +205,22 @@ SCHEMA = {
     "required": ["saved_path"],
 }
 
+def normalize_item(raw):
+    if len(raw) == 3:
+        return raw[0], raw[1], raw[2]
+    return "cards", raw[0], raw[1]
+
+normalized = [normalize_item(item) for item in ITEMS]
 pending = [
     item
-    for item in ITEMS
-    if not os.path.exists(os.path.join(WORKSPACES[0], "public", "assets", "cards", f"{item[0]}.jpg"))
+    for item in normalized
+    if not os.path.exists(os.path.join(WORKSPACES[0], "public", "assets", item[0], f"{item[1]}.jpg"))
 ]
-log(f"Found {len(pending)} remaining cards to upgrade to Tide-Crab-tier .jpg art.")
+log(f"Found {len(pending)} remaining assets to upgrade to Tide-Crab-tier .jpg art.")
 
 async def generate_one(item):
-    asset_id, desc = item
-    prompt = f"{STYLE}\n\nSubject ({asset_id}): {desc}"
+    folder, asset_id, desc = item
+    prompt = f"{STYLE}\n\nSubject ({folder}/{asset_id}): {desc}"
     try:
         res = await agent(
             prompt,
@@ -170,9 +229,9 @@ async def generate_one(item):
             role=f"Art: {asset_id}",
         )
         raw_path = res.get("saved_path", "") if isinstance(res, dict) else str(res)
-        return {"id": asset_id, "path": raw_path, "ok": True}
+        return {"folder": folder, "id": asset_id, "path": raw_path, "ok": True}
     except Exception as exc:
-        return {"id": asset_id, "error": str(exc), "ok": False}
+        return {"folder": folder, "id": asset_id, "error": str(exc), "ok": False}
 
 saved_count = 0
 quota_hit = False
@@ -182,7 +241,7 @@ for idx in range(0, len(pending), BATCH):
     if quota_hit:
         break
     chunk = pending[idx : idx + BATCH]
-    phase(f"Batch {idx // BATCH + 1} ({chunk[0][0]}..{chunk[-1][0]})")
+    phase(f"Batch {idx // BATCH + 1} ({chunk[0][1]}..{chunk[-1][1]})")
     batch_res = await parallel(chunk, generate_one)
     batch_saved = 0
     for r in batch_res:
@@ -197,12 +256,13 @@ for idx in range(0, len(pending), BATCH):
                 if m:
                     src = m.group(1)
             if os.path.exists(src):
-                dest = os.path.join(WORKSPACES[0], "public", "assets", "cards", f"{r['id']}.jpg")
+                folder = r["folder"]
+                dest = os.path.join(WORKSPACES[0], "public", "assets", folder, f"{r['id']}.jpg")
                 shutil.copyfile(src, dest)
-                old_png = os.path.join(WORKSPACES[0], "public", "assets", "cards", f"{r['id']}.png")
+                old_png = os.path.join(WORKSPACES[0], "public", "assets", folder, f"{r['id']}.png")
                 if os.path.exists(old_png):
                     os.remove(old_png)
-                log(f"SAVED cards/{r['id']}.jpg")
+                log(f"SAVED {folder}/{r['id']}.jpg")
                 saved_count += 1
                 batch_saved += 1
             else:
@@ -213,7 +273,7 @@ for idx in range(0, len(pending), BATCH):
         log("Zero images saved in this batch — stopping early to avoid burning retries while quota is exhausted.")
         quota_hit = True
 
-# Sync src/data/cards.json paths to .jpg for every newly upgraded card
+# Sync src/data/cards.json paths to .jpg for every newly upgraded card & mage portrait
 cards_path = os.path.join(WORKSPACES[0], "src", "data", "cards.json")
 with open(cards_path, "r", encoding="utf-8") as f:
     data = json.load(f)
@@ -226,9 +286,18 @@ for c in data["cards"]:
             c["art_asset"] = jpg_rel
             updated += 1
 
+for d in data.get("starter_decks", []):
+    avatar = d.get("avatar_asset", "")
+    if avatar.endswith(".png"):
+        jpg_rel = avatar[:-4] + ".jpg"
+        if os.path.exists(os.path.join(WORKSPACES[0], "public", jpg_rel)):
+            d["avatar_asset"] = jpg_rel
+            updated += 1
+
 with open(cards_path, "w", encoding="utf-8") as f:
     json.dump(data, f, indent=2)
     f.write("\n")
 
-remaining_after = sum(1 for c in data["cards"] if c["art_asset"].endswith(".png"))
-log(f"Done: +{saved_count} new Tide-Crab .jpg cards saved ({updated} cards.json paths updated). Remaining .png cards: {remaining_after}")
+remaining_cards = sum(1 for c in data["cards"] if c["art_asset"].endswith(".png"))
+remaining_mages = sum(1 for d in data.get("starter_decks", []) if d.get("avatar_asset", "").endswith(".png"))
+log(f"Done: +{saved_count} new Tide-Crab .jpg assets saved ({updated} cards.json paths updated). Remaining .png: {remaining_cards} cards, {remaining_mages} mages")
