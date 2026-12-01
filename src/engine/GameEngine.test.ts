@@ -117,6 +117,24 @@ describe('cards.json dataset and starter decks', () => {
       }
     }
     expect(fs.existsSync(path.resolve('public/assets/arena_bg.jpg'))).toBe(true);
+
+    // Guard against orphaned/leftover .png or .jpg files in cards/ and mages/
+    const referencedCards = new Set(
+      dataset.cards.map((c) => path.basename(c.art_asset))
+    );
+    const actualCards = fs
+      .readdirSync(path.resolve('public/assets/cards'))
+      .filter((f) => /\.(png|jpe?g)$/i.test(f));
+    expect(actualCards.filter((f) => !referencedCards.has(f))).toEqual([]);
+
+    const referencedMages = new Set(
+      dataset.starter_decks.map((d) => path.basename(d.avatar_asset))
+    );
+    const actualMages = fs
+      .readdirSync(path.resolve('public/assets/mages'))
+      .filter((f) => /\.(png|jpe?g)$/i.test(f));
+    expect(actualMages.filter((f) => !referencedMages.has(f))).toEqual([]);
+
     for (const uiFrame of [
       'arena_frame.png',
       'panel_iron.png',

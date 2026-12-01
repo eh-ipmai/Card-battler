@@ -2522,6 +2522,76 @@ export class VfxLayer {
         tint: card.animation_cue === 'pixel_acid_wave' ? 'acid' : 'water',
       });
       this.screenShake(false);
+    } else if (card.animation_cue === 'pixel_shadow_bolt') {
+      if (targetEl) {
+        const to = this.getCenter(targetEl);
+        this.projectiles.push({
+          fromX: from.x,
+          fromY: from.y,
+          ctrlX: (from.x + to.x) / 2 - 48,
+          ctrlY: Math.min(from.y, to.y) - 70,
+          toX: to.x,
+          toY: to.y,
+          elapsed: 0,
+          duration: 0.28,
+          palette,
+          style: 'shadow_bolt',
+          onArrive: () => {
+            this.spawnImpactBurst(to.x, to.y, palette, 34);
+            this.rings.push({
+              x: to.x,
+              y: to.y,
+              radius: 10,
+              maxRadius: 104,
+              color: '#ff4df2',
+              lineWidth: 7,
+              life: 0,
+              maxLife: 0.4,
+            });
+            this.screenShake(false);
+          },
+        });
+      } else if (enemyRowEl) {
+        const rect = enemyRowEl.getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        this.beams.push({
+          x0: rect.left - 40,
+          y0: midY,
+          x1: rect.right + 40,
+          y1: midY,
+          color: '#38f26a',
+          core: '#eafff0',
+          width: 22,
+          life: 0,
+          maxLife: 0.46,
+        });
+        this.beams.push({
+          x0: from.x,
+          y0: from.y,
+          x1: rect.left + rect.width / 2,
+          y1: midY,
+          color: palette.primary,
+          core: palette.secondary,
+          width: 14,
+          life: 0,
+          maxLife: 0.42,
+        });
+        this.spawnImpactBurst(rect.left + rect.width / 2, midY, palette, 36);
+        this.screenShake(true);
+      }
+    } else if (card.animation_cue === 'pixel_gear_surge' && targetEl) {
+      const to = this.getCenter(targetEl);
+      this.beams.push({
+        x0: from.x,
+        y0: from.y,
+        x1: to.x,
+        y1: to.y,
+        color: palette.primary,
+        core: palette.core,
+        width: 11,
+        life: 0,
+        maxLife: 0.3,
+      });
     }
   }
 
@@ -2545,7 +2615,9 @@ export class VfxLayer {
           ? 'fire_arrow'
           : cue === 'pixel_ice_lance'
             ? 'ice_lance'
-            : 'orb';
+            : cue === 'pixel_shadow_bolt'
+              ? 'shadow_bolt'
+              : 'orb';
 
       this.projectiles.push({
         fromX: from.x,
@@ -2591,20 +2663,26 @@ export class VfxLayer {
       rig.classList.add('vfx-lunge');
       this.schedule(() => rig.classList.remove('vfx-lunge'), 320);
 
-      // High-speed Haste dash streak or Lightning zip!
+      // High-speed Haste dash streak, Shadow slash, or Lightning zip!
       if (
         cue === 'pixel_flame_dash' ||
         cue === 'pixel_bolt_zip' ||
-        cue === 'pixel_pickle_dash'
+        cue === 'pixel_pickle_dash' ||
+        cue === 'pixel_shadow_slash'
       ) {
         this.beams.push({
           x0: from.x,
           y0: from.y,
           x1: to.x,
           y1: to.y,
-          color: cue === 'pixel_pickle_dash' ? '#46ff6b' : palette.primary,
+          color:
+            cue === 'pixel_pickle_dash'
+              ? '#46ff6b'
+              : cue === 'pixel_shadow_slash'
+                ? '#ff4df2'
+                : palette.primary,
           core: palette.core,
-          width: 10,
+          width: cue === 'pixel_shadow_slash' ? 12 : 10,
           life: 0,
           maxLife: 0.24,
         });

@@ -19,6 +19,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 
 STYLE = (
     "Generate a square 1:1 ultra-crisp 32-bit dark-fantasy pixel art card illustration "
@@ -233,6 +234,40 @@ async def generate_one(item):
     except Exception as exc:
         return {"folder": folder, "id": asset_id, "error": str(exc), "ok": False}
 
+def optimize_jpg(path):
+    magick = shutil.which("magick") or shutil.which("convert")
+    if not magick or not os.path.exists(path):
+        return
+    tmp = path + ".opt.jpg"
+    try:
+        subprocess.run(
+            [
+                magick,
+                path,
+                "-resize",
+                "512x512>",
+                "-strip",
+                "-interlace",
+                "Plane",
+                "-sampling-factor",
+                "4:2:0",
+                "-quality",
+                "86",
+                tmp,
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if os.path.exists(tmp) and 0 < os.path.getsize(tmp) < os.path.getsize(path):
+            os.replace(tmp, path)
+        elif os.path.exists(tmp):
+            os.remove(tmp)
+    except Exception:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
 saved_count = 0
 quota_hit = False
 BATCH = 6
@@ -259,6 +294,7 @@ for idx in range(0, len(pending), BATCH):
                 folder = r["folder"]
                 dest = os.path.join(WORKSPACES[0], "public", "assets", folder, f"{r['id']}.jpg")
                 shutil.copyfile(src, dest)
+                optimize_jpg(dest)
                 old_png = os.path.join(WORKSPACES[0], "public", "assets", folder, f"{r['id']}.png")
                 if os.path.exists(old_png):
                     os.remove(old_png)

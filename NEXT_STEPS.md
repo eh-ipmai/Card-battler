@@ -28,12 +28,12 @@ Use this file when restarting the Codespace or starting a new AI session so work
 
 ### Already Upgraded to Tide-Crab-Tier `.jpg` Art
 - **8/11 Mage Portraits** (`p1_mage.jpg`, `p2_mage.jpg`, `zeldo_mage.jpg`, `pokecritters_mage.jpg`, `brickjago_mage.jpg`, `rickard_mage.jpg`, `water_mage.jpg`, `shadow_mage.jpg`).
-- **26/151 Cards** (`fire_001..005`, `tech_001..003`, `shadow_001`, `water_001`, `nj_001`, `zl_001..011`, `zl_013..014`, `pk_001..002`).
+- **37/151 Cards** (`fire_001..005`, `tech_001..003`, `shadow_001`, `water_001`, `nj_001`, `zl_001..014` [complete], `pk_001..009`, `pk_011..013`).
+- All `.jpg` art assets are web-optimized (512×512 progressive JPEG via [`scripts/optimize-jpg-assets.mjs`](scripts/optimize-jpg-assets.mjs) and auto-optimized on save inside [`scripts/ai-art-workflow.py`](scripts/ai-art-workflow.py)).
 
-### Remaining to Upgrade (125 `.png` Cards + 3 `.png` Mages)
-Image generation paused on `2026-12-01T14:40Z` due to the 5-hour image-generation quota (`HTTP 429 RESOURCE_EXHAUSTED`, resets in ~5h). All remaining prompts are saved in order inside [`scripts/ai-art-workflow.py`](scripts/ai-art-workflow.py):
-- **Chronicles of Zeldo (1 left)**: `zl_012`
-- **Pocket-Critters (12 left)**: `pk_003..014`
+### Remaining to Upgrade (114 `.png` Cards + 3 `.png` Mages)
+Image generation paused on `2026-12-01T22:00Z` due to the 5-hour image-generation quota (`HTTP 429 RESOURCE_EXHAUSTED` on `pk_010`). All remaining prompts are saved in order inside [`scripts/ai-art-workflow.py`](scripts/ai-art-workflow.py):
+- **Pocket-Critters (2 left)**: `pk_010`, `pk_014`
 - **Brickjago (13 left)**: `nj_002..014`
 - **Dimension C-138 (14 left)**: `rm_001..014`
 - **Water (11 left)**: `water_002..012`
