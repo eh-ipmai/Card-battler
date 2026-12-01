@@ -6,7 +6,7 @@
       "type": "Creature",
       "faction": "Fire",
       "mana_cost": 1,
-      "attack": 2,
+      "attack": 3,
       "health": 1,
       "keywords": [
         "Haste"
@@ -34,11 +34,11 @@
       "keywords": [
         "Ranged"
       ],
-      "trigger": null,
+      "trigger": "onSummon",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
       },
       "art_asset": "assets/cards/fire_002.jpg",
       "sprite_sheet": "assets/sprites/fire_002_sheet.png",
@@ -53,9 +53,10 @@
       "faction": "Fire",
       "mana_cost": 4,
       "attack": 5,
-      "health": 4,
+      "health": 3,
       "keywords": [
-        "Pierce"
+        "Pierce",
+        "Haste"
       ],
       "trigger": null,
       "effect": {
@@ -93,7 +94,7 @@
       "name": "Ember Crown",
       "type": "Relic",
       "faction": "Fire",
-      "mana_cost": 3,
+      "mana_cost": 2,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -113,7 +114,7 @@
       "type": "Creature",
       "faction": "Fire",
       "mana_cost": 2,
-      "attack": 3,
+      "attack": 4,
       "health": 1,
       "keywords": [
         "Haste"
@@ -178,8 +179,8 @@
       "type": "Creature",
       "faction": "Fire",
       "mana_cost": 1,
-      "attack": 1,
-      "health": 2,
+      "attack": 2,
+      "health": 1,
       "keywords": [],
       "trigger": "onSummon",
       "effect": {
@@ -199,16 +200,16 @@
       "type": "Creature",
       "faction": "Fire",
       "mana_cost": 3,
-      "attack": 2,
-      "health": 5,
+      "attack": 4,
+      "health": 2,
       "keywords": [
-        "Guard"
+        "Haste"
       ],
-      "trigger": null,
+      "trigger": "onDestroy",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 2
       },
       "art_asset": "assets/cards/fire_010.png",
       "sprite_sheet": "assets/sprites/fire_010_sheet.png",
@@ -229,7 +230,7 @@
       "effect": {
         "action": "buff_atk",
         "target": "friendly_creature",
-        "value": 2
+        "value": 3
       },
       "art_asset": "assets/cards/fire_011.png",
       "animation_cue": "pixel_gear_surge",
@@ -247,7 +248,7 @@
       "trigger": null,
       "effect": {
         "action": "damage",
-        "target": "single_enemy",
+        "target": "enemy_mage",
         "value": 4
       },
       "art_asset": "assets/cards/fire_012.png",
@@ -368,7 +369,7 @@
       "type": "Creature",
       "faction": "Shadow",
       "mana_cost": 3,
-      "attack": 3,
+      "attack": 4,
       "health": 2,
       "keywords": [
         "Haste"
@@ -377,7 +378,7 @@
       "effect": {
         "action": "damage",
         "target": "enemy_mage",
-        "value": 2
+        "value": 3
       },
       "art_asset": "assets/cards/shadow_001.jpg",
       "sprite_sheet": "assets/sprites/shadow_001_sheet.png",
@@ -396,11 +397,11 @@
       "keywords": [
         "Haste"
       ],
-      "trigger": null,
+      "trigger": "onDestroy",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
       },
       "art_asset": "assets/cards/shadow_002.png",
       "sprite_sheet": "assets/sprites/shadow_002_sheet.png",
@@ -423,7 +424,7 @@
       "effect": {
         "action": "damage",
         "target": "enemy_mage",
-        "value": 1
+        "value": 2
       },
       "art_asset": "assets/cards/shadow_003.png",
       "sprite_sheet": "assets/sprites/shadow_003_sheet.png",
@@ -442,11 +443,11 @@
       "keywords": [
         "Ranged"
       ],
-      "trigger": null,
+      "trigger": "onDestroy",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "draw",
+        "target": "self",
+        "value": 1
       },
       "art_asset": "assets/cards/shadow_004.png",
       "sprite_sheet": "assets/sprites/shadow_004_sheet.png",
@@ -463,11 +464,11 @@
       "attack": 2,
       "health": 3,
       "keywords": [],
-      "trigger": "onSummon",
+      "trigger": "onDestroy",
       "effect": {
         "action": "draw",
         "target": "self",
-        "value": 1
+        "value": 2
       },
       "art_asset": "assets/cards/shadow_005.png",
       "sprite_sheet": "assets/sprites/shadow_005_sheet.png",
@@ -486,11 +487,11 @@
       "keywords": [
         "Guard"
       ],
-      "trigger": null,
+      "trigger": "onDestroy",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "damage",
+        "target": "all_enemies",
+        "value": 2
       },
       "art_asset": "assets/cards/shadow_006.png",
       "sprite_sheet": "assets/sprites/shadow_006_sheet.png",
@@ -504,7 +505,7 @@
       "type": "Creature",
       "faction": "Shadow",
       "mana_cost": 5,
-      "attack": 6,
+      "attack": 5,
       "health": 4,
       "keywords": [
         "Pierce"
@@ -513,7 +514,7 @@
       "effect": {
         "action": "damage",
         "target": "enemy_mage",
-        "value": 2
+        "value": 4
       },
       "art_asset": "assets/cards/shadow_007.png",
       "sprite_sheet": "assets/sprites/shadow_007_sheet.png",
@@ -532,11 +533,11 @@
       "keywords": [
         "Haste"
       ],
-      "trigger": null,
+      "trigger": "onDestroy",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 3
       },
       "art_asset": "assets/cards/shadow_008.png",
       "sprite_sheet": "assets/sprites/shadow_008_sheet.png",
@@ -549,7 +550,7 @@
       "name": "Void Bolt",
       "type": "Spell",
       "faction": "Shadow",
-      "mana_cost": 2,
+      "mana_cost": 3,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -557,7 +558,7 @@
       "effect": {
         "action": "damage",
         "target": "single_enemy",
-        "value": 3
+        "value": 4
       },
       "art_asset": "assets/cards/shadow_009.png",
       "animation_cue": "pixel_shadow_burst",
@@ -606,7 +607,7 @@
       "name": "Cursed Chalice",
       "type": "Relic",
       "faction": "Shadow",
-      "mana_cost": 3,
+      "mana_cost": 2,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -625,9 +626,9 @@
       "name": "Tide Crab",
       "type": "Creature",
       "faction": "Water",
-      "mana_cost": 1,
+      "mana_cost": 2,
       "attack": 1,
-      "health": 3,
+      "health": 5,
       "keywords": [
         "Guard"
       ],
@@ -649,8 +650,8 @@
       "type": "Creature",
       "faction": "Water",
       "mana_cost": 3,
-      "attack": 3,
-      "health": 2,
+      "attack": 4,
+      "health": 3,
       "keywords": [
         "Ranged"
       ],
@@ -691,16 +692,16 @@
       "type": "Creature",
       "faction": "Water",
       "mana_cost": 2,
-      "attack": 3,
-      "health": 1,
+      "attack": 2,
+      "health": 2,
       "keywords": [
-        "Haste"
+        "Ranged"
       ],
-      "trigger": null,
+      "trigger": "onSummon",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "draw",
+        "target": "self",
+        "value": 1
       },
       "art_asset": "assets/cards/water_004.png",
       "sprite_sheet": "assets/sprites/water_004_sheet.png",
@@ -715,7 +716,7 @@
       "faction": "Water",
       "mana_cost": 4,
       "attack": 3,
-      "health": 6,
+      "health": 8,
       "keywords": [
         "Guard"
       ],
@@ -737,8 +738,8 @@
       "type": "Creature",
       "faction": "Water",
       "mana_cost": 6,
-      "attack": 7,
-      "health": 6,
+      "attack": 8,
+      "health": 8,
       "keywords": [
         "Pierce"
       ],
@@ -786,7 +787,7 @@
       "effect": {
         "action": "buff_hp",
         "target": "friendly_creature",
-        "value": 3
+        "value": 4
       },
       "art_asset": "assets/cards/water_008.png",
       "animation_cue": "pixel_bubble_wall",
@@ -797,15 +798,15 @@
       "name": "Tide Oracle",
       "type": "Creature",
       "faction": "Water",
-      "mana_cost": 2,
-      "attack": 1,
-      "health": 3,
+      "mana_cost": 3,
+      "attack": 2,
+      "health": 4,
       "keywords": [],
       "trigger": "onSummon",
       "effect": {
         "action": "draw",
         "target": "self",
-        "value": 1
+        "value": 2
       },
       "art_asset": "assets/cards/water_009.png",
       "sprite_sheet": "assets/sprites/water_009_sheet.png",
@@ -826,7 +827,7 @@
       "effect": {
         "action": "heal",
         "target": "self",
-        "value": 1
+        "value": 2
       },
       "art_asset": "assets/cards/water_010.png",
       "animation_cue": "pixel_emerald_glow",
@@ -838,16 +839,14 @@
       "type": "Creature",
       "faction": "Water",
       "mana_cost": 4,
-      "attack": 4,
-      "health": 3,
-      "keywords": [
-        "Haste"
-      ],
-      "trigger": null,
+      "attack": 3,
+      "health": 4,
+      "keywords": [],
+      "trigger": "onSummon",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "damage",
+        "target": "all_enemies",
+        "value": 2
       },
       "art_asset": "assets/cards/water_011.png",
       "sprite_sheet": "assets/sprites/water_011_sheet.png",
@@ -861,16 +860,16 @@
       "type": "Creature",
       "faction": "Water",
       "mana_cost": 5,
-      "attack": 5,
-      "health": 5,
+      "attack": 6,
+      "health": 6,
       "keywords": [
         "Ranged"
       ],
-      "trigger": null,
+      "trigger": "onSummon",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "damage",
+        "target": "all_enemies",
+        "value": 1
       },
       "art_asset": "assets/cards/water_012.png",
       "sprite_sheet": "assets/sprites/water_012_sheet.png",
@@ -884,8 +883,8 @@
       "type": "Creature",
       "faction": "Nature",
       "mana_cost": 3,
-      "attack": 2,
-      "health": 5,
+      "attack": 3,
+      "health": 7,
       "keywords": [
         "Guard"
       ],
@@ -908,15 +907,15 @@
       "faction": "Nature",
       "mana_cost": 5,
       "attack": 6,
-      "health": 5,
+      "health": 7,
       "keywords": [
         "Pierce"
       ],
-      "trigger": null,
+      "trigger": "onSummon",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "heal",
+        "target": "self",
+        "value": 3
       },
       "art_asset": "assets/cards/nature_002.png",
       "sprite_sheet": "assets/sprites/nature_002_sheet.png",
@@ -931,13 +930,13 @@
       "faction": "Nature",
       "mana_cost": 2,
       "attack": 2,
-      "health": 2,
+      "health": 3,
       "keywords": [],
       "trigger": "onSummon",
       "effect": {
         "action": "heal",
         "target": "self",
-        "value": 2
+        "value": 3
       },
       "art_asset": "assets/cards/nature_003.png",
       "sprite_sheet": "assets/sprites/nature_003_sheet.png",
@@ -958,7 +957,7 @@
       "effect": {
         "action": "heal",
         "target": "self",
-        "value": 1
+        "value": 2
       },
       "art_asset": "assets/cards/nature_004.png",
       "animation_cue": "pixel_emerald_glow",
@@ -977,7 +976,7 @@
       "effect": {
         "action": "buff_hp",
         "target": "friendly_creature",
-        "value": 3
+        "value": 4
       },
       "art_asset": "assets/cards/nature_005.png",
       "animation_cue": "pixel_root_shield",
@@ -990,15 +989,15 @@
       "faction": "Nature",
       "mana_cost": 2,
       "attack": 2,
-      "health": 2,
+      "health": 3,
       "keywords": [
         "Ranged"
       ],
-      "trigger": null,
+      "trigger": "onSummon",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "heal",
+        "target": "self",
+        "value": 2
       },
       "art_asset": "assets/cards/nature_006.png",
       "sprite_sheet": "assets/sprites/nature_006_sheet.png",
@@ -1017,12 +1016,12 @@
       "keywords": [],
       "trigger": null,
       "effect": {
-        "action": "heal",
+        "action": "draw",
         "target": "self",
-        "value": 4
+        "value": 2
       },
       "art_asset": "assets/cards/nature_007.png",
-      "animation_cue": "pixel_leaf_heal",
+      "animation_cue": "pixel_emerald_glow",
       "flavor_text": "Bathes your Mage in golden restorative pollen."
     },
     {
@@ -1031,9 +1030,11 @@
       "type": "Creature",
       "faction": "Nature",
       "mana_cost": 1,
-      "attack": 2,
-      "health": 2,
-      "keywords": [],
+      "attack": 1,
+      "health": 4,
+      "keywords": [
+        "Guard"
+      ],
       "trigger": null,
       "effect": {
         "action": null,
@@ -1052,16 +1053,16 @@
       "type": "Creature",
       "faction": "Nature",
       "mana_cost": 2,
-      "attack": 3,
-      "health": 1,
+      "attack": 2,
+      "health": 4,
       "keywords": [
-        "Haste"
+        "Guard"
       ],
-      "trigger": null,
+      "trigger": "onSummon",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "heal",
+        "target": "self",
+        "value": 2
       },
       "art_asset": "assets/cards/nature_009.png",
       "sprite_sheet": "assets/sprites/nature_009_sheet.png",
@@ -1074,7 +1075,7 @@
       "name": "Bramble Trap",
       "type": "Spell",
       "faction": "Nature",
-      "mana_cost": 2,
+      "mana_cost": 3,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -1094,8 +1095,8 @@
       "type": "Creature",
       "faction": "Nature",
       "mana_cost": 4,
-      "attack": 3,
-      "health": 5,
+      "attack": 4,
+      "health": 7,
       "keywords": [
         "Guard"
       ],
@@ -1103,7 +1104,7 @@
       "effect": {
         "action": "heal",
         "target": "self",
-        "value": 2
+        "value": 3
       },
       "art_asset": "assets/cards/nature_011.png",
       "sprite_sheet": "assets/sprites/nature_011_sheet.png",
@@ -1167,7 +1168,7 @@
       "trigger": "onDestroy",
       "effect": {
         "action": "damage",
-        "target": "enemy_mage",
+        "target": "all_enemies",
         "value": 1
       },
       "art_asset": "assets/cards/rm_002.png",
@@ -1259,7 +1260,7 @@
       "trigger": "onDestroy",
       "effect": {
         "action": "damage",
-        "target": "enemy_mage",
+        "target": "all_enemies",
         "value": 2
       },
       "art_asset": "assets/cards/rm_006.png",
@@ -1275,7 +1276,7 @@
       "faction": "Tech",
       "mana_cost": 4,
       "attack": 3,
-      "health": 5,
+      "health": 6,
       "keywords": [
         "Guard"
       ],
@@ -1298,8 +1299,9 @@
       "faction": "Tech",
       "mana_cost": 4,
       "attack": 4,
-      "health": 4,
+      "health": 5,
       "keywords": [
+        "Guard",
         "Pierce"
       ],
       "trigger": null,
@@ -1319,7 +1321,7 @@
       "name": "Swirl Portal Gun",
       "type": "Spell",
       "faction": "Tech",
-      "mana_cost": 2,
+      "mana_cost": 3,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -1327,7 +1329,7 @@
       "effect": {
         "action": "damage",
         "target": "single_enemy",
-        "value": 3
+        "value": 5
       },
       "art_asset": "assets/cards/rm_009.png",
       "animation_cue": "pixel_portal_blast",
@@ -1338,7 +1340,7 @@
       "name": "Mega-Fruit Juice",
       "type": "Spell",
       "faction": "Tech",
-      "mana_cost": 1,
+      "mana_cost": 2,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -1346,7 +1348,7 @@
       "effect": {
         "action": "buff_atk",
         "target": "friendly_creature",
-        "value": 3
+        "value": 4
       },
       "art_asset": "assets/cards/rm_010.png",
       "animation_cue": "pixel_gear_surge",
@@ -1357,7 +1359,7 @@
       "name": "Vat of Faux Acid",
       "type": "Spell",
       "faction": "Tech",
-      "mana_cost": 3,
+      "mana_cost": 4,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -1365,7 +1367,7 @@
       "effect": {
         "action": "damage",
         "target": "all_enemies",
-        "value": 2
+        "value": 3
       },
       "art_asset": "assets/cards/rm_011.png",
       "animation_cue": "pixel_acid_wave",
@@ -1376,15 +1378,15 @@
       "name": "Plumbus Deluxe",
       "type": "Relic",
       "faction": "Tech",
-      "mana_cost": 3,
+      "mana_cost": 4,
       "attack": null,
       "health": null,
       "keywords": [],
       "trigger": "startOfTurn",
       "effect": {
-        "action": "heal",
+        "action": "draw",
         "target": "self",
-        "value": 2
+        "value": 1
       },
       "art_asset": "assets/cards/rm_012.png",
       "animation_cue": "pixel_emerald_glow",
@@ -1395,14 +1397,14 @@
       "name": "Microverse Battery",
       "type": "Relic",
       "faction": "Tech",
-      "mana_cost": 2,
+      "mana_cost": 3,
       "attack": null,
       "health": null,
       "keywords": [],
       "trigger": "startOfTurn",
       "effect": {
         "action": "damage",
-        "target": "enemy_mage",
+        "target": "all_enemies",
         "value": 1
       },
       "art_asset": "assets/cards/rm_013.png",
@@ -1414,7 +1416,7 @@
       "name": "Council of Rickards",
       "type": "Creature",
       "faction": "Tech",
-      "mana_cost": 5,
+      "mana_cost": 6,
       "attack": 6,
       "health": 5,
       "keywords": [
@@ -1424,7 +1426,7 @@
       "effect": {
         "action": "draw",
         "target": "self",
-        "value": 1
+        "value": 2
       },
       "art_asset": "assets/cards/rm_014.png",
       "sprite_sheet": "assets/sprites/rm_014_sheet.png",
@@ -1460,11 +1462,11 @@
       "name": "Cole-Train, Boulder-Brick",
       "type": "Creature",
       "faction": "Ninja",
-      "mana_cost": 1,
-      "attack": 1,
-      "health": 3,
+      "mana_cost": 2,
+      "attack": 3,
+      "health": 2,
       "keywords": [
-        "Guard"
+        "Pierce"
       ],
       "trigger": null,
       "effect": {
@@ -1485,15 +1487,16 @@
       "faction": "Ninja",
       "mana_cost": 2,
       "attack": 2,
-      "health": 2,
+      "health": 1,
       "keywords": [
-        "Ranged"
+        "Ranged",
+        "Haste"
       ],
-      "trigger": "onSummon",
+      "trigger": null,
       "effect": {
-        "action": "damage",
-        "target": "enemy_mage",
-        "value": 1
+        "action": null,
+        "target": null,
+        "value": null
       },
       "art_asset": "assets/cards/nj_003.png",
       "sprite_sheet": "assets/sprites/nj_003_sheet.png",
@@ -1507,8 +1510,8 @@
       "type": "Creature",
       "faction": "Ninja",
       "mana_cost": 2,
-      "attack": 2,
-      "health": 3,
+      "attack": 3,
+      "health": 2,
       "keywords": [
         "Ranged"
       ],
@@ -1529,11 +1532,11 @@
       "name": "Nya-Wave, Samurai-X",
       "type": "Creature",
       "faction": "Ninja",
-      "mana_cost": 3,
+      "mana_cost": 2,
       "attack": 2,
-      "health": 4,
+      "health": 2,
       "keywords": [
-        "Guard"
+        "Haste"
       ],
       "trigger": "onSummon",
       "effect": {
@@ -1554,7 +1557,7 @@
       "faction": "Ninja",
       "mana_cost": 3,
       "attack": 4,
-      "health": 3,
+      "health": 2,
       "keywords": [
         "Haste"
       ],
@@ -1577,15 +1580,16 @@
       "faction": "Ninja",
       "mana_cost": 4,
       "attack": 5,
-      "health": 4,
+      "health": 2,
       "keywords": [
-        "Pierce"
+        "Pierce",
+        "Haste"
       ],
-      "trigger": "onDestroy",
+      "trigger": null,
       "effect": {
-        "action": "damage",
-        "target": "enemy_mage",
-        "value": 2
+        "action": null,
+        "target": null,
+        "value": null
       },
       "art_asset": "assets/cards/nj_007.png",
       "sprite_sheet": "assets/sprites/nj_007_sheet.png",
@@ -1599,7 +1603,7 @@
       "type": "Creature",
       "faction": "Ninja",
       "mana_cost": 3,
-      "attack": 3,
+      "attack": 4,
       "health": 2,
       "keywords": [
         "Haste"
@@ -1623,15 +1627,16 @@
       "faction": "Ninja",
       "mana_cost": 5,
       "attack": 6,
-      "health": 5,
+      "health": 4,
       "keywords": [
-        "Pierce"
+        "Pierce",
+        "Haste"
       ],
-      "trigger": "onSummon",
+      "trigger": null,
       "effect": {
-        "action": "damage",
-        "target": "enemy_mage",
-        "value": 2
+        "action": null,
+        "target": null,
+        "value": null
       },
       "art_asset": "assets/cards/nj_009.png",
       "sprite_sheet": "assets/sprites/nj_009_sheet.png",
@@ -1663,7 +1668,7 @@
       "name": "Sword of Blazing Gold",
       "type": "Spell",
       "faction": "Ninja",
-      "mana_cost": 1,
+      "mana_cost": 2,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -1671,7 +1676,7 @@
       "effect": {
         "action": "buff_atk",
         "target": "friendly_creature",
-        "value": 3
+        "value": 4
       },
       "art_asset": "assets/cards/nj_011.png",
       "animation_cue": "pixel_gear_surge",
@@ -1682,7 +1687,7 @@
       "name": "Shuriken Flurry",
       "type": "Spell",
       "faction": "Ninja",
-      "mana_cost": 2,
+      "mana_cost": 1,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -1690,7 +1695,7 @@
       "effect": {
         "action": "damage",
         "target": "single_enemy",
-        "value": 3
+        "value": 2
       },
       "art_asset": "assets/cards/nj_012.png",
       "animation_cue": "pixel_spinjitzu_spin",
@@ -1701,15 +1706,15 @@
       "name": "Sensei's Magic Kettle",
       "type": "Relic",
       "faction": "Ninja",
-      "mana_cost": 2,
+      "mana_cost": 3,
       "attack": null,
       "health": null,
       "keywords": [],
       "trigger": "startOfTurn",
       "effect": {
-        "action": "heal",
+        "action": "draw",
         "target": "self",
-        "value": 2
+        "value": 1
       },
       "art_asset": "assets/cards/nj_013.png",
       "animation_cue": "pixel_emerald_glow",
@@ -1745,11 +1750,11 @@
       "keywords": [
         "Haste"
       ],
-      "trigger": null,
+      "trigger": "onSummon",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
       },
       "art_asset": "assets/cards/pk_001.jpg",
       "sprite_sheet": "assets/sprites/pk_001_sheet.png",
@@ -1763,7 +1768,7 @@
       "type": "Creature",
       "faction": "Nature",
       "mana_cost": 1,
-      "attack": 1,
+      "attack": 2,
       "health": 3,
       "keywords": [
         "Guard"
@@ -1785,9 +1790,9 @@
       "name": "Squirt-Turtle",
       "type": "Creature",
       "faction": "Nature",
-      "mana_cost": 2,
-      "attack": 2,
-      "health": 3,
+      "mana_cost": 1,
+      "attack": 1,
+      "health": 2,
       "keywords": [
         "Guard"
       ],
@@ -1795,7 +1800,7 @@
       "effect": {
         "action": "heal",
         "target": "self",
-        "value": 1
+        "value": 2
       },
       "art_asset": "assets/cards/pk_003.jpg",
       "sprite_sheet": "assets/sprites/pk_003_sheet.png",
@@ -1808,9 +1813,9 @@
       "name": "Jiggly-Balloony",
       "type": "Creature",
       "faction": "Nature",
-      "mana_cost": 2,
+      "mana_cost": 1,
       "attack": 1,
-      "health": 3,
+      "health": 2,
       "keywords": [],
       "trigger": "onSummon",
       "effect": {
@@ -1831,15 +1836,15 @@
       "faction": "Nature",
       "mana_cost": 2,
       "attack": 3,
-      "health": 2,
+      "health": 1,
       "keywords": [
         "Haste"
       ],
-      "trigger": null,
+      "trigger": "onSummon",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "draw",
+        "target": "self",
+        "value": 1
       },
       "art_asset": "assets/cards/pk_005.jpg",
       "sprite_sheet": "assets/sprites/pk_005_sheet.png",
@@ -1852,9 +1857,9 @@
       "name": "Psy-Quack",
       "type": "Creature",
       "faction": "Nature",
-      "mana_cost": 3,
-      "attack": 2,
-      "health": 3,
+      "mana_cost": 2,
+      "attack": 3,
+      "health": 2,
       "keywords": [
         "Ranged"
       ],
@@ -1876,8 +1881,8 @@
       "type": "Creature",
       "faction": "Nature",
       "mana_cost": 4,
-      "attack": 3,
-      "health": 6,
+      "attack": 2,
+      "health": 7,
       "keywords": [
         "Guard"
       ],
@@ -1900,7 +1905,7 @@
       "faction": "Nature",
       "mana_cost": 4,
       "attack": 5,
-      "health": 4,
+      "health": 3,
       "keywords": [
         "Pierce"
       ],
@@ -1927,11 +1932,11 @@
       "keywords": [
         "Haste"
       ],
-      "trigger": "onDestroy",
+      "trigger": "onSummon",
       "effect": {
         "action": "damage",
         "target": "enemy_mage",
-        "value": 2
+        "value": 1
       },
       "art_asset": "assets/cards/pk_009.jpg",
       "sprite_sheet": "assets/sprites/pk_009_sheet.png",
@@ -1945,8 +1950,8 @@
       "type": "Creature",
       "faction": "Nature",
       "mana_cost": 5,
-      "attack": 6,
-      "health": 5,
+      "attack": 5,
+      "health": 4,
       "keywords": [
         "Ranged"
       ],
@@ -1967,7 +1972,7 @@
       "name": "Capture Sphere Toss",
       "type": "Spell",
       "faction": "Nature",
-      "mana_cost": 2,
+      "mana_cost": 1,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -1975,7 +1980,7 @@
       "effect": {
         "action": "damage",
         "target": "single_enemy",
-        "value": 3
+        "value": 2
       },
       "art_asset": "assets/cards/pk_011.jpg",
       "animation_cue": "pixel_pokeball_toss",
@@ -2005,7 +2010,7 @@
       "name": "Hyper-Beam Sweep",
       "type": "Spell",
       "faction": "Nature",
-      "mana_cost": 3,
+      "mana_cost": 4,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -2032,7 +2037,7 @@
       "effect": {
         "action": "heal",
         "target": "self",
-        "value": 2
+        "value": 1
       },
       "art_asset": "assets/cards/pk_014.png",
       "animation_cue": "pixel_emerald_glow",
@@ -2044,15 +2049,15 @@
       "type": "Creature",
       "faction": "Light",
       "mana_cost": 1,
-      "attack": 1,
+      "attack": 2,
       "health": 1,
       "keywords": [
-        "Haste"
+        "Ranged"
       ],
       "trigger": "onSummon",
       "effect": {
-        "action": "damage",
-        "target": "enemy_mage",
+        "action": "heal",
+        "target": "self",
         "value": 1
       },
       "art_asset": "assets/cards/zl_001.jpg",
@@ -2091,9 +2096,9 @@
       "faction": "Light",
       "mana_cost": 2,
       "attack": 3,
-      "health": 1,
+      "health": 2,
       "keywords": [
-        "Haste"
+        "Ranged"
       ],
       "trigger": "onDestroy",
       "effect": {
@@ -2113,9 +2118,11 @@
       "type": "Creature",
       "faction": "Light",
       "mana_cost": 2,
-      "attack": 1,
+      "attack": 2,
       "health": 3,
-      "keywords": [],
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "draw",
@@ -2134,8 +2141,8 @@
       "type": "Creature",
       "faction": "Light",
       "mana_cost": 3,
-      "attack": 2,
-      "health": 5,
+      "attack": 3,
+      "health": 6,
       "keywords": [
         "Guard"
       ],
@@ -2180,16 +2187,16 @@
       "type": "Creature",
       "faction": "Light",
       "mana_cost": 3,
-      "attack": 2,
-      "health": 4,
+      "attack": 3,
+      "health": 3,
       "keywords": [
         "Ranged"
       ],
       "trigger": "onSummon",
       "effect": {
-        "action": "draw",
+        "action": "heal",
         "target": "self",
-        "value": 1
+        "value": 2
       },
       "art_asset": "assets/cards/zl_007.jpg",
       "sprite_sheet": "assets/sprites/zl_007_sheet.png",
@@ -2204,7 +2211,7 @@
       "faction": "Light",
       "mana_cost": 3,
       "attack": 4,
-      "health": 2,
+      "health": 3,
       "keywords": [
         "Haste"
       ],
@@ -2229,7 +2236,7 @@
       "attack": 6,
       "health": 5,
       "keywords": [
-        "Pierce"
+        "Ranged"
       ],
       "trigger": "onSummon",
       "effect": {
@@ -2248,7 +2255,7 @@
       "name": "Master-ish Blade",
       "type": "Spell",
       "faction": "Light",
-      "mana_cost": 1,
+      "mana_cost": 2,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -2256,7 +2263,7 @@
       "effect": {
         "action": "buff_atk",
         "target": "friendly_creature",
-        "value": 3
+        "value": 4
       },
       "art_asset": "assets/cards/zl_010.jpg",
       "animation_cue": "pixel_level_up",
@@ -2273,12 +2280,12 @@
       "keywords": [],
       "trigger": null,
       "effect": {
-        "action": "damage",
-        "target": "single_enemy",
-        "value": 3
+        "action": "draw",
+        "target": "self",
+        "value": 2
       },
       "art_asset": "assets/cards/zl_011.jpg",
-      "animation_cue": "pixel_fireball_burst",
+      "animation_cue": "pixel_radar_ping",
       "flavor_text": "Barges into a villager house and hurls their ceramics at foes!"
     },
     {
@@ -2305,7 +2312,7 @@
       "name": "Bottled Fairy Jar",
       "type": "Relic",
       "faction": "Light",
-      "mana_cost": 2,
+      "mana_cost": 3,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -2343,17 +2350,17 @@
       "name": "Bucket-Helm Trooper",
       "type": "Creature",
       "faction": "Shadow",
-      "mana_cost": 1,
+      "mana_cost": 2,
       "attack": 2,
-      "health": 1,
+      "health": 2,
       "keywords": [
         "Ranged"
       ],
-      "trigger": null,
+      "trigger": "onSummon",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "damage",
+        "target": "enemy_mage",
+        "value": 1
       },
       "art_asset": "assets/cards/sw_001.png",
       "sprite_sheet": "assets/sprites/sw_001_sheet.png",
@@ -2368,7 +2375,7 @@
       "faction": "Shadow",
       "mana_cost": 1,
       "attack": 1,
-      "health": 2,
+      "health": 3,
       "keywords": [],
       "trigger": "onSummon",
       "effect": {
@@ -2389,7 +2396,7 @@
       "faction": "Shadow",
       "mana_cost": 2,
       "attack": 2,
-      "health": 4,
+      "health": 5,
       "keywords": [
         "Guard"
       ],
@@ -2414,7 +2421,7 @@
       "attack": 3,
       "health": 2,
       "keywords": [
-        "Haste"
+        "Ranged"
       ],
       "trigger": null,
       "effect": {
@@ -2435,13 +2442,13 @@
       "faction": "Shadow",
       "mana_cost": 3,
       "attack": 2,
-      "health": 3,
+      "health": 4,
       "keywords": [],
       "trigger": "onSummon",
       "effect": {
         "action": "heal",
         "target": "self",
-        "value": 2
+        "value": 3
       },
       "art_asset": "assets/cards/sw_005.png",
       "sprite_sheet": "assets/sprites/sw_005_sheet.png",
@@ -2479,11 +2486,11 @@
       "faction": "Shadow",
       "mana_cost": 4,
       "attack": 4,
-      "health": 3,
+      "health": 4,
       "keywords": [
         "Ranged"
       ],
-      "trigger": "onDestroy",
+      "trigger": "onSummon",
       "effect": {
         "action": "damage",
         "target": "enemy_mage",
@@ -2502,7 +2509,7 @@
       "faction": "Shadow",
       "mana_cost": 5,
       "attack": 5,
-      "health": 5,
+      "health": 6,
       "keywords": [
         "Pierce",
         "Guard"
@@ -2525,14 +2532,16 @@
       "type": "Creature",
       "faction": "Shadow",
       "mana_cost": 6,
-      "attack": 6,
-      "health": 5,
-      "keywords": [],
+      "attack": 5,
+      "health": 6,
+      "keywords": [
+        "Ranged"
+      ],
       "trigger": "onSummon",
       "effect": {
         "action": "damage",
-        "target": "enemy_mage",
-        "value": 3
+        "target": "all_enemies",
+        "value": 2
       },
       "art_asset": "assets/cards/sw_009.png",
       "sprite_sheet": "assets/sprites/sw_009_sheet.png",
@@ -2545,7 +2554,7 @@
       "name": "Glow-Stick Overdrive",
       "type": "Spell",
       "faction": "Shadow",
-      "mana_cost": 1,
+      "mana_cost": 2,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -2553,7 +2562,7 @@
       "effect": {
         "action": "buff_atk",
         "target": "friendly_creature",
-        "value": 3
+        "value": 4
       },
       "art_asset": "assets/cards/sw_010.png",
       "animation_cue": "pixel_gear_surge",
@@ -2564,7 +2573,7 @@
       "name": "Mind-Pinch Squeeze",
       "type": "Spell",
       "faction": "Shadow",
-      "mana_cost": 2,
+      "mana_cost": 3,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -2572,7 +2581,7 @@
       "effect": {
         "action": "damage",
         "target": "single_enemy",
-        "value": 3
+        "value": 5
       },
       "art_asset": "assets/cards/sw_011.png",
       "animation_cue": "pixel_shadow_bolt",
@@ -2591,7 +2600,7 @@
       "effect": {
         "action": "damage",
         "target": "all_enemies",
-        "value": 3
+        "value": 4
       },
       "art_asset": "assets/cards/sw_012.png",
       "animation_cue": "pixel_shadow_bolt",
@@ -2602,7 +2611,7 @@
       "name": "Hologram Distress Call",
       "type": "Relic",
       "faction": "Shadow",
-      "mana_cost": 2,
+      "mana_cost": 3,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -2621,14 +2630,14 @@
       "name": "Suspiciously Round Moon",
       "type": "Relic",
       "faction": "Shadow",
-      "mana_cost": 3,
+      "mana_cost": 4,
       "attack": null,
       "health": null,
       "keywords": [],
       "trigger": "startOfTurn",
       "effect": {
         "action": "damage",
-        "target": "enemy_mage",
+        "target": "all_enemies",
         "value": 1
       },
       "art_asset": "assets/cards/sw_014.png",
@@ -2642,10 +2651,8 @@
       "faction": "Fire",
       "mana_cost": 1,
       "attack": 2,
-      "health": 1,
-      "keywords": [
-        "Haste"
-      ],
+      "health": 3,
+      "keywords": [],
       "trigger": null,
       "effect": {
         "action": null,
@@ -2663,9 +2670,9 @@
       "name": "Green-Cap Nervous Bro",
       "type": "Creature",
       "faction": "Fire",
-      "mana_cost": 1,
-      "attack": 1,
-      "health": 3,
+      "mana_cost": 2,
+      "attack": 2,
+      "health": 5,
       "keywords": [
         "Guard"
       ],
@@ -2687,14 +2694,16 @@
       "type": "Creature",
       "faction": "Fire",
       "mana_cost": 2,
-      "attack": 2,
-      "health": 3,
-      "keywords": [],
+      "attack": 4,
+      "health": 2,
+      "keywords": [
+        "Pierce"
+      ],
       "trigger": "onDestroy",
       "effect": {
         "action": "damage",
-        "target": "enemy_mage",
-        "value": 2
+        "target": "all_enemies",
+        "value": 1
       },
       "art_asset": "assets/cards/mb_003.png",
       "sprite_sheet": "assets/sprites/mb_003_sheet.png",
@@ -2709,7 +2718,7 @@
       "faction": "Fire",
       "mana_cost": 2,
       "attack": 2,
-      "health": 2,
+      "health": 3,
       "keywords": [],
       "trigger": "onSummon",
       "effect": {
@@ -2729,10 +2738,10 @@
       "type": "Creature",
       "faction": "Fire",
       "mana_cost": 3,
-      "attack": 3,
+      "attack": 4,
       "health": 3,
       "keywords": [
-        "Ranged"
+        "Pierce"
       ],
       "trigger": null,
       "effect": {
@@ -2753,19 +2762,19 @@
       "faction": "Fire",
       "mana_cost": 3,
       "attack": 2,
-      "health": 4,
+      "health": 5,
       "keywords": [],
       "trigger": "onSummon",
       "effect": {
         "action": "heal",
         "target": "self",
-        "value": 3
+        "value": 2
       },
       "art_asset": "assets/cards/mb_006.png",
       "sprite_sheet": "assets/sprites/mb_006_sheet.png",
       "motion_profile": "hover",
       "animation_cue": "pixel_leaf_heal",
-      "flavor_text": "Floats gracefully into battle\u2014and miraculously didn't get kidnapped today."
+      "flavor_text": "Floats gracefully into battle—and miraculously didn't get kidnapped today."
     },
     {
       "id": "mb_007",
@@ -2773,7 +2782,7 @@
       "type": "Creature",
       "faction": "Fire",
       "mana_cost": 4,
-      "attack": 5,
+      "attack": 6,
       "health": 3,
       "keywords": [
         "Haste",
@@ -2797,7 +2806,7 @@
       "type": "Creature",
       "faction": "Fire",
       "mana_cost": 5,
-      "attack": 6,
+      "attack": 7,
       "health": 5,
       "keywords": [
         "Pierce"
@@ -2805,8 +2814,8 @@
       "trigger": "onSummon",
       "effect": {
         "action": "damage",
-        "target": "enemy_mage",
-        "value": 2
+        "target": "all_enemies",
+        "value": 1
       },
       "art_asset": "assets/cards/mb_008.png",
       "sprite_sheet": "assets/sprites/mb_008_sheet.png",
@@ -2820,7 +2829,7 @@
       "type": "Creature",
       "faction": "Fire",
       "mana_cost": 6,
-      "attack": 7,
+      "attack": 8,
       "health": 5,
       "keywords": [
         "Haste",
@@ -2843,7 +2852,7 @@
       "name": "Mega Growth Toadstool",
       "type": "Spell",
       "faction": "Fire",
-      "mana_cost": 1,
+      "mana_cost": 2,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -2851,7 +2860,7 @@
       "effect": {
         "action": "buff_hp",
         "target": "friendly_creature",
-        "value": 3
+        "value": 5
       },
       "art_asset": "assets/cards/mb_010.png",
       "animation_cue": "pixel_level_up",
@@ -2862,7 +2871,7 @@
       "name": "Spicy Fire-Blossom",
       "type": "Spell",
       "faction": "Fire",
-      "mana_cost": 2,
+      "mana_cost": 1,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -2870,7 +2879,7 @@
       "effect": {
         "action": "damage",
         "target": "single_enemy",
-        "value": 3
+        "value": 2
       },
       "art_asset": "assets/cards/mb_011.png",
       "animation_cue": "pixel_fireball_burst",
@@ -2881,7 +2890,7 @@
       "name": "Blue Spiky Wing-Shell",
       "type": "Spell",
       "faction": "Fire",
-      "mana_cost": 4,
+      "mana_cost": 5,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -2889,7 +2898,7 @@
       "effect": {
         "action": "damage",
         "target": "all_enemies",
-        "value": 3
+        "value": 4
       },
       "art_asset": "assets/cards/mb_012.png",
       "animation_cue": "pixel_fireball_burst",
@@ -2900,7 +2909,7 @@
       "name": "Green Extra-Life Shroom",
       "type": "Relic",
       "faction": "Fire",
-      "mana_cost": 2,
+      "mana_cost": 3,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -2908,7 +2917,7 @@
       "effect": {
         "action": "heal",
         "target": "self",
-        "value": 2
+        "value": 1
       },
       "art_asset": "assets/cards/mb_013.png",
       "animation_cue": "pixel_emerald_glow",
@@ -2919,14 +2928,14 @@
       "name": "Question-Mark Brick Block",
       "type": "Relic",
       "faction": "Fire",
-      "mana_cost": 3,
+      "mana_cost": 4,
       "attack": null,
       "health": null,
       "keywords": [],
       "trigger": "startOfTurn",
       "effect": {
-        "action": "damage",
-        "target": "enemy_mage",
+        "action": "draw",
+        "target": "self",
         "value": 1
       },
       "art_asset": "assets/cards/mb_014.png",
@@ -2940,9 +2949,11 @@
       "faction": "Light",
       "mana_cost": 1,
       "attack": 1,
-      "health": 2,
-      "keywords": [],
-      "trigger": "onSummon",
+      "health": 3,
+      "keywords": [
+        "Guard"
+      ],
+      "trigger": "onDestroy",
       "effect": {
         "action": "draw",
         "target": "self",
@@ -2961,7 +2972,7 @@
       "faction": "Light",
       "mana_cost": 1,
       "attack": 1,
-      "health": 3,
+      "health": 5,
       "keywords": [
         "Guard"
       ],
@@ -2983,10 +2994,10 @@
       "type": "Creature",
       "faction": "Light",
       "mana_cost": 2,
-      "attack": 3,
-      "health": 1,
+      "attack": 2,
+      "health": 4,
       "keywords": [
-        "Haste"
+        "Guard"
       ],
       "trigger": null,
       "effect": {
@@ -3007,7 +3018,7 @@
       "faction": "Light",
       "mana_cost": 2,
       "attack": 2,
-      "health": 2,
+      "health": 3,
       "keywords": [
         "Ranged"
       ],
@@ -3030,7 +3041,7 @@
       "faction": "Light",
       "mana_cost": 3,
       "attack": 3,
-      "health": 4,
+      "health": 6,
       "keywords": [
         "Guard"
       ],
@@ -3044,7 +3055,7 @@
       "sprite_sheet": "assets/sprites/lr_005_sheet.png",
       "motion_profile": "heavy",
       "animation_cue": "pixel_shield_clang",
-      "flavor_text": "Still only counts as one\u2014unless you politely toss him over the gap."
+      "flavor_text": "Still only counts as one—unless you politely toss him over the gap."
     },
     {
       "id": "lr_006",
@@ -3052,10 +3063,10 @@
       "type": "Creature",
       "faction": "Light",
       "mana_cost": 3,
-      "attack": 4,
-      "health": 3,
+      "attack": 3,
+      "health": 4,
       "keywords": [
-        "Pierce"
+        "Guard"
       ],
       "trigger": null,
       "effect": {
@@ -3076,7 +3087,7 @@
       "faction": "Light",
       "mana_cost": 4,
       "attack": 3,
-      "health": 6,
+      "health": 7,
       "keywords": [
         "Guard"
       ],
@@ -3084,7 +3095,7 @@
       "effect": {
         "action": "heal",
         "target": "self",
-        "value": 2
+        "value": 3
       },
       "art_asset": "assets/cards/lr_007.png",
       "sprite_sheet": "assets/sprites/lr_007_sheet.png",
@@ -3098,11 +3109,11 @@
       "type": "Creature",
       "faction": "Light",
       "mana_cost": 5,
-      "attack": 5,
-      "health": 4,
+      "attack": 4,
+      "health": 5,
       "keywords": [
-        "Haste",
-        "Ranged"
+        "Ranged",
+        "Guard"
       ],
       "trigger": null,
       "effect": {
@@ -3122,16 +3133,16 @@
       "type": "Creature",
       "faction": "Light",
       "mana_cost": 6,
-      "attack": 7,
-      "health": 6,
+      "attack": 6,
+      "health": 7,
       "keywords": [
         "Pierce"
       ],
-      "trigger": null,
+      "trigger": "onSummon",
       "effect": {
-        "action": null,
-        "target": null,
-        "value": null
+        "action": "damage",
+        "target": "all_enemies",
+        "value": 1
       },
       "art_asset": "assets/cards/lr_009.png",
       "sprite_sheet": "assets/sprites/lr_009_sheet.png",
@@ -3152,7 +3163,7 @@
       "effect": {
         "action": "buff_hp",
         "target": "friendly_creature",
-        "value": 3
+        "value": 4
       },
       "art_asset": "assets/cards/lr_010.png",
       "animation_cue": "pixel_emerald_glow",
@@ -3201,7 +3212,7 @@
       "name": "Second Breakfast Basket",
       "type": "Relic",
       "faction": "Light",
-      "mana_cost": 2,
+      "mana_cost": 3,
       "attack": null,
       "health": null,
       "keywords": [],
@@ -3220,14 +3231,14 @@
       "name": "The One Shiny Ring",
       "type": "Relic",
       "faction": "Light",
-      "mana_cost": 3,
+      "mana_cost": 4,
       "attack": null,
       "health": null,
       "keywords": [],
       "trigger": "startOfTurn",
       "effect": {
-        "action": "damage",
-        "target": "enemy_mage",
+        "action": "draw",
+        "target": "self",
         "value": 1
       },
       "art_asset": "assets/cards/lr_014.png",
@@ -3243,13 +3254,12 @@
       "mage_name": "Dark Invader",
       "avatar_asset": "assets/mages/space_skirmish_mage.png",
       "tagline": "Pure Mono-Shadow galactic opera! Laser-swords, grumpy dark lords, fuzzy co-pilots & suspiciously round moon bases.",
-      "badge": "NEW \u00b7 GALAXY",
+      "badge": "NEW · GALAXY",
       "card_ids": [
         "sw_001",
         "sw_001",
         "sw_002",
         "sw_002",
-        "sw_010",
         "sw_010",
         "sw_003",
         "sw_003",
@@ -3259,8 +3269,6 @@
         "sw_011",
         "sw_013",
         "sw_005",
-        "sw_005",
-        "sw_006",
         "sw_006",
         "sw_014",
         "sw_007",
@@ -3268,7 +3276,10 @@
         "sw_012",
         "sw_012",
         "sw_008",
-        "sw_009"
+        "sw_008",
+        "sw_009",
+        "sw_009",
+        "sw_010"
       ]
     },
     {
@@ -3278,7 +3289,7 @@
       "mage_name": "Marv, Red-Cap Plumber",
       "avatar_asset": "assets/mages/plumber_mage.png",
       "tagline": "Pure Mono-Fire pipe-jumping chaos! Spicy fire-blossoms, grumpy walking shrooms, green dinos & spiky turtle kings.",
-      "badge": "NEW \u00b7 PLUMBER",
+      "badge": "NEW · PLUMBER",
       "card_ids": [
         "mb_001",
         "mb_001",
@@ -3290,7 +3301,6 @@
         "mb_003",
         "mb_004",
         "mb_004",
-        "mb_011",
         "mb_011",
         "mb_013",
         "mb_005",
@@ -3301,8 +3311,9 @@
         "mb_007",
         "mb_007",
         "mb_012",
-        "mb_012",
         "mb_008",
+        "mb_008",
+        "mb_009",
         "mb_009"
       ]
     },
@@ -3313,7 +3324,7 @@
       "mage_name": "Grandalf the Mildly Gray",
       "avatar_asset": "assets/mages/ring_fellowship_mage.png",
       "tagline": "Pure Mono-Light epic walking quest! Barefoot snack-lovers, braided axe-dwarves, giant eagles & one shiny jewelry problem.",
-      "badge": "NEW \u00b7 FELLOWSHIP",
+      "badge": "NEW · FELLOWSHIP",
       "card_ids": [
         "lr_001",
         "lr_001",
@@ -3326,7 +3337,6 @@
         "lr_004",
         "lr_004",
         "lr_011",
-        "lr_011",
         "lr_013",
         "lr_005",
         "lr_005",
@@ -3336,8 +3346,9 @@
         "lr_007",
         "lr_007",
         "lr_012",
-        "lr_012",
         "lr_008",
+        "lr_008",
+        "lr_009",
         "lr_009"
       ]
     },
@@ -3348,7 +3359,7 @@
       "mage_name": "Lonk, Hero of Pottery",
       "avatar_asset": "assets/mages/zeldo_mage.jpg",
       "tagline": "Pure Mono-Light dungeon adventuring! Smash clay pots, dodge angry chickens & wield the Golden Triangle.",
-      "badge": "NEW \u00b7 QUEST",
+      "badge": "NEW · QUEST",
       "card_ids": [
         "zl_001",
         "zl_001",
@@ -3383,7 +3394,7 @@
       "mage_name": "Trainer Ashy Ketch-All",
       "avatar_asset": "assets/mages/pokecritters_mage.jpg",
       "tagline": "Pure Mono-Nature tall-grass mayhem! Zappy-Chu rushes, Snore-Lump walls, Capture Spheres & Hyper-Beams.",
-      "badge": "NEW \u00b7 CRITTERS",
+      "badge": "NEW · CRITTERS",
       "card_ids": [
         "pk_001",
         "pk_001",
@@ -3396,6 +3407,7 @@
         "pk_004",
         "pk_004",
         "pk_005",
+        "pk_005",
         "pk_011",
         "pk_011",
         "pk_014",
@@ -3404,9 +3416,8 @@
         "pk_009",
         "pk_009",
         "pk_013",
-        "pk_013",
         "pk_007",
-        "pk_007",
+        "pk_008",
         "pk_008",
         "pk_010"
       ]
@@ -3418,7 +3429,7 @@
       "mage_name": "Sensei Woo",
       "avatar_asset": "assets/mages/brickjago_mage.jpg",
       "tagline": "Pure Mono-Ninja brick-built martial arts! Spin-Fu tornadoes, Golden Weapons & four-armed dojo rivals.",
-      "badge": "NEW \u00b7 NINJA",
+      "badge": "NEW · NINJA",
       "card_ids": [
         "nj_001",
         "nj_001",
@@ -3438,7 +3449,7 @@
         "nj_006",
         "nj_006",
         "nj_008",
-        "nj_010",
+        "nj_008",
         "nj_010",
         "nj_014",
         "nj_007",
@@ -3488,7 +3499,7 @@
       "mage_name": "Pyro Mage",
       "avatar_asset": "assets/mages/p1_mage.jpg",
       "tagline": "Pure Mono-Fire aggression: blazing Haste rushes, molten burn spells, and Pierce drakes.",
-      "badge": "AGGRO \u00b7 BURN",
+      "badge": "AGGRO · BURN",
       "card_ids": [
         "fire_001",
         "fire_001",
@@ -3523,7 +3534,7 @@
       "mage_name": "Frost Mage",
       "avatar_asset": "assets/mages/water_mage.jpg",
       "tagline": "Pure Mono-Water control: reef Guard walls, Ranged frost snipers, sweeping waves & Kraken finishers.",
-      "badge": "CONTROL \u00b7 TEMPO",
+      "badge": "CONTROL · TEMPO",
       "card_ids": [
         "water_001",
         "water_001",
@@ -3558,7 +3569,7 @@
       "mage_name": "Grove Mage",
       "avatar_asset": "assets/mages/p2_mage.jpg",
       "tagline": "Pure Mono-Nature resilience: towering Guard treants, steady healing, HP buffs & Oak Behemoths.",
-      "badge": "HEAL \u00b7 RAMP",
+      "badge": "HEAL · RAMP",
       "card_ids": [
         "nature_008",
         "nature_008",
@@ -3593,7 +3604,7 @@
       "mage_name": "Umbra Mage",
       "avatar_asset": "assets/mages/shadow_mage.jpg",
       "tagline": "Pure Mono-Shadow cunning: cursed death-triggers, Haste assassins, and relentless void drain.",
-      "badge": "CURSE \u00b7 ASSASSIN",
+      "badge": "CURSE · ASSASSIN",
       "card_ids": [
         "shadow_002",
         "shadow_002",

@@ -150,6 +150,47 @@ describe('cards.json dataset and starter decks', () => {
     ]) {
       expect(fs.existsSync(path.resolve('src/assets/ui', uiFrame))).toBe(true);
     }
+
+    // Guard against mechanical deck cloning: no two starter decks may share >= 6/24 identical card signatures
+    const sigOf = (c: CardDefinition): string =>
+      [
+        c.type,
+        c.mana_cost,
+        c.attack ?? '-',
+        c.health ?? '-',
+        [...c.keywords].sort().join('+') || '-',
+        c.trigger ?? '-',
+        c.effect.action ?? '-',
+        c.effect.target ?? '-',
+        c.effect.value ?? '-',
+      ].join('|');
+
+    const builtDecks = dataset.starter_decks.map((d) => ({
+      id: d.id,
+      cards: buildDeckCards(d, catalog),
+    }));
+    for (let i = 0; i < builtDecks.length; i += 1) {
+      for (let j = i + 1; j < builtDecks.length; j += 1) {
+        const countA = new Map<string, number>();
+        for (const c of builtDecks[i].cards) {
+          const s = sigOf(c);
+          countA.set(s, (countA.get(s) ?? 0) + 1);
+        }
+        const countB = new Map<string, number>();
+        for (const c of builtDecks[j].cards) {
+          const s = sigOf(c);
+          countB.set(s, (countB.get(s) ?? 0) + 1);
+        }
+        let overlap = 0;
+        for (const [s, nA] of countA.entries()) {
+          overlap += Math.min(nA, countB.get(s) ?? 0);
+        }
+        expect(
+          overlap,
+          `${builtDecks[i].id} and ${builtDecks[j].id} share ${overlap}/24 identical card signatures`
+        ).toBeLessThan(6);
+      }
+    }
   });
 });
 

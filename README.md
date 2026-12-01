@@ -15,6 +15,7 @@ An animated tactical turn-based card battler built with Vite, TypeScript, HTML5 
 - `npm run build` — Type-check (`tsc`) and build production bundle to `dist/`
 - `npm run preview` — Preview the production build locally
 - `node scripts/optimize-jpg-assets.mjs` — Optimize `.jpg` art assets under `public/assets/`
+- `node scripts/simulate-balance.mjs --games 50 --difficulty ruthless` — Run a 5,500-game round-robin AI balance & diversity simulation
 
 ## Architecture
 - `src/data/cards.json` — Human-readable card definitions and starter decklists
