@@ -1797,7 +1797,7 @@
         "target": "self",
         "value": 1
       },
-      "art_asset": "assets/cards/pk_003.png",
+      "art_asset": "assets/cards/pk_003.jpg",
       "sprite_sheet": "assets/sprites/pk_003_sheet.png",
       "motion_profile": "breathe",
       "animation_cue": "pixel_bubble_wall",
@@ -1818,7 +1818,7 @@
         "target": "self",
         "value": 1
       },
-      "art_asset": "assets/cards/pk_004.png",
+      "art_asset": "assets/cards/pk_004.jpg",
       "sprite_sheet": "assets/sprites/pk_004_sheet.png",
       "motion_profile": "hover",
       "animation_cue": "pixel_radar_ping",
@@ -1841,7 +1841,7 @@
         "target": null,
         "value": null
       },
-      "art_asset": "assets/cards/pk_005.png",
+      "art_asset": "assets/cards/pk_005.jpg",
       "sprite_sheet": "assets/sprites/pk_005_sheet.png",
       "motion_profile": "stalk",
       "animation_cue": "pixel_flame_dash",
@@ -1864,7 +1864,7 @@
         "target": "enemy_mage",
         "value": 1
       },
-      "art_asset": "assets/cards/pk_006.png",
+      "art_asset": "assets/cards/pk_006.jpg",
       "sprite_sheet": "assets/sprites/pk_006_sheet.png",
       "motion_profile": "breathe",
       "animation_cue": "pixel_bolt_zip",
@@ -1887,7 +1887,7 @@
         "target": "self",
         "value": 2
       },
-      "art_asset": "assets/cards/pk_007.png",
+      "art_asset": "assets/cards/pk_007.jpg",
       "sprite_sheet": "assets/sprites/pk_007_sheet.png",
       "motion_profile": "heavy",
       "animation_cue": "pixel_leaf_heal",
@@ -1910,7 +1910,7 @@
         "target": null,
         "value": null
       },
-      "art_asset": "assets/cards/pk_008.png",
+      "art_asset": "assets/cards/pk_008.jpg",
       "sprite_sheet": "assets/sprites/pk_008_sheet.png",
       "motion_profile": "hover",
       "animation_cue": "pixel_lava_charge",
@@ -1933,7 +1933,7 @@
         "target": "enemy_mage",
         "value": 2
       },
-      "art_asset": "assets/cards/pk_009.png",
+      "art_asset": "assets/cards/pk_009.jpg",
       "sprite_sheet": "assets/sprites/pk_009_sheet.png",
       "motion_profile": "hover",
       "animation_cue": "pixel_shadow_burst",
@@ -1977,7 +1977,7 @@
         "target": "single_enemy",
         "value": 3
       },
-      "art_asset": "assets/cards/pk_011.png",
+      "art_asset": "assets/cards/pk_011.jpg",
       "animation_cue": "pixel_pokeball_toss",
       "flavor_text": "Wobbles three times... CLICK! (Or just bonks them really hard.)"
     },
@@ -1996,7 +1996,7 @@
         "target": "friendly_creature",
         "value": 3
       },
-      "art_asset": "assets/cards/pk_012.png",
+      "art_asset": "assets/cards/pk_012.jpg",
       "animation_cue": "pixel_level_up",
       "flavor_text": "Instant +10 Levels! Your critter's attack just went through the roof."
     },
@@ -2015,7 +2015,7 @@
         "target": "all_enemies",
         "value": 2
       },
-      "art_asset": "assets/cards/pk_013.png",
+      "art_asset": "assets/cards/pk_013.jpg",
       "animation_cue": "pixel_hyper_beam",
       "flavor_text": "Blasts a blinding golden-emerald laser across every opposing slot!"
     },
@@ -2296,7 +2296,7 @@
         "target": "all_enemies",
         "value": 2
       },
-      "art_asset": "assets/cards/zl_012.png",
+      "art_asset": "assets/cards/zl_012.jpg",
       "animation_cue": "pixel_spinjitzu_spin",
       "flavor_text": "Hold B for two seconds and mow down every enemy and bush in sight!"
     },
@@ -2765,7 +2765,7 @@
       "sprite_sheet": "assets/sprites/mb_006_sheet.png",
       "motion_profile": "hover",
       "animation_cue": "pixel_leaf_heal",
-      "flavor_text": "Floats gracefully into battle—and miraculously didn't get kidnapped today."
+      "flavor_text": "Floats gracefully into battle\u2014and miraculously didn't get kidnapped today."
     },
     {
       "id": "mb_007",
@@ -3044,7 +3044,7 @@
       "sprite_sheet": "assets/sprites/lr_005_sheet.png",
       "motion_profile": "heavy",
       "animation_cue": "pixel_shield_clang",
-      "flavor_text": "Still only counts as one—unless you politely toss him over the gap."
+      "flavor_text": "Still only counts as one\u2014unless you politely toss him over the gap."
     },
     {
       "id": "lr_006",
@@ -3243,7 +3243,7 @@
       "mage_name": "Dark Invader",
       "avatar_asset": "assets/mages/space_skirmish_mage.png",
       "tagline": "Pure Mono-Shadow galactic opera! Laser-swords, grumpy dark lords, fuzzy co-pilots & suspiciously round moon bases.",
-      "badge": "NEW · GALAXY",
+      "badge": "NEW \u00b7 GALAXY",
       "card_ids": [
         "sw_001",
         "sw_001",
@@ -3278,7 +3278,7 @@
       "mage_name": "Marv, Red-Cap Plumber",
       "avatar_asset": "assets/mages/plumber_mage.png",
       "tagline": "Pure Mono-Fire pipe-jumping chaos! Spicy fire-blossoms, grumpy walking shrooms, green dinos & spiky turtle kings.",
-      "badge": "NEW · PLUMBER",
+      "badge": "NEW \u00b7 PLUMBER",
       "card_ids": [
         "mb_001",
         "mb_001",
@@ -3313,7 +3313,7 @@
       "mage_name": "Grandalf the Mildly Gray",
       "avatar_asset": "assets/mages/ring_fellowship_mage.png",
       "tagline": "Pure Mono-Light epic walking quest! Barefoot snack-lovers, braided axe-dwarves, giant eagles & one shiny jewelry problem.",
-      "badge": "NEW · FELLOWSHIP",
+      "badge": "NEW \u00b7 FELLOWSHIP",
       "card_ids": [
         "lr_001",
         "lr_001",
