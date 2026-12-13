@@ -34,6 +34,14 @@ export interface CardEffect {
 
 export type MotionProfile = 'breathe' | 'hover' | 'stalk' | 'heavy';
 
+export interface AnimatedSpriteConfig {
+  sheet_asset: string;
+  frame_width: number;
+  frame_height: number;
+  cols: number;
+  rows: number;
+}
+
 export interface CardDefinition {
   id: string;
   name: string;
@@ -48,6 +56,7 @@ export interface CardDefinition {
   art_asset: string;
   standee_asset?: string | null;
   sprite_sheet?: string | null;
+  animated_sprite?: AnimatedSpriteConfig | null;
   motion_profile?: MotionProfile;
   animation_cue: string;
   flavor_text: string;

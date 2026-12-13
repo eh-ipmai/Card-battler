@@ -14,8 +14,15 @@ import {
   MageEntity,
   PlayerId,
 } from '../engine/types';
+import {
+  crunchImageToPixelDataUrl,
+  isCrtEnabled,
+  setCrtEnabled,
+  syncCrtFromStorage,
+} from './pixelCrunch';
 import { RetroAudio } from './RetroAudio';
 import { GameMode } from './SetupScreen';
+import { SpriteLabModal } from './SpriteLabModal';
 import { VfxLayer } from './VfxLayer';
 
 export interface ArenaUIOptions {
@@ -106,6 +113,8 @@ export class ArenaUI {
   private audio: RetroAudio;
   private vfx: VfxLayer;
   private magicAuraEl: HTMLDivElement;
+  private spriteLab: SpriteLabModal | null = null;
+  private crunchedArtUrls = new Map<string, string>();
 
   private selection: SelectionState = { kind: 'none' };
   private statusNotice = '';
@@ -191,6 +200,18 @@ export class ArenaUI {
     window.addEventListener('blur', this.boundPointerCancel);
     this.root.addEventListener('click', this.boundClick);
 
+    syncCrtFromStorage();
+    const emberArt = assetUrl('assets/cards/fire_001.jpg');
+    void crunchImageToPixelDataUrl(emberArt, 64, 6).then((dataUrl) => {
+      this.crunchedArtUrls.set(emberArt, dataUrl);
+      const imgs = this.root.querySelectorAll<HTMLImageElement>(
+        `img[data-crunch-src="${emberArt}"]`
+      );
+      imgs.forEach((img) => {
+        img.src = dataUrl;
+      });
+    });
+
     this.render();
     this.syncEntityMeta();
     this.syncCanvasAuras();
@@ -209,6 +230,10 @@ export class ArenaUI {
       unsub();
     }
     this.unsubscribers = [];
+    if (this.spriteLab) {
+      this.spriteLab.destroy();
+      this.spriteLab = null;
+    }
     this.audio.destroy();
     this.vfx.destroy();
     this.magicAuraEl.remove();
@@ -616,8 +641,9 @@ export class ArenaUI {
           const meta = this.entityMeta.get(entity_id);
           const liveEl = this.findElementByEntityId(entity_id);
           const liveCrest =
-            liveEl?.querySelector('.unit-standee-crest, .unit-standee-cutout') ??
-            liveEl;
+            liveEl?.querySelector(
+              '.unit-pixel-sprite, .unit-standee-crest, .unit-standee-cutout'
+            ) ?? liveEl;
           const capturedRect = liveCrest?.getBoundingClientRect() ?? null;
           const capturedArt = meta?.artUrl ?? '';
           const faction: Faction = meta?.faction ?? 'Fire';
@@ -825,6 +851,24 @@ export class ArenaUI {
         this.audio.setMusicEnabled(nextEnabled);
         this.audio.playSelect();
         this.render();
+        return;
+      }
+
+      case 'toggle-crt': {
+        this.audio.playSelect();
+        setCrtEnabled(!isCrtEnabled());
+        this.render();
+        return;
+      }
+
+      case 'open-sprite-lab': {
+        this.audio.playSelect();
+        if (!this.spriteLab) {
+          this.spriteLab = new SpriteLabModal(() => {
+            this.spriteLab = null;
+            this.render();
+          });
+        }
         return;
       }
 
@@ -1247,6 +1291,16 @@ export class ArenaUI {
             >
               ♫ BGM: ${this.audio.isMusicEnabled() ? 'ON' : 'OFF'}
             </button>
+            <button
+              class="px-btn ${isCrtEnabled() ? 'px-btn-confirm' : ''}"
+              data-action="toggle-crt"
+              aria-pressed="${isCrtEnabled() ? 'true' : 'false'}"
+            >
+              📺 CRT: ${isCrtEnabled() ? 'ON' : 'OFF'}
+            </button>
+            <button class="px-btn px-btn-end" data-action="open-sprite-lab">
+              🔥 Sprite Lab
+            </button>
             ${
               this.mode === 'local_1v1'
                 ? `<button class="px-btn" data-action="toggle-privacy">
@@ -1409,12 +1463,20 @@ export class ArenaUI {
                             </div>
                             <div class="card-type-line">${card.faction} · ${card.type}</div>
                             <div class="card-art-frame">
-                              <img
-                                class="card-art-img"
-                                src="${escapeHtml(assetUrl(card.art_asset))}"
-                                alt="${escapeHtml(card.name)}"
-                                loading="eager"
-                              />
+                              ${(() => {
+                                const rawArt = assetUrl(card.art_asset);
+                                const useCrunch = Boolean(card.animated_sprite);
+                                const displaySrc = useCrunch
+                                  ? this.crunchedArtUrls.get(rawArt) ?? rawArt
+                                  : rawArt;
+                                return `<img
+                                  class="card-art-img ${useCrunch ? 'is-pixel-crunched' : ''}"
+                                  ${useCrunch ? `data-crunch-src="${escapeHtml(rawArt)}"` : ''}
+                                  src="${escapeHtml(displaySrc)}"
+                                  alt="${escapeHtml(card.name)}"
+                                  loading="eager"
+                                />`;
+                              })()}
                             </div>
                             ${this.renderKeywordTags(card.keywords)}
                             <p class="card-effect-text">${escapeHtml(describeCardEffect(card))}</p>
@@ -1670,6 +1732,7 @@ export class ArenaUI {
 
     const atkBuffed = creature.current_attack > (creature.card.attack ?? 0);
     const hpBuffed = creature.max_health > (creature.card.health ?? 0);
+    const animSprite = creature.card.animated_sprite ?? null;
     const hasTransparentStandee = Boolean(creature.card.standee_asset);
     const standeeUrl = assetUrl(
       creature.card.standee_asset || creature.card.art_asset
@@ -1691,27 +1754,35 @@ export class ArenaUI {
           <div class="pedestal-rune-ring"></div>
         </div>
 
-        <div class="unit-standee-rig motion-${motionProfile}">
+        <div class="unit-standee-rig ${animSprite ? 'is-animated-sprite-rig' : `motion-${motionProfile}`}">
           ${
             creature.summoning_sickness
               ? `<span class="sprite-zzz" aria-hidden="true">Z z</span>`
               : ''
           }
           ${
-            hasTransparentStandee
-              ? `<img
-                   class="unit-standee-cutout"
-                   src="${escapeHtml(standeeUrl)}"
-                   alt="${escapeHtml(creature.card.name)}"
-                 />`
-              : `<div class="unit-standee-crest faction-rim-${creature.card.faction}">
-                   <img
-                     class="unit-standee-art"
+            animSprite
+              ? `<div
+                   class="unit-pixel-sprite"
+                   data-sprite-state="idle"
+                   style="background-image: url('${escapeHtml(assetUrl(animSprite.sheet_asset))}');"
+                   role="img"
+                   aria-label="${escapeHtml(creature.card.name)}"
+                 ></div>`
+              : hasTransparentStandee
+                ? `<img
+                     class="unit-standee-cutout"
                      src="${escapeHtml(standeeUrl)}"
                      alt="${escapeHtml(creature.card.name)}"
-                   />
-                   <div class="standee-sheen" aria-hidden="true"></div>
-                 </div>`
+                   />`
+                : `<div class="unit-standee-crest faction-rim-${creature.card.faction}">
+                     <img
+                       class="unit-standee-art"
+                       src="${escapeHtml(standeeUrl)}"
+                       alt="${escapeHtml(creature.card.name)}"
+                     />
+                     <div class="standee-sheen" aria-hidden="true"></div>
+                   </div>`
           }
           <div class="unit-ground-shadow" aria-hidden="true"></div>
         </div>

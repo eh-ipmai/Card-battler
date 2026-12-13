@@ -1832,6 +1832,19 @@ export class VfxLayer {
     rig.classList.add('vfx-hit-flash');
     this.schedule(() => rig.classList.remove('vfx-hit-flash'), 300);
 
+    const pixelSprite = targetEl.querySelector<HTMLElement>('.unit-pixel-sprite');
+    if (pixelSprite) {
+      pixelSprite.dataset.spriteState = 'hurt';
+      pixelSprite.style.animation = 'none';
+      void pixelSprite.offsetWidth;
+      pixelSprite.style.animation = '';
+      this.schedule(() => {
+        if (pixelSprite.isConnected && pixelSprite.dataset.spriteState === 'hurt') {
+          pixelSprite.dataset.spriteState = 'idle';
+        }
+      }, 420);
+    }
+
     const popup = document.createElement('div');
     popup.className = `vfx-dmg-popup ${isLethal ? 'lethal' : amount >= 4 ? 'heavy' : ''}`;
     popup.textContent = isLethal ? `K.O.! -${amount}` : `-${amount}`;
@@ -2861,6 +2874,19 @@ export class VfxLayer {
     const from = this.getCenter(attackerEl);
     const to = this.getCenter(targetEl);
     const palette = FACTION_PALETTE[faction];
+
+    const pixelSprite = attackerEl.querySelector<HTMLElement>('.unit-pixel-sprite');
+    if (pixelSprite) {
+      pixelSprite.dataset.spriteState = 'attack';
+      pixelSprite.style.animation = 'none';
+      void pixelSprite.offsetWidth;
+      pixelSprite.style.animation = '';
+      this.schedule(() => {
+        if (pixelSprite.isConnected && pixelSprite.dataset.spriteState === 'attack') {
+          pixelSprite.dataset.spriteState = 'idle';
+        }
+      }, 440);
+    }
 
     if (isRanged) {
       const midX = (from.x + to.x) / 2;

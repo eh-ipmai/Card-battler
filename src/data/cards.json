@@ -19,6 +19,13 @@
       },
       "art_asset": "assets/cards/fire_001.jpg",
       "sprite_sheet": "assets/sprites/fire_001_sheet.png",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/fire_001_metalslug.png",
+        "frame_width": 48,
+        "frame_height": 48,
+        "cols": 4,
+        "rows": 3
+      },
       "motion_profile": "stalk",
       "animation_cue": "pixel_flame_dash",
       "flavor_text": "Strikes before the smoke even clears."

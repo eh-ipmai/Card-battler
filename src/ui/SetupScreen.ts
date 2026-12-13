@@ -5,6 +5,8 @@ import {
   Faction,
   StarterDeckDefinition,
 } from '../engine/types';
+import { isCrtEnabled, setCrtEnabled, syncCrtFromStorage } from './pixelCrunch';
+import { SpriteLabModal } from './SpriteLabModal';
 
 const FACTION_COLOR_LABEL: Record<Faction, string> = {
   Fire: '🔥 FIRE',
@@ -116,6 +118,7 @@ export class SetupScreen {
   private p2CustomName = false;
   private openDropdown: 'p1' | 'p2' | null = null;
   private inspectingDeckId: string | null = null;
+  private spriteLab: SpriteLabModal | null = null;
   private onStartMatch: (config: MatchSetupConfig) => void;
 
   private boundClick: (e: Event) => void;
@@ -163,10 +166,15 @@ export class SetupScreen {
     document.addEventListener('click', this.boundDocClick);
     window.addEventListener('keydown', this.boundKeyDown);
 
+    syncCrtFromStorage();
     this.render();
   }
 
   destroy(): void {
+    if (this.spriteLab) {
+      this.spriteLab.destroy();
+      this.spriteLab = null;
+    }
     this.root.removeEventListener('click', this.boundClick);
     this.root.removeEventListener('input', this.boundInput);
     document.removeEventListener('click', this.boundDocClick);
@@ -385,6 +393,22 @@ export class SetupScreen {
       case 'close-inspect': {
         this.inspectingDeckId = null;
         this.render();
+        return;
+      }
+
+      case 'toggle-crt': {
+        setCrtEnabled(!isCrtEnabled());
+        this.render();
+        return;
+      }
+
+      case 'open-sprite-lab': {
+        if (!this.spriteLab) {
+          this.spriteLab = new SpriteLabModal(() => {
+            this.spriteLab = null;
+            this.render();
+          });
+        }
         return;
       }
 
@@ -813,6 +837,22 @@ export class SetupScreen {
                 `
                 : ''
             }
+            <div class="mode-group">
+              <button
+                type="button"
+                class="px-btn px-btn-end"
+                data-setup-action="open-sprite-lab"
+              >
+                🔥 Ember Imp · 3-Phase Sprite Lab
+              </button>
+              <button
+                type="button"
+                class="px-btn ${isCrtEnabled() ? 'px-btn-confirm' : ''}"
+                data-setup-action="toggle-crt"
+              >
+                📺 CRT: ${isCrtEnabled() ? 'ON' : 'OFF'}
+              </button>
+            </div>
           </div>
         </header>
 
