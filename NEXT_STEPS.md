@@ -26,18 +26,18 @@ Use this file when restarting the Codespace or starting a new AI session so work
 
 **Pipeline**: Generate 1 single wide 3-pose chroma-key strip (`LEFT=Idle | CENTER=Attack | RIGHT=Hurt`) per creature via `image-generator`, then assemble with `node scripts/build-metalslug-sheet.mjs --strip <jpg> --key <magenta|cyan|green> --out public/assets/sprites/<id>_metalslug.png` and add `animated_sprite` (`80×80`, `4×3`) to `src/data/cards.json`.
 
-### Already Upgraded to High-Craft 80×80 12-Frame Metal Slug Spritesheets
+### Already Upgraded to High-Craft 80×80 12-Frame Metal Slug Spritesheets (6 Total — 5/9 Plumber Deck!)
 - `fire_001` (**Ember Imp** — Pyro Mage / Inferno Vanguard)
 - `mb_001` (**Grumpy Walking Shroom** — Marv, Red-Cap Plumber)
 - `mb_003` (**Helmet Shell-Turtle** — Marv, Red-Cap Plumber)
+- `mb_004` (**Tongue-Flick Green Dino** — Marv, Red-Cap Plumber)
+- `mb_005` (**Chomp-Pipe Flesh-Plant** — Marv, Red-Cap Plumber)
+- `mb_007` (**Chained Barking Iron-Ball** — Marv, Red-Cap Plumber)
 
-### Remaining Red-Cap Plumber Creatures (7 left — fits in 1 single 5-hour quota window!)
-Paused on `2026-12-13T04:26Z` due to the 5-hour image-generation quota (`HTTP 429 RESOURCE_EXHAUSTED`, resets in ~4h48m):
+### Remaining Red-Cap Plumber Creatures (4 left — fits easily in 1 single 5-hour quota window!)
+Paused on `2026-12-13T14:22Z` due to the 5-hour image-generation quota (`HTTP 429 RESOURCE_EXHAUSTED`, resets in ~4h58m). All 4 refreshed prompts are saved in [`scripts/metalslug-manifest.json`](scripts/metalslug-manifest.json):
 - `mb_002` — **Green-Cap Nervous Bro** (`--key magenta`, Guard manhole-cover shield)
-- `mb_004` — **Tongue-Flick Green Dino** (`--key cyan`, stretchy red tongue attack)
-- `mb_005` — **Chomp-Pipe Flesh-Plant** (`--key cyan`, warp-pipe fireball bite)
 - `mb_006` — **Parasol Monarch Peach-y** (`--key green`, pink battle parasol thrust)
-- `mb_007` — **Chained Barking Iron-Ball** (`--key magenta`, snapping iron cannonball on steel chain)
 - `mb_008` — **Spiky Lava Turtle-King** (`--key cyan`, fire-breathing dragon-turtle boss)
 - `mb_009` — **Rainbow Star Plumber** (`--key green`, golden-orange invincible star-power uppercut)
 

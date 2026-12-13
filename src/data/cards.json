@@ -2749,6 +2749,13 @@
       },
       "art_asset": "assets/cards/mb_004.png",
       "sprite_sheet": "assets/sprites/mb_004_sheet.png",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/mb_004_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      },
       "motion_profile": "breathe",
       "animation_cue": "pixel_level_up",
       "flavor_text": "Eats literally anything on the board and lays a suspiciously speckled egg."
@@ -2772,6 +2779,13 @@
       },
       "art_asset": "assets/cards/mb_005.png",
       "sprite_sheet": "assets/sprites/mb_005_sheet.png",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/mb_005_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      },
       "motion_profile": "breathe",
       "animation_cue": "pixel_fire_arrow",
       "flavor_text": "Pops out of shiny green plumbing pipes to spit blistering fireballs."
@@ -2817,6 +2831,13 @@
       },
       "art_asset": "assets/cards/mb_007.png",
       "sprite_sheet": "assets/sprites/mb_007_sheet.png",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/mb_007_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      },
       "motion_profile": "heavy",
       "animation_cue": "pixel_lava_charge",
       "flavor_text": "Strains furiously against a tiny wooden stake until something snaps."
