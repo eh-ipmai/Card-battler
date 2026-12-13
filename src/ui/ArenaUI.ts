@@ -372,6 +372,9 @@ export class ArenaUI {
       });
     }
     this.vfx.syncUnitAuras(tracked);
+    const arenaEl = this.root.querySelector('.arena-center');
+    const craters = Array.from(this.root.querySelectorAll('.is-scorched-slot'));
+    this.vfx.syncArenaStage(arenaEl, craters);
   }
 
   private syncEntityMeta(): void {
@@ -1648,7 +1651,9 @@ export class ArenaUI {
       <section class="px-panel mage-bar ${isCurrentTurnOwner ? 'active-mage-bar' : ''}" aria-label="${escapeHtml(mage.mage_name)} Status">
         <div class="mage-identity">
           <button
-            class="mage-portrait-btn ${isValidMageTarget ? 'is-valid-target' : ''}"
+            class="mage-portrait-btn ${isValidMageTarget ? 'is-valid-target' : ''} ${
+              lowHp ? 'is-low-hp' : ''
+            }"
             data-action="tap-mage"
             data-player="${mage.player_id}"
             aria-label="${escapeHtml(mage.mage_name)} (${mage.hp} HP)"
@@ -1805,6 +1810,12 @@ export class ArenaUI {
         <div class="unit-card-pedestal faction-${creature.card.faction}">
           <div class="pedestal-rune-ring"></div>
         </div>
+
+        ${
+          isEligibleAttacker
+            ? `<span class="attacker-ready-arrow" aria-hidden="true">▼ ⚔</span>`
+            : ''
+        }
 
         <div class="unit-standee-rig ${animSprite ? 'is-animated-sprite-rig' : `motion-${motionProfile}`}">
           ${

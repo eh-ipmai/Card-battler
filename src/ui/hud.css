@@ -5543,3 +5543,232 @@ body.crt-mode::after {
   75% { filter: brightness(1.2) saturate(2); }
   100% { filter: none; }
 }
+
+/* ==========================================================================
+   FULL-GAME ARCADE ANIMATION PASS
+   Living Mage portraits, relic levitation, mana pip cascade, deck draw pop,
+   custom-combo dash afterimages, ready-attacker markers & lively lobby!
+   ========================================================================== */
+
+/* Active Mage Fighter-Select Breathing Bounce */
+.active-mage-bar .mage-avatar-img {
+  animation: mageIdleBob 0.88s steps(4, end) infinite;
+  transform-origin: center bottom;
+}
+
+@keyframes mageIdleBob {
+  0% { transform: translateY(0) scale(1, 1); }
+  25% { transform: translateY(2px) scale(1.04, 0.96); }
+  50% { transform: translateY(-2px) scale(0.98, 1.03); }
+  75% { transform: translateY(0) scale(1.01, 0.99); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* Low-HP Arcade Danger Heartbeat on Mage Portrait */
+.mage-portrait-btn.is-low-hp {
+  animation: mageLowHpDanger 0.56s steps(2, end) infinite;
+}
+
+@keyframes mageLowHpDanger {
+  0%,
+  100% {
+    border-color: #ff3b3b;
+    background: #301016;
+  }
+  50% {
+    border-color: #ffd43b;
+    background: #202636;
+  }
+}
+
+/* Mage Spell-Cast Super-Flash Surge */
+.mage-portrait-btn.vfx-mage-cast {
+  animation: mageCastSurge 0.56s steps(5, end);
+}
+
+.mage-portrait-btn.vfx-mage-cast .mage-avatar-frame {
+  border-color: #ffffff;
+  animation: mageCastAvatarFlash 0.56s steps(4, end);
+}
+
+@keyframes mageCastSurge {
+  0% { transform: scale(1); background: #202636; }
+  20% { transform: scale(1.09) translateY(-4px); background: #3c3416; }
+  50% { transform: scale(1.05) translateY(-2px); background: #1e3b4f; }
+  80% { transform: scale(1.02); background: #202636; }
+  100% { transform: scale(1); background: #202636; }
+}
+
+@keyframes mageCastAvatarFlash {
+  0% { filter: brightness(4.2) saturate(1.8); }
+  40% { filter: brightness(2) saturate(1.5); }
+  75% { filter: brightness(1.3); }
+  100% { filter: none; }
+}
+
+/* Equipped Relic Levitating Pixel Bob */
+.relic-slot.equipped .relic-thumb {
+  animation: relicFloatStep 0.96s steps(4, end) infinite;
+}
+
+@keyframes relicFloatStep {
+  0% { transform: translateY(0); }
+  25% { transform: translateY(-3px); }
+  50% { transform: translateY(-4px); }
+  75% { transform: translateY(-1px); }
+  100% { transform: translateY(0); }
+}
+
+/* Mana Pip Staggered Arcade Refill Cascade */
+.energy-orb-wrap.vfx-mana-cascade .mana-pip.filled {
+  animation: manaPipCascade 0.34s steps(4, end) calc(var(--pip-idx, 0) * 52ms) both;
+}
+
+@keyframes manaPipCascade {
+  0% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+  35% {
+    transform: translateY(-5px) scale(1.22);
+    filter: brightness(2.8);
+  }
+  75% {
+    transform: translateY(1px) scale(0.95);
+    filter: brightness(1.4);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: none;
+  }
+}
+
+/* Deck Badge Snappy Card-Deal Pop */
+.stat-badge.vfx-deck-pop {
+  animation: deckDealPop 0.32s steps(4, end);
+}
+
+@keyframes deckDealPop {
+  0% { transform: scale(1); border-color: var(--arcade-black); }
+  25% { transform: translateY(-5px) scale(1.12); border-color: var(--arcade-gold); color: #fff36b; }
+  65% { transform: translateY(2px) scale(0.96); border-color: var(--arcade-cyan); }
+  100% { transform: scale(1); border-color: var(--arcade-black); }
+}
+
+/* Custom-Combo / Metal Slug Melee Dash Afterimages */
+.vfx-dash-afterimage {
+  pointer-events: none;
+  z-index: 82;
+  filter: brightness(1.9) saturate(2.5) drop-shadow(0 0 0 var(--afterimage-tint, #ffd43b));
+  animation: dashAfterimageFade 0.22s steps(3, end) forwards;
+}
+
+@keyframes dashAfterimageFade {
+  0% {
+    opacity: 0.72;
+    filter: brightness(2.6) saturate(3) contrast(1.4);
+  }
+  50% {
+    opacity: 0.42;
+    filter: brightness(1.6) saturate(2);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Combat Phase Ready-to-Strike Bouncing Arcade Sword Arrow */
+.attacker-ready-arrow {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  padding: 1px 6px;
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #140d04;
+  background: var(--arcade-gold);
+  border: 2px solid var(--arcade-black);
+  box-shadow: 2px 2px 0 #000;
+  pointer-events: none;
+  animation: readyArrowBounce 0.48s steps(3, end) infinite;
+}
+
+@keyframes readyArrowBounce {
+  0% { transform: translate(-50%, 0); background: #ffd43b; }
+  50% { transform: translate(-50%, -6px); background: #fff36b; }
+  100% { transform: translate(-50%, 0); background: #ff981a; }
+}
+
+/* Selected Hand Card Energetic Arcade Jiggle */
+.hand-card.is-selected {
+  animation: arcadeCardSelectJiggle 0.44s steps(4, end) infinite;
+}
+
+@keyframes arcadeCardSelectJiggle {
+  0% {
+    border-color: var(--arcade-cyan);
+    transform: translateY(-12px) rotate(-1.5deg);
+    box-shadow: 0 0 0 3px var(--arcade-black), 6px 12px 0 #000;
+  }
+  25% {
+    border-color: var(--arcade-gold);
+    transform: translateY(-15px) rotate(0deg);
+    box-shadow: 0 0 0 3px var(--arcade-black), 6px 15px 0 #000;
+  }
+  50% {
+    border-color: #ffffff;
+    transform: translateY(-12px) rotate(1.5deg);
+    box-shadow: 0 0 0 3px var(--arcade-black), 6px 12px 0 #000;
+  }
+  75% {
+    border-color: var(--arcade-gold);
+    transform: translateY(-14px) rotate(0deg);
+    box-shadow: 0 0 0 3px var(--arcade-black), 6px 14px 0 #000;
+  }
+  100% {
+    border-color: var(--arcade-cyan);
+    transform: translateY(-12px) rotate(-1.5deg);
+    box-shadow: 0 0 0 3px var(--arcade-black), 6px 12px 0 #000;
+  }
+}
+
+/* Alive Setup Lobby Fighter-Select Polish */
+.mage-showcase-portrait {
+  animation: mageIdleBob 0.96s steps(4, end) infinite;
+  transform-origin: center bottom;
+}
+
+.setup-hero-title {
+  animation: arcadeHeroBounce 1.4s steps(4, end) infinite;
+}
+
+@keyframes arcadeHeroBounce {
+  0%,
+  100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.setup-launch-btn {
+  animation: arcadeLaunchBounce 0.64s steps(2, end) infinite;
+}
+
+@keyframes arcadeLaunchBounce {
+  0%,
+  100% {
+    background: #ffbe24;
+    color: #140d04;
+    transform: translateY(0);
+  }
+  50% {
+    background: #fff36b;
+    color: #140d04;
+    transform: translateY(-3px);
+  }
+}
+
+.overlay-card.victory-modal .overlay-title {
+  animation: arcadeHeroBounce 0.64s steps(4, end) infinite;
+}

@@ -215,6 +215,8 @@ export class VfxLayer {
   private runes: SpinningRune[] = [];
   private waves: WaveSweep[] = [];
   private trackedUnits: TrackedUnitAura[] = [];
+  private trackedArenaEl: Element | null = null;
+  private trackedCraters: Element[] = [];
 
   private targeting: TargetingState = {
     fromX: 0,
@@ -232,7 +234,12 @@ export class VfxLayer {
   private elapsedClock = 0;
   private auraAccumulator = 0;
   private ambientAccumulator = 0;
+  private brazierAccumulator = 0;
+  private craterAccumulator = 0;
   private fireworkAccumulator = 0;
+  private speedLineTimer = 0;
+  private speedLineColor = '#ffd454';
+  private superFlashTimer = 0;
   private victoryFireworksActive = false;
   private playerMagicFaction: Faction = 'Fire';
   private rivalMagicFaction: Faction = 'Nature';
@@ -260,6 +267,11 @@ export class VfxLayer {
 
   syncUnitAuras(units: TrackedUnitAura[]): void {
     this.trackedUnits = units;
+  }
+
+  syncArenaStage(arenaEl: Element | null, craterEls: Element[]): void {
+    this.trackedArenaEl = arenaEl;
+    this.trackedCraters = craterEls;
   }
 
   setAmbientMagic(
@@ -352,6 +364,8 @@ export class VfxLayer {
     this.runes = [];
     this.waves = [];
     this.trackedUnits = [];
+    this.trackedArenaEl = null;
+    this.trackedCraters = [];
     this.victoryFireworksActive = false;
     this.targeting.active = false;
     this.stage.remove();
@@ -1072,10 +1086,186 @@ export class VfxLayer {
     }
   }
 
+  private emitArenaStageLife(dt: number): void {
+    // 1. Rising embers & ash flecks from the 4 corner arcade braziers
+    if (this.trackedArenaEl && this.trackedArenaEl.isConnected) {
+      this.brazierAccumulator += dt;
+      const bInterval = this.combatMagicIntensity ? 0.14 : 0.24;
+      if (this.brazierAccumulator >= bInterval) {
+        this.brazierAccumulator = 0;
+        const rect = this.trackedArenaEl.getBoundingClientRect();
+        if (rect.width > 120 && rect.height > 120) {
+          const insetX = 18;
+          const insetY = 20;
+          const corners = [
+            { x: rect.left + insetX, y: rect.top + insetY },
+            { x: rect.right - insetX, y: rect.top + insetY },
+            { x: rect.left + insetX, y: rect.bottom - insetY },
+            { x: rect.right - insetX, y: rect.bottom - insetY },
+          ];
+          const pick = corners[Math.floor(Math.random() * corners.length)];
+          this.pushParticle({
+            x: pick.x + (Math.random() - 0.5) * 10,
+            y: pick.y - 8,
+            vx: (Math.random() - 0.5) * 28,
+            vy: -38 - Math.random() * (this.combatMagicIntensity ? 58 : 34),
+            size: 2.6 + Math.random() * 1.8,
+            color: Math.random() < 0.45 ? '#fff36b' : '#ff7b1c',
+            alpha: 1,
+            life: 0,
+            maxLife: 0.45 + Math.random() * 0.35,
+            gravity: -16,
+            drag: 0.96,
+            shape: Math.random() < 0.5 ? 'spark' : 'circle',
+            rot: 0,
+            vrot: 0,
+            glow: false,
+          });
+        }
+      }
+    }
+
+    // 2. Slow billowing charcoal smoke & ember pops from scorched blast craters
+    if (this.trackedCraters.length > 0) {
+      this.craterAccumulator += dt;
+      if (this.craterAccumulator >= 0.34) {
+        this.craterAccumulator = 0;
+        const crater =
+          this.trackedCraters[
+            Math.floor(Math.random() * this.trackedCraters.length)
+          ];
+        if (crater && crater.isConnected) {
+          const rect = crater.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const cx = rect.left + rect.width * (0.35 + Math.random() * 0.3);
+            const cy = rect.top + rect.height * 0.55;
+            this.pushPuff({
+              x: cx,
+              y: cy,
+              vx: (Math.random() - 0.5) * 18,
+              vy: -24 - Math.random() * 20,
+              radius: 5,
+              maxRadius: 11 + Math.random() * 5,
+              life: 0,
+              maxLife: 0.58 + Math.random() * 0.22,
+              delay: 0,
+              kind: 'smoke',
+            });
+            if (Math.random() < 0.5) {
+              this.pushParticle({
+                x: cx,
+                y: cy,
+                vx: (Math.random() - 0.5) * 42,
+                vy: -55 - Math.random() * 45,
+                size: 2.8,
+                color: Math.random() < 0.5 ? '#ff7b1c' : '#ffd43b',
+                alpha: 1,
+                life: 0,
+                maxLife: 0.4,
+                gravity: 120,
+                drag: 0.95,
+                shape: 'spark',
+                rot: 0,
+                vrot: 0,
+                glow: false,
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private renderArenaBraziers(ctx: CanvasRenderingContext2D): void {
+    if (!this.trackedArenaEl || !this.trackedArenaEl.isConnected) return;
+    const rect = this.trackedArenaEl.getBoundingClientRect();
+    if (rect.width < 140 || rect.height < 140) return;
+
+    const p = PIXEL_SCALE;
+    const insetX = 18;
+    const insetY = 20;
+    const corners = [
+      { x: rect.left + insetX, y: rect.top + insetY, phase: 0 },
+      { x: rect.right - insetX, y: rect.top + insetY, phase: 1 },
+      { x: rect.left + insetX, y: rect.bottom - insetY, phase: 2 },
+      { x: rect.right - insetX, y: rect.bottom - insetY, phase: 3 },
+    ];
+    const frameBase = Math.floor(
+      this.elapsedClock * (this.combatMagicIntensity ? 12 : 8)
+    );
+    const boost = this.combatMagicIntensity ? p : 0;
+
+    for (const c of corners) {
+      const gx = this.px(c.x);
+      const gy = this.px(c.y);
+      const f = (frameBase + c.phase) % 4;
+      const sway = f === 1 ? -p : f === 3 ? p : 0;
+      const tall = (f === 0 || f === 2 ? p * 4 : p * 5) + boost;
+
+      // Chunky iron pixel fire-bowl
+      ctx.fillStyle = '#090a10';
+      ctx.fillRect(gx - p * 4, gy - p, p * 8, p * 4);
+      ctx.fillStyle = '#4e5973';
+      ctx.fillRect(gx - p * 3, gy, p * 6, p);
+      ctx.fillStyle = '#252b3b';
+      ctx.fillRect(gx - p * 2, gy + p, p * 4, p);
+
+      // Animated 4-frame Metal Slug pixel flame tongue!
+      // Crimson outer outline & base
+      ctx.fillStyle = '#140c14';
+      ctx.fillRect(gx - p * 3 + sway, gy - tall - p, p * 6, tall + p);
+      ctx.fillStyle = '#d92626';
+      ctx.fillRect(gx - p * 2 + sway, gy - tall, p * 4, tall);
+      ctx.fillRect(gx - p * 3, gy - p * 2, p * 6, p * 2);
+
+      // Hot orange mid flame
+      ctx.fillStyle = '#ff7b1c';
+      ctx.fillRect(gx - p * 2 + sway, gy - tall + p, p * 4, Math.max(p, tall - p));
+      ctx.fillRect(gx - p + sway, gy - tall - p, p * 2, p);
+
+      // Bright canary yellow & white core
+      ctx.fillStyle = '#fff36b';
+      ctx.fillRect(gx - p, gy - Math.max(p * 2, tall - p * 2), p * 2, Math.max(p * 2, tall - p * 2));
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(gx - p, gy - p * 2, p * 2, p);
+    }
+  }
+
+  private renderArcadeSpeedLines(ctx: CanvasRenderingContext2D): void {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const p = PIXEL_SCALE;
+
+    if (this.superFlashTimer > 0) {
+      ctx.fillStyle = 'rgba(8, 10, 18, 0.42)';
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    if (this.speedLineTimer <= 0) return;
+    const tick = Math.floor(this.elapsedClock * 20);
+    const stripes = 14;
+    for (let i = 0; i < stripes; i += 1) {
+      const y = this.px(((i + 0.5) / stripes) * h + ((tick * 17 + i * 29) % 24) - 12);
+      const len = this.px(110 + ((i * 67 + tick * 43) % 240));
+      const x = this.px(((tick * 130 + i * 197) % (w + len)) - len);
+      const thick = i % 3 === 0 ? p * 2 : p;
+      ctx.fillStyle = i % 2 === 0 ? this.speedLineColor : '#ffffff';
+      ctx.fillRect(x, y, len, thick);
+    }
+  }
+
   private update(dt: number): void {
     this.emitColosseumAtmosphere(dt);
     this.emitAmbientAuras(dt);
+    this.emitArenaStageLife(dt);
     this.updateCrackleZones(dt);
+
+    if (this.speedLineTimer > 0) {
+      this.speedLineTimer = Math.max(0, this.speedLineTimer - dt);
+    }
+    if (this.superFlashTimer > 0) {
+      this.superFlashTimer = Math.max(0, this.superFlashTimer - dt);
+    }
 
     if (this.victoryFireworksActive) {
       this.fireworkAccumulator -= dt;
@@ -1438,6 +1628,12 @@ export class VfxLayer {
 
     ctx.save();
     ctx.globalCompositeOperation = 'source-over';
+
+    // Super-flash backdrop & screen-wide arcade speed-lines
+    this.renderArcadeSpeedLines(ctx);
+
+    // 4 Corner flickering Metal Slug pixel braziers on the Arena Colosseum
+    this.renderArenaBraziers(ctx);
 
     // Chunky stepped pixel wave sweeps (Tidal Wave / Acid Wave / Spinjitzu)
     for (const w of this.waves) {
@@ -2198,6 +2394,14 @@ export class VfxLayer {
     orbEl.classList.add('vfx-mana-refill');
     this.schedule(() => orbEl.classList.remove('vfx-mana-refill'), 620);
 
+    const wrap = orbEl.closest('.energy-orb-wrap');
+    if (wrap) {
+      wrap.classList.remove('vfx-mana-cascade');
+      void (wrap as HTMLElement).offsetWidth;
+      wrap.classList.add('vfx-mana-cascade');
+      this.schedule(() => wrap.classList.remove('vfx-mana-cascade'), 720);
+    }
+
     this.rings.push({
       x,
       y,
@@ -2237,6 +2441,11 @@ export class VfxLayer {
   ): void {
     if (!deckEl) return;
     const from = this.getCenter(deckEl);
+
+    deckEl.classList.remove('vfx-deck-pop');
+    void (deckEl as HTMLElement).offsetWidth;
+    deckEl.classList.add('vfx-deck-pop');
+    this.schedule(() => deckEl.classList.remove('vfx-deck-pop'), 360);
 
     if (overdrawn) {
       const callout = document.createElement('div');
@@ -2601,6 +2810,34 @@ export class VfxLayer {
   ): void {
     const palette = FACTION_PALETTE[card.faction];
     this.spawnSpellBanner(card.name, card.faction);
+
+    if (casterEl) {
+      casterEl.classList.remove('vfx-mage-cast');
+      void (casterEl as HTMLElement).offsetWidth;
+      casterEl.classList.add('vfx-mage-cast');
+      this.schedule(() => casterEl.classList.remove('vfx-mage-cast'), 640);
+      const casterPos = this.getCenter(casterEl);
+      for (let s = 0; s < 10; s += 1) {
+        const a = (Math.PI * 2 * s) / 10;
+        this.pushParticle({
+          x: casterPos.x,
+          y: casterPos.y,
+          vx: Math.cos(a) * 140,
+          vy: Math.sin(a) * 140,
+          size: 4.2,
+          color: s % 2 === 0 ? palette.secondary : '#ffffff',
+          alpha: 1,
+          life: 0,
+          maxLife: 0.42,
+          gravity: 0,
+          drag: 0.92,
+          shape: 'star',
+          rot: 0,
+          vrot: 0,
+          glow: false,
+        });
+      }
+    }
 
     const from = casterEl
       ? this.getCenter(casterEl)
@@ -3321,6 +3558,9 @@ export class VfxLayer {
       rig.classList.add('vfx-lunge');
       this.schedule(() => rig.classList.remove('vfx-lunge'), 320);
 
+      // Classic SNK / Capcom arcade tinted afterimage dash trail!
+      this.spawnDashAfterimages(attackerEl, dx, dy, faction);
+
       // High-speed Haste dash streak, Shadow slash, or Lightning zip!
       if (
         cue === 'pixel_flame_dash' ||
@@ -3401,10 +3641,56 @@ export class VfxLayer {
     }
   }
 
+  private spawnDashAfterimages(
+    attackerEl: Element,
+    dx: number,
+    dy: number,
+    faction: Faction
+  ): void {
+    const visual = attackerEl.querySelector<HTMLElement>(
+      '.unit-pixel-sprite, .unit-standee-crest, .unit-standee-cutout'
+    );
+    if (!visual) return;
+    const rect = visual.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const palette = FACTION_PALETTE[faction];
+    const facingFlip = attackerEl.classList.contains('facing-opponent');
+    const steps = [
+      { frac: 0.28, delay: 45, opacity: 0.68 },
+      { frac: 0.56, delay: 95, opacity: 0.52 },
+    ];
+
+    for (const step of steps) {
+      this.schedule(() => {
+        const clone = visual.cloneNode(true) as HTMLElement;
+        clone.classList.add('vfx-dash-afterimage');
+        clone.style.position = 'fixed';
+        clone.style.left = `${rect.left + dx * step.frac}px`;
+        clone.style.top = `${rect.top + dy * step.frac}px`;
+        clone.style.width = `${rect.width}px`;
+        clone.style.height = `${rect.height}px`;
+        clone.style.margin = '0';
+        clone.style.opacity = `${step.opacity}`;
+        clone.style.setProperty('--afterimage-tint', palette.primary);
+        if (facingFlip && clone.classList.contains('unit-pixel-sprite')) {
+          clone.style.transform = 'scaleX(-1)';
+        }
+        this.stage.appendChild(clone);
+        this.schedule(() => clone.remove(), 220);
+      }, step.delay);
+    }
+  }
+
   spawnSpellBanner(spellName: string, faction: Faction): void {
     const palette = FACTION_PALETTE[faction];
     const cx = window.innerWidth / 2;
     const cy = window.innerHeight * 0.46;
+
+    // Arcade Super-Flash dark freeze + speed lines!
+    this.superFlashTimer = 0.24;
+    this.speedLineTimer = 0.44;
+    this.speedLineColor = palette.secondary;
 
     const banner = document.createElement('div');
     banner.className = 'vfx-center-banner spell vfx-arcane-sizzle';
@@ -3443,6 +3729,11 @@ export class VfxLayer {
   spawnCombatPhaseBanner(): void {
     const cx = window.innerWidth / 2;
     const cy = window.innerHeight * 0.46;
+
+    // Screen-wide Metal Slug crimson-gold combat speed-line sweep!
+    this.superFlashTimer = 0.18;
+    this.speedLineTimer = 0.52;
+    this.speedLineColor = '#ffd43b';
 
     const banner = document.createElement('div');
     banner.className = 'vfx-center-banner combat-banner';
