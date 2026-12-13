@@ -419,14 +419,14 @@ export class SpriteLabModal {
         <!-- BOTTOM: RAW 12-FRAME SPRITESHEET INSPECTOR -->
         <div class="sprite-lab-sheet-bar">
           <div class="sprite-lab-sheet-meta">
-            <span class="sprite-lab-section-title">48×48 · 12-FRAME SPRITESHEET (192×144)</span>
+            <span class="sprite-lab-section-title">80×80 · 12-FRAME NEO GEO SPRITESHEET (320×240)</span>
             <div class="sprite-lab-row-pills">
               <span class="sprite-row-pill ${this.spriteState === 'idle' ? 'is-active' : ''}" data-sheet-row="idle">ROW 0 · IDLE (4F)</span>
               <span class="sprite-row-pill ${this.spriteState === 'attack' ? 'is-active' : ''}" data-sheet-row="attack">ROW 1 · ATTACK (4F)</span>
               <span class="sprite-row-pill ${this.spriteState === 'hurt' ? 'is-active' : ''}" data-sheet-row="hurt">ROW 2 · HURT (4F)</span>
             </div>
             <p class="sprite-lab-hint">
-              Also live in real matches! Pick <strong>Inferno Vanguard</strong> and play <strong>Ember Imp</strong> (1 MP) on Turn 1.
+              Also live in real matches! Pick <strong>Pyro Mage</strong> (<em>Inferno Vanguard</em>) and play <strong>Ember Imp</strong> (1 MP) on Turn 1.
             </p>
           </div>
           <img

@@ -4762,14 +4762,14 @@ body.crt-mode::after {
     );
 }
 
-/* Phase 3: Multi-Row 48x48 Animated Pixel Sprite on Arena Pedestal */
+/* Phase 3: Multi-Row 80x80 High-Craft Metal Slug Pixel Sprite on Arena Pedestal */
 .is-animated-sprite-rig {
-  margin-top: -28px;
-  margin-bottom: 0;
+  margin-top: -36px;
+  margin-bottom: -2px;
 }
 
 .unit-pixel-sprite {
-  --sprite-size: 144px;
+  --sprite-size: 160px;
   width: var(--sprite-size);
   height: var(--sprite-size);
   background-repeat: no-repeat;
@@ -4817,10 +4817,10 @@ body.crt-mode::after {
 
 @media (max-width: 820px) {
   .unit-pixel-sprite {
-    --sprite-size: 96px;
+    --sprite-size: 104px;
   }
   .is-animated-sprite-rig {
-    margin-top: -16px;
+    margin-top: -20px;
   }
 }
 
@@ -5280,9 +5280,30 @@ body.crt-mode::after {
   font-weight: 700;
 }
 
+.mage-pulldown-deck {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--arcade-gold);
+}
+
+.mage-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
 .mage-option-name {
   font-size: 0.96rem;
   font-weight: 700;
+}
+
+.mage-option-deck {
+  font-size: 0.76rem;
+  color: #b7c6e8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .deck-option-title {

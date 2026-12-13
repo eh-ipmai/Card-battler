@@ -70,31 +70,54 @@ export function loadSavedSetup(decks: StarterDeckDefinition[]): MatchSetupConfig
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<MatchSetupConfig>;
     const validIds = new Set(decks.map((d) => d.id));
+    const resolvedMode: GameMode =
+      parsed.mode === 'local_1v1' ? 'local_1v1' : 'vs_ai';
+    const resolvedP1DeckId =
+      typeof parsed.p1DeckId === 'string' && validIds.has(parsed.p1DeckId)
+        ? parsed.p1DeckId
+        : fallback.p1DeckId;
+    const resolvedP2DeckId =
+      parsed.p2DeckId === 'random' ||
+      (typeof parsed.p2DeckId === 'string' && validIds.has(parsed.p2DeckId))
+        ? parsed.p2DeckId
+        : fallback.p2DeckId;
+
+    const p1Deck = decks.find((d) => d.id === resolvedP1DeckId) ?? defaultP1;
+    const p2Deck =
+      resolvedP2DeckId === 'random'
+        ? null
+        : decks.find((d) => d.id === resolvedP2DeckId) ?? defaultP2;
+
+    const allDefaultNames = new Set(decks.map((d) => d.mage_name));
+    const expectedP1Name = p1Deck.mage_name;
+    const expectedP2Base = p2Deck ? p2Deck.mage_name : 'Mystery Rival';
+    const expectedP2Name =
+      resolvedMode === 'vs_ai' ? `AI · ${expectedP2Base}` : expectedP2Base;
+
+    const rawP1Name =
+      typeof parsed.p1Name === 'string' ? parsed.p1Name.trim().slice(0, 28) : '';
+    const isStaleP1Default =
+      allDefaultNames.has(rawP1Name) && rawP1Name !== expectedP1Name;
+
+    const rawP2Name =
+      typeof parsed.p2Name === 'string' ? parsed.p2Name.trim().slice(0, 28) : '';
+    const strippedP2 = rawP2Name.replace(/^AI · /, '');
+    const isStaleP2Default =
+      (allDefaultNames.has(strippedP2) || strippedP2 === 'Mystery Rival') &&
+      strippedP2 !== expectedP2Base;
+
     return {
-      mode: parsed.mode === 'local_1v1' ? 'local_1v1' : 'vs_ai',
+      mode: resolvedMode,
       aiDifficulty:
         parsed.aiDifficulty === 'chill' ||
         parsed.aiDifficulty === 'tactical' ||
         parsed.aiDifficulty === 'ruthless'
           ? parsed.aiDifficulty
           : 'tactical',
-      p1Name:
-        typeof parsed.p1Name === 'string' && parsed.p1Name.trim().length > 0
-          ? parsed.p1Name.trim().slice(0, 28)
-          : fallback.p1Name,
-      p1DeckId:
-        typeof parsed.p1DeckId === 'string' && validIds.has(parsed.p1DeckId)
-          ? parsed.p1DeckId
-          : fallback.p1DeckId,
-      p2Name:
-        typeof parsed.p2Name === 'string' && parsed.p2Name.trim().length > 0
-          ? parsed.p2Name.trim().slice(0, 28)
-          : fallback.p2Name,
-      p2DeckId:
-        parsed.p2DeckId === 'random' ||
-        (typeof parsed.p2DeckId === 'string' && validIds.has(parsed.p2DeckId))
-          ? parsed.p2DeckId
-          : fallback.p2DeckId,
+      p1Name: rawP1Name && !isStaleP1Default ? rawP1Name : expectedP1Name,
+      p1DeckId: resolvedP1DeckId,
+      p2Name: rawP2Name && !isStaleP2Default ? rawP2Name : expectedP2Name,
+      p2DeckId: resolvedP2DeckId,
     };
   } catch {
     return fallback;
@@ -185,10 +208,16 @@ export class SetupScreen {
     return this.decks.find((d) => d.id === id) ?? this.decks[0];
   }
 
-  private getShortDeckName(id: string): string {
+  private getCanonicalMageName(id: string): string {
     const deck = this.decks.find((d) => d.id === id);
     if (!deck) return id;
-    return deck.name.split(':')[0].trim();
+    return deck.mage_name;
+  }
+
+  private getDeckFullTitle(id: string): string {
+    const deck = this.decks.find((d) => d.id === id);
+    if (!deck) return id;
+    return `${deck.mage_name} (${deck.name})`;
   }
 
   private getHeadToHeadRate(deck: StarterDeckDefinition, opponentDeckId: string | null): number | null {
@@ -211,12 +240,13 @@ export class SetupScreen {
     ) =>
       entries
         .map((entry) => {
-          const oppName = this.getShortDeckName(entry.deck_id);
+          const oppName = this.getCanonicalMageName(entry.deck_id);
+          const oppFull = this.getDeckFullTitle(entry.deck_id);
           const isCurrentOpp = opponentDeckId === entry.deck_id;
           return `
             <span
               class="matchup-pill matchup-${kind} ${isCurrentOpp ? 'matchup-is-opponent' : ''}"
-              title="Simulated ${entry.win_rate}% win rate vs ${escapeHtml(oppName)}"
+              title="Simulated ${entry.win_rate}% win rate vs ${escapeHtml(oppFull)}"
             >
               <span class="matchup-opp-name">${escapeHtml(oppName)}</span>
               <span class="matchup-pct">${entry.win_rate}%</span>
@@ -253,8 +283,8 @@ export class SetupScreen {
 
     const p1Deck = this.getDeckById(this.config.p1DeckId);
     const p2Deck = this.getDeckById(this.config.p2DeckId);
-    const p1Name = this.getShortDeckName(p1Deck.id);
-    const p2Name = this.getShortDeckName(p2Deck.id);
+    const p1Name = this.getCanonicalMageName(p1Deck.id);
+    const p2Name = this.getCanonicalMageName(p2Deck.id);
     const p1Rate = this.getHeadToHeadRate(p1Deck, p2Deck.id) ?? 50;
     const p2Rate = 100 - p1Rate;
 
@@ -529,7 +559,7 @@ export class SetupScreen {
       : 'pulldown-color-random';
 
     const triggerLabel = selectedDeck
-      ? escapeHtml(selectedDeck.mage_name)
+      ? `${escapeHtml(selectedDeck.mage_name)} <span class="mage-pulldown-deck">· ${escapeHtml(selectedDeck.name.split(':')[0].trim())}</span>`
       : 'Mystery Rival';
 
     const triggerPill = selectedDeck
@@ -603,7 +633,10 @@ export class SetupScreen {
                       >
                         <span class="mage-option-main">
                           <span class="mage-option-check">${active ? '✦' : ''}</span>
-                          <span class="mage-option-name">${escapeHtml(deck.mage_name)}</span>
+                          <span class="mage-option-text">
+                            <span class="mage-option-name">${escapeHtml(deck.mage_name)}</span>
+                            <span class="mage-option-deck">${escapeHtml(deck.name)}</span>
+                          </span>
                         </span>
                         <span class="mage-option-pills">
                           ${h2hBadge}
@@ -664,8 +697,8 @@ export class SetupScreen {
               ${deck.badge ? `<span class="deck-badge">${escapeHtml(deck.badge)}</span>` : ''}
               <span class="deck-count-pill">${deck.card_ids.length} CARDS</span>
             </div>
-            <div class="deck-option-title">${escapeHtml(deck.name)}</div>
-            <div class="deck-option-mage">Mage: ${escapeHtml(deck.mage_name)}</div>
+            <div class="deck-option-title">${escapeHtml(deck.mage_name)}</div>
+            <div class="deck-option-mage">Deck: ${escapeHtml(deck.name)}</div>
           </div>
         </div>
 
@@ -732,9 +765,9 @@ export class SetupScreen {
         <div class="px-panel overlay-card inspect-modal">
           <div class="inspect-header">
             <div>
-              <div class="overlay-title">${escapeHtml(deck.name)}</div>
+              <div class="overlay-title">${escapeHtml(deck.mage_name)}</div>
               <p class="mage-sub">
-                ${FACTION_FULL_LABEL[deck.faction]} · ${deck.card_ids.length} Cards · Default Mage: ${escapeHtml(deck.mage_name)}
+                Deck: ${escapeHtml(deck.name)} · ${FACTION_FULL_LABEL[deck.faction]} · ${deck.card_ids.length} Cards
               </p>
             </div>
             <button type="button" class="px-btn" data-setup-action="close-inspect">✕ Close</button>
