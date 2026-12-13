@@ -29,8 +29,8 @@
   --faction-shadow: #a552ff;
   --faction-shadow-bg: #241238;
 
-  --font-title: 'Press Start 2P', 'Silkscreen', monospace;
-  --font-ui: 'Silkscreen', 'Courier New', monospace;
+  --font-title: 'Press Start 2P', 'Pixelify Sans', monospace;
+  --font-ui: 'Pixelify Sans', 'Segoe UI', system-ui, sans-serif;
 }
 
 * {
@@ -3297,8 +3297,6 @@ body {
       transparent 6px
     ),
     #0e111a;
-  font-smooth: never;
-  -webkit-font-smoothing: none;
 }
 
 /* Low-Res Pixelated Canvas VFX */
@@ -5053,5 +5051,365 @@ body.crt-mode::after {
   .sprite-lab-sheet-img {
     width: 192px;
     height: 144px;
+  }
+}
+
+/* ==========================================================================
+   ARCADE PIXEL TYPOGRAPHY & LEGIBILITY PASS
+   Keeps 100% of the crunchy Metal Slug / Neo Geo pixel aesthetic while making
+   every card, button, stat, prompt, and lobby panel effortless to read.
+   ========================================================================== */
+
+.game-logo {
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+}
+
+.phase-pill {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 12px;
+}
+
+.px-btn {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 6px 13px;
+  text-shadow: 1px 2px 0 #000;
+}
+
+.ai-mode-badge {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+/* Mage Bar & Status Meters */
+.mage-class-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.mage-name {
+  font-family: var(--font-ui);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.mage-sub {
+  font-size: 0.84rem;
+  color: #cdd8f2;
+}
+
+.rpg-meter-head {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.energy-orb {
+  font-family: var(--font-ui);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.stat-badge {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #dbe4fa;
+}
+
+.relic-slot {
+  font-size: 0.84rem;
+}
+
+.relic-slot-label {
+  font-size: 0.74rem;
+  color: #bac7e6;
+}
+
+.relic-slot-name {
+  font-family: var(--font-ui);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.relic-slot-desc {
+  font-size: 0.82rem;
+  color: #f3e4c3;
+  line-height: 1.25;
+}
+
+/* Center Battle Prompt — Clean Solid Backdrop so Instructions Pop */
+.battle-line {
+  background: #141926;
+  font-size: 0.96rem;
+  padding: 8px 14px;
+}
+
+.arena-center.combat-mode .battle-line {
+  background: #241015;
+}
+
+.prompt-text {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #ffe266;
+  letter-spacing: 0.02em;
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* Arena Units & Hand Cards */
+.arena-slot.empty-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.unit-name {
+  font-family: var(--font-ui);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.12;
+  color: #ffffff;
+  text-shadow: 1px 2px 0 #000;
+}
+
+.unit-status-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 6px;
+}
+
+.guard-barrier {
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.kw-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  letter-spacing: 0.02em;
+}
+
+.stat-chip {
+  font-family: var(--font-ui);
+  font-size: 0.96rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  letter-spacing: 0.02em;
+}
+
+.card-cost-pill {
+  font-family: var(--font-ui);
+  font-size: 1.02rem;
+  font-weight: 700;
+  min-width: 28px;
+  height: 28px;
+}
+
+.card-type-line {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #c2d0f0;
+  margin-top: 3px;
+}
+
+.card-effect-text {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #f5f7ff;
+  line-height: 1.28;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.85);
+}
+
+.log-drawer {
+  font-size: 0.86rem;
+}
+
+.log-heading {
+  font-family: var(--font-ui);
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+/* Setup Lobby & Deck Inspector Readability */
+.setup-hero-badge {
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+}
+
+.setup-hero-sub {
+  font-size: 0.96rem;
+  color: #d6e0f8;
+  line-height: 1.4;
+}
+
+.difficulty-label {
+  font-size: 0.88rem;
+}
+
+.setup-col-head h2 {
+  font-family: var(--font-ui);
+  font-size: 1.24rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.name-field,
+.mage-pulldown-label {
+  font-size: 0.84rem;
+  color: #c8d5f2;
+}
+
+.name-field input {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.mage-pulldown-name {
+  font-family: var(--font-ui);
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.mage-option-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.deck-option-title {
+  font-family: var(--font-ui);
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.deck-option-mage {
+  font-size: 0.92rem;
+}
+
+.deck-option-tagline {
+  font-size: 0.88rem;
+  color: #d4dff7;
+  line-height: 1.35;
+}
+
+.deck-badge,
+.deck-count-pill,
+.deck-color-pill,
+.option-matchup-pill,
+.matchup-row-label,
+.matchup-pill,
+.showcase-stat-pill,
+.showcase-subhead,
+.curve-label,
+.curve-count {
+  font-size: 0.78rem;
+}
+
+.setup-launch-btn {
+  font-family: var(--font-title);
+  font-size: 0.96rem;
+}
+
+.matchup-forecast-bar .forecast-label,
+.forecast-verdict {
+  font-family: var(--font-ui);
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.forecast-head,
+.matchup-forecast-bar .forecast-summary {
+  font-size: 0.9rem;
+  color: #d8e3fa;
+}
+
+.inspect-card-head {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.inspect-qty,
+.inspect-flavor {
+  font-size: 0.86rem;
+}
+
+/* Sprite Lab & Popups Readability */
+.sprite-lab-tag {
+  font-size: 0.84rem;
+}
+
+.sprite-lab-section-title {
+  font-family: var(--font-ui);
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.sprite-lab-toggle-row .px-btn,
+.sprite-lab-actions .px-btn {
+  font-size: 0.84rem;
+  padding: 6px 11px;
+  min-height: 36px;
+}
+
+.sprite-row-pill {
+  font-size: 0.78rem;
+  padding: 3px 9px;
+}
+
+.sprite-lab-hint {
+  font-size: 0.86rem;
+  color: #dde7fc;
+}
+
+.sprite-lab-dummy-label {
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.vfx-banner-tag {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.vfx-callout-pill {
+  font-family: var(--font-ui);
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.vfx-flying-card span {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+@media (max-width: 820px) {
+  .unit-name {
+    font-size: 0.84rem;
+  }
+
+  .card-effect-text {
+    font-size: 0.8rem;
+  }
+
+  .stat-chip {
+    font-size: 0.86rem;
+    padding: 2px 6px;
+  }
+
+  .mage-name {
+    font-size: 0.98rem;
   }
 }
