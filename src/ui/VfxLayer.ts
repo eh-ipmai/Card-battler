@@ -1087,40 +1087,66 @@ export class VfxLayer {
   }
 
   private emitArenaStageLife(dt: number): void {
-    // 1. Rising embers & ash flecks from the 4 corner arcade braziers
+    // 1. Rising embers & curling smoke wisps from the 4 giant corner arcade braziers
     if (this.trackedArenaEl && this.trackedArenaEl.isConnected) {
       this.brazierAccumulator += dt;
-      const bInterval = this.combatMagicIntensity ? 0.14 : 0.24;
+      const bInterval = this.combatMagicIntensity ? 0.085 : 0.15;
       if (this.brazierAccumulator >= bInterval) {
         this.brazierAccumulator = 0;
         const rect = this.trackedArenaEl.getBoundingClientRect();
         if (rect.width > 120 && rect.height > 120) {
-          const insetX = 18;
-          const insetY = 20;
+          const insetX = 8;
+          const insetY = 16;
           const corners = [
-            { x: rect.left + insetX, y: rect.top + insetY },
-            { x: rect.right - insetX, y: rect.top + insetY },
+            { x: rect.left + insetX, y: rect.top + insetY + 12 },
+            { x: rect.right - insetX, y: rect.top + insetY + 12 },
             { x: rect.left + insetX, y: rect.bottom - insetY },
             { x: rect.right - insetX, y: rect.bottom - insetY },
           ];
           const pick = corners[Math.floor(Math.random() * corners.length)];
-          this.pushParticle({
-            x: pick.x + (Math.random() - 0.5) * 10,
-            y: pick.y - 8,
-            vx: (Math.random() - 0.5) * 28,
-            vy: -38 - Math.random() * (this.combatMagicIntensity ? 58 : 34),
-            size: 2.6 + Math.random() * 1.8,
-            color: Math.random() < 0.45 ? '#fff36b' : '#ff7b1c',
-            alpha: 1,
-            life: 0,
-            maxLife: 0.45 + Math.random() * 0.35,
-            gravity: -16,
-            drag: 0.96,
-            shape: Math.random() < 0.5 ? 'spark' : 'circle',
-            rot: 0,
-            vrot: 0,
-            glow: false,
-          });
+          const flameTopY = pick.y - (this.combatMagicIntensity ? 38 : 28);
+
+          // Bright rising pixel embers
+          for (let k = 0; k < (this.combatMagicIntensity ? 2 : 1); k += 1) {
+            this.pushParticle({
+              x: pick.x + (Math.random() - 0.5) * 24,
+              y: flameTopY + (Math.random() - 0.5) * 10,
+              vx: (Math.random() - 0.5) * 42,
+              vy: -55 - Math.random() * (this.combatMagicIntensity ? 82 : 48),
+              size: 2.8 + Math.random() * 2.2,
+              color:
+                Math.random() < 0.35
+                  ? '#ffffff'
+                  : Math.random() < 0.72
+                    ? '#fff36b'
+                    : '#ff7b1c',
+              alpha: 1,
+              life: 0,
+              maxLife: 0.5 + Math.random() * 0.42,
+              gravity: -22,
+              drag: 0.96,
+              shape: Math.random() < 0.55 ? 'spark' : 'diamond',
+              rot: 0,
+              vrot: 0,
+              glow: false,
+            });
+          }
+
+          // Occasional Metal Slug pixel smoke wisp drifting off the roaring flame tip
+          if (Math.random() < (this.combatMagicIntensity ? 0.38 : 0.22)) {
+            this.pushPuff({
+              x: pick.x + (Math.random() - 0.5) * 14,
+              y: flameTopY - 12,
+              vx: (Math.random() - 0.5) * 20,
+              vy: -28 - Math.random() * 22,
+              radius: 5,
+              maxRadius: 11 + Math.random() * 4,
+              life: 0,
+              maxLife: 0.55 + Math.random() * 0.2,
+              delay: 0,
+              kind: 'smoke',
+            });
+          }
         }
       }
     }
@@ -1182,52 +1208,167 @@ export class VfxLayer {
     if (rect.width < 140 || rect.height < 140) return;
 
     const p = PIXEL_SCALE;
-    const insetX = 18;
-    const insetY = 20;
+    const insetX = 8;
+    const insetY = 16;
     const corners = [
-      { x: rect.left + insetX, y: rect.top + insetY, phase: 0 },
-      { x: rect.right - insetX, y: rect.top + insetY, phase: 1 },
-      { x: rect.left + insetX, y: rect.bottom - insetY, phase: 2 },
-      { x: rect.right - insetX, y: rect.bottom - insetY, phase: 3 },
+      { x: rect.left + insetX, y: rect.top + insetY + 12, phase: 0 },
+      { x: rect.right - insetX, y: rect.top + insetY + 12, phase: 2 },
+      { x: rect.left + insetX, y: rect.bottom - insetY, phase: 5 },
+      { x: rect.right - insetX, y: rect.bottom - insetY, phase: 7 },
     ];
     const frameBase = Math.floor(
-      this.elapsedClock * (this.combatMagicIntensity ? 12 : 8)
+      this.elapsedClock * (this.combatMagicIntensity ? 14 : 10)
     );
-    const boost = this.combatMagicIntensity ? p : 0;
+    const combatBoost = this.combatMagicIntensity ? p * 3 : 0;
+
+    // 8-frame lively hand-tuned flame dance tables
+    const centerHeights = [10, 12, 14, 11, 13, 15, 12, 10];
+    const centerSways = [0, -1, -1, 0, 1, 1, 0, -1];
+    const leftHeights = [6, 8, 7, 9, 6, 7, 9, 7];
+    const rightHeights = [7, 6, 9, 7, 8, 6, 7, 9];
 
     for (const c of corners) {
       const gx = this.px(c.x);
       const gy = this.px(c.y);
-      const f = (frameBase + c.phase) % 4;
-      const sway = f === 1 ? -p : f === 3 ? p : 0;
-      const tall = (f === 0 || f === 2 ? p * 4 : p * 5) + boost;
+      const f = (frameBase + c.phase) % 8;
+      const sway = centerSways[f] * p;
+      const cTall = centerHeights[f] * p + combatBoost;
+      const lTall = leftHeights[f] * p + Math.floor(combatBoost * 0.6 / p) * p;
+      const rTall = rightHeights[f] * p + Math.floor(combatBoost * 0.6 / p) * p;
 
-      // Chunky iron pixel fire-bowl
-      ctx.fillStyle = '#090a10';
-      ctx.fillRect(gx - p * 4, gy - p, p * 8, p * 4);
-      ctx.fillStyle = '#4e5973';
-      ctx.fillRect(gx - p * 3, gy, p * 6, p);
-      ctx.fillStyle = '#252b3b';
-      ctx.fillRect(gx - p * 2, gy + p, p * 4, p);
+      // 1. Subtle stepped pulsing warm firelight halo around the brazier
+      const haloR = (f % 2 === 0 ? 11 : 13) * p + combatBoost;
+      ctx.save();
+      ctx.globalAlpha = this.combatMagicIntensity ? 0.22 : 0.14;
+      this.drawPixelDisc(ctx, gx, gy - p * 4, haloR, '#ff7b1c');
+      ctx.globalAlpha = this.combatMagicIntensity ? 0.18 : 0.1;
+      this.drawPixelDisc(ctx, gx, gy - p * 5, Math.max(p * 4, haloR - p * 4), '#ffd43b');
+      ctx.restore();
 
-      // Animated 4-frame Metal Slug pixel flame tongue!
-      // Crimson outer outline & base
-      ctx.fillStyle = '#140c14';
-      ctx.fillRect(gx - p * 3 + sway, gy - tall - p, p * 6, tall + p);
-      ctx.fillStyle = '#d92626';
-      ctx.fillRect(gx - p * 2 + sway, gy - tall, p * 4, tall);
-      ctx.fillRect(gx - p * 3, gy - p * 2, p * 6, p * 2);
-
-      // Hot orange mid flame
+      // 2. Three roaring independent pixel flame tongues (back-to-front layered!)
+      // Left leaping tongue
+      const lx = gx - p * 4;
+      const lSway = (f % 3 === 0 ? -p : 0);
+      ctx.fillStyle = '#140b16';
+      ctx.fillRect(lx - p * 3 + lSway, gy - lTall - p * 2, p * 6, lTall + p * 2);
+      ctx.fillStyle = '#c92218';
+      ctx.fillRect(lx - p * 2 + lSway, gy - lTall - p, p * 4, lTall + p);
       ctx.fillStyle = '#ff7b1c';
-      ctx.fillRect(gx - p * 2 + sway, gy - tall + p, p * 4, Math.max(p, tall - p));
-      ctx.fillRect(gx - p + sway, gy - tall - p, p * 2, p);
-
-      // Bright canary yellow & white core
+      ctx.fillRect(lx - p + lSway, gy - lTall, p * 3, lTall);
       ctx.fillStyle = '#fff36b';
-      ctx.fillRect(gx - p, gy - Math.max(p * 2, tall - p * 2), p * 2, Math.max(p * 2, tall - p * 2));
+      ctx.fillRect(lx, gy - Math.max(p * 2, lTall - p * 2), p * 2, Math.max(p * 2, lTall - p * 2));
+
+      // Right leaping tongue
+      const rx = gx + p * 4;
+      const rSway = (f % 3 === 1 ? p : 0);
+      ctx.fillStyle = '#140b16';
+      ctx.fillRect(rx - p * 3 + rSway, gy - rTall - p * 2, p * 6, rTall + p * 2);
+      ctx.fillStyle = '#c92218';
+      ctx.fillRect(rx - p * 2 + rSway, gy - rTall - p, p * 4, rTall + p);
+      ctx.fillStyle = '#ff7b1c';
+      ctx.fillRect(rx - p * 2 + rSway, gy - rTall, p * 3, rTall);
+      ctx.fillStyle = '#fff36b';
+      ctx.fillRect(rx - p, gy - Math.max(p * 2, rTall - p * 2), p * 2, Math.max(p * 2, rTall - p * 2));
+
+      // Giant central roaring flame plume!
+      ctx.fillStyle = '#140b16';
+      ctx.fillRect(gx - p * 6, gy - p * 5, p * 12, p * 5);
+      ctx.fillRect(gx - p * 5 + sway, gy - cTall + p * 2, p * 10, cTall - p * 2);
+      ctx.fillRect(gx - p * 3 + sway, gy - cTall - p * 2, p * 6, p * 5);
+      ctx.fillRect(gx - p + sway * 2, gy - cTall - p * 4, p * 2, p * 3);
+
+      // Deep crimson base & outer flame silhouette
+      ctx.fillStyle = '#d92626';
+      ctx.fillRect(gx - p * 5, gy - p * 4, p * 10, p * 4);
+      ctx.fillRect(gx - p * 4 + sway, gy - cTall + p * 2, p * 8, cTall - p * 2);
+      ctx.fillRect(gx - p * 2 + sway, gy - cTall - p, p * 4, p * 4);
+
+      // Hot fiery orange mid body
+      ctx.fillStyle = '#ff7b1c';
+      ctx.fillRect(gx - p * 4, gy - p * 4, p * 8, p * 4);
+      ctx.fillRect(gx - p * 3 + sway, gy - cTall + p * 3, p * 6, Math.max(p * 2, cTall - p * 3));
+      ctx.fillRect(gx - p + sway * 2, gy - cTall - p * 2, p * 2, p * 4);
+
+      // Bright canary yellow inner blaze
+      const yelH = Math.max(p * 3, cTall - p * 5);
+      ctx.fillStyle = '#fff36b';
+      ctx.fillRect(gx - p * 3, gy - p * 3, p * 6, p * 3);
+      ctx.fillRect(gx - p * 2 + sway, gy - yelH, p * 4, yelH);
+      ctx.fillRect(gx - p + sway, gy - yelH - p * 2, p * 2, p * 2);
+
+      // Blinding white-hot center core
+      const whtH = Math.max(p * 2, Math.floor(yelH * 0.55 / p) * p);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(gx - p, gy - p * 2, p * 2, p);
+      ctx.fillRect(gx - p * 2, gy - p * 2, p * 4, p * 2);
+      ctx.fillRect(gx - p + Math.round(sway * 0.5 / p) * p, gy - whtH, p * 2, whtH);
+
+      // Detached animated flame lick snapping off the top tip!
+      if (f === 2 || f === 5 || f === 6) {
+        const lickY = gy - cTall - p * (f === 5 ? 7 : 5);
+        const lickX = gx + sway * 2 + (f === 6 ? p * 2 : -p);
+        ctx.fillStyle = '#140b16';
+        ctx.fillRect(lickX - p * 2, lickY - p * 2, p * 4, p * 4);
+        ctx.fillStyle = f === 5 ? '#fff36b' : '#ff7b1c';
+        ctx.fillRect(lickX - p, lickY - p, p * 2, p * 2);
+      }
+
+      // 3. Giant Riveted Iron & Brass Pedestal Fire-Bowl (drawn cleanly in front of flame base)
+      // Outer thick ink outline
+      ctx.fillStyle = '#090a10';
+      ctx.fillRect(gx - p * 8, gy - p * 2, p * 16, p * 4);
+      ctx.fillRect(gx - p * 6, gy + p * 2, p * 12, p * 3);
+      ctx.fillRect(gx - p * 4, gy + p * 5, p * 8, p * 3);
+      ctx.fillRect(gx - p * 6, gy + p * 7, p * 12, p * 2);
+
+      // Glowing ember coal lip right inside the rim
+      ctx.fillStyle = f % 2 === 0 ? '#ff7b1c' : '#ffd43b';
+      ctx.fillRect(gx - p * 6, gy - p, p * 12, p);
+
+      // Sculpted top steel rim + bright highlight
+      ctx.fillStyle = '#677699';
+      ctx.fillRect(gx - p * 7, gy, p * 14, p);
+      ctx.fillStyle = '#3c465e';
+      ctx.fillRect(gx - p * 7, gy + p, p * 14, p);
+
+      // Tapered riveted cauldron belly
+      ctx.fillStyle = '#272f42';
+      ctx.fillRect(gx - p * 5, gy + p * 2, p * 10, p * 2);
+      ctx.fillStyle = '#181d2b';
+      ctx.fillRect(gx - p * 3, gy + p * 4, p * 6, p * 2);
+
+      // Brass rivets & pedestal base highlight
+      ctx.fillStyle = '#ffd43b';
+      ctx.fillRect(gx - p * 5, gy + p, p, p);
+      ctx.fillRect(gx, gy + p, p, p);
+      ctx.fillRect(gx + p * 4, gy + p, p, p);
+      ctx.fillStyle = '#536080';
+      ctx.fillRect(gx - p * 5, gy + p * 7, p * 10, p);
+    }
+  }
+
+  spawnUiClickSpark(el: Element | null, color = '#ffd43b'): void {
+    if (!el || !el.isConnected) return;
+    const { x, y } = this.getCenter(el);
+    for (let i = 0; i < 6; i += 1) {
+      const a = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.4;
+      const spd = 75 + Math.random() * 75;
+      this.pushParticle({
+        x,
+        y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 20,
+        size: 3.0,
+        color: i % 2 === 0 ? '#ffffff' : color,
+        alpha: 1,
+        life: 0,
+        maxLife: 0.22 + Math.random() * 0.1,
+        gravity: 160,
+        drag: 0.9,
+        shape: i % 2 === 0 ? 'star' : 'spark',
+        rot: 0,
+        vrot: 0,
+        glow: false,
+      });
     }
   }
 

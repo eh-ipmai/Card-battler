@@ -5772,3 +5772,76 @@ body.crt-mode::after {
 .overlay-card.victory-modal .overlay-title {
   animation: arcadeHeroBounce 0.64s steps(4, end) infinite;
 }
+
+/* Subtle Rhythmic Metallic Guard Shimmer (Clean, Zero Clutter) */
+.guard-barrier {
+  position: relative;
+  overflow: hidden;
+  animation: guardBadgeGlint 2.6s steps(4, end) infinite;
+}
+
+@keyframes guardBadgeGlint {
+  0%,
+  72%,
+  100% {
+    background: var(--arcade-gold);
+    color: #140d04;
+  }
+  82% {
+    background: #ffffff;
+    color: #140d04;
+  }
+  92% {
+    background: #fff36b;
+    color: #140d04;
+  }
+}
+
+/* Classic SNES/Neo Geo Staggered Floating Sleep Z-z Bubbles */
+.sprite-zzz-group {
+  position: absolute;
+  top: -10px;
+  right: 6px;
+  z-index: 9;
+  pointer-events: none;
+  width: 28px;
+  height: 26px;
+}
+
+.sprite-zzz-group .sprite-zzz {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  color: #a6e4ff;
+  text-shadow: 2px 2px 0 #000;
+  animation: pixelZzzRise 1.3s steps(4, end) infinite;
+}
+
+.sprite-zzz-group .sprite-zzz.z2 {
+  top: 12px;
+  right: 0;
+  font-size: 0.54rem;
+  color: #ffffff;
+  animation-delay: 0.55s;
+}
+
+@keyframes pixelZzzRise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(3px, 0);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(7px, -8px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(11px, -14px);
+  }
+}

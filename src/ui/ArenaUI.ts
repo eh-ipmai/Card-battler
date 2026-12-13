@@ -922,6 +922,7 @@ export class ArenaUI {
 
       case 'enter-combat': {
         if (this.isAiTurn()) return;
+        this.vfx.spawnUiClickSpark(targetEl, '#ff4747');
         const res = this.engine.enterCombatPhase();
         this.clearSelection();
         if (!res.ok && res.error) {
@@ -933,6 +934,7 @@ export class ArenaUI {
 
       case 'end-turn': {
         if (this.isAiTurn()) return;
+        this.vfx.spawnUiClickSpark(targetEl, '#ffd43b');
         const res = this.engine.endTurn();
         this.clearSelection();
         if (!res.ok && res.error) {
@@ -982,6 +984,7 @@ export class ArenaUI {
         }
 
         this.audio.playSelect();
+        this.vfx.spawnUiClickSpark(targetEl, '#3df2ff');
         this.selection = { kind: 'hand_card', handIndex: index };
         this.statusNotice = '';
         this.render();
@@ -1820,7 +1823,10 @@ export class ArenaUI {
         <div class="unit-standee-rig ${animSprite ? 'is-animated-sprite-rig' : `motion-${motionProfile}`}">
           ${
             creature.summoning_sickness
-              ? `<span class="sprite-zzz" aria-hidden="true">Z z</span>`
+              ? `<span class="sprite-zzz-group" aria-hidden="true">
+                   <span class="sprite-zzz z1">Z</span>
+                   <span class="sprite-zzz z2">z</span>
+                 </span>`
               : ''
           }
           ${
