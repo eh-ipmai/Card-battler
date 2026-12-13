@@ -125,6 +125,11 @@ export class ArenaUI {
   private statusNotice = '';
   private aiStatusLine = '';
   private aiTimerId: number | null = null;
+  private aiPeekTimerId: number | null = null;
+  private aiPeekCardIndex: number | null = null;
+  private showingVersusIntro = true;
+  private versusPhase: 'clash' | 'fight' = 'clash';
+  private versusTimerIds: number[] = [];
   private showLogs = false;
   private privacyScreenEnabled = false;
   private awaitingPassConfirm = false;
@@ -189,6 +194,14 @@ export class ArenaUI {
     this.subscribeToEngineEvents();
 
     this.boundKeyDown = (e: KeyboardEvent) => {
+      if (
+        this.showingVersusIntro &&
+        (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')
+      ) {
+        e.preventDefault();
+        this.finishVersusIntro();
+        return;
+      }
       if (e.key === 'Escape' && this.selection.kind !== 'none') {
         this.clearSelection();
         this.render();
@@ -223,11 +236,12 @@ export class ArenaUI {
     this.syncCanvasAuras();
     this.recordRenderSnapshot();
     this.audio.startMusic();
-    this.maybeScheduleAiTurn();
+    this.startVersusIntro();
   }
 
   destroy(): void {
     this.clearAiTimer();
+    this.clearVersusTimers();
     window.removeEventListener('keydown', this.boundKeyDown);
     window.removeEventListener('pointermove', this.boundPointerMove);
     window.removeEventListener('blur', this.boundPointerCancel);
@@ -255,11 +269,62 @@ export class ArenaUI {
     return sample?.faction ?? 'Fire';
   }
 
+  private clearVersusTimers(): void {
+    for (const id of this.versusTimerIds) {
+      window.clearTimeout(id);
+    }
+    this.versusTimerIds = [];
+  }
+
+  private startVersusIntro(): void {
+    this.clearVersusTimers();
+    this.showingVersusIntro = true;
+    this.versusPhase = 'clash';
+    this.render();
+
+    this.versusTimerIds.push(
+      window.setTimeout(() => {
+        if (!this.showingVersusIntro) return;
+        this.audio.playCombatStart();
+        this.vfx.triggerVersusClashBurst(false);
+      }, 420),
+      window.setTimeout(() => {
+        if (!this.showingVersusIntro) return;
+        this.versusPhase = 'fight';
+        this.audio.playTurnChange();
+        this.vfx.triggerVersusClashBurst(true);
+        const badge = this.root.querySelector('.vs-center-emblem');
+        if (badge) {
+          badge.classList.add('is-fight-call');
+          badge.innerHTML =
+            '<span class="vs-fight-sub">★ MISSION START ★</span><strong>⚔ FIGHT! ⚔</strong>';
+        }
+      }, 1780),
+      window.setTimeout(() => {
+        this.finishVersusIntro();
+      }, 2680)
+    );
+  }
+
+  private finishVersusIntro(): void {
+    if (!this.showingVersusIntro) return;
+    this.clearVersusTimers();
+    this.showingVersusIntro = false;
+    this.render();
+    this.syncCanvasAuras();
+    this.maybeScheduleAiTurn();
+  }
+
   private clearAiTimer(): void {
     if (this.aiTimerId !== null) {
       window.clearTimeout(this.aiTimerId);
       this.aiTimerId = null;
     }
+    if (this.aiPeekTimerId !== null) {
+      window.clearTimeout(this.aiPeekTimerId);
+      this.aiPeekTimerId = null;
+    }
+    this.aiPeekCardIndex = null;
   }
 
   private isAiTurn(): boolean {
@@ -273,14 +338,34 @@ export class ArenaUI {
 
   private maybeScheduleAiTurn(): void {
     this.clearAiTimer();
-    if (!this.isAiTurn()) {
+    if (this.showingVersusIntro || !this.isAiTurn()) {
       this.aiStatusLine = '';
       return;
     }
 
-    const delayMs = this.engine.getState().phase === 'COMBAT' ? 680 : 740;
+    const state = this.engine.getState();
+    const isMain = state.phase === 'MAIN';
+    const aiHandLen = state.players.p2.hand.length;
+    const delayMs = isMain ? 780 : 680;
+
+    // Rival lifts & peeks at one of its hidden hand cards before playing!
+    if (isMain && aiHandLen > 0) {
+      this.aiPeekTimerId = window.setTimeout(() => {
+        this.aiPeekTimerId = null;
+        if (!this.isAiTurn() || this.showingVersusIntro) return;
+        this.aiPeekCardIndex = Math.floor(Math.random() * aiHandLen);
+        const backs = this.root.querySelectorAll(
+          '[data-opponent-hand="p2"] .card-back-mini'
+        );
+        backs.forEach((el, idx) => {
+          el.classList.toggle('is-ai-peeking', idx === this.aiPeekCardIndex);
+        });
+      }, 280);
+    }
+
     this.aiTimerId = window.setTimeout(() => {
       this.aiTimerId = null;
+      this.aiPeekCardIndex = null;
       if (!this.isAiTurn()) {
         return;
       }
@@ -836,6 +921,12 @@ export class ArenaUI {
     }
 
     switch (action) {
+      case 'skip-versus': {
+        this.audio.playSelect();
+        this.finishVersusIntro();
+        return;
+      }
+
       case 'restart': {
         this.audio.playSelect();
         this.vfx.stopVictoryCelebration();
@@ -1294,7 +1385,11 @@ export class ArenaUI {
             ${
               this.mode === 'vs_ai'
                 ? `<span class="ai-mode-badge ${aiTurn ? 'thinking' : ''}">
-                     🤖 ${aiTurn ? 'AI ACTING...' : `VS AI (${this.aiDifficulty.toUpperCase()})`}
+                     🤖 ${
+                       aiTurn
+                         ? `AI THINKING<span class="ai-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>`
+                         : `VS AI (${this.aiDifficulty.toUpperCase()})`
+                     }
                    </span>`
                 : ''
             }
@@ -1635,7 +1730,7 @@ export class ArenaUI {
       ? `<span class="stat-badge" data-deck-badge="${mage.player_id}">DECK ${mage.deck.length} · GRAVE ${mage.discard.length}</span>`
       : `
         <div class="opponent-hand-backs" data-opponent-hand="${mage.player_id}" title="Opponent Hand (${mage.hand.length} cards)">
-          ${Array.from({ length: mage.hand.length }, (_, idx) => `<span class="card-back-mini" style="--card-idx: ${idx};"></span>`).join('')}
+          ${Array.from({ length: mage.hand.length }, (_, idx) => `<span class="card-back-mini ${this.aiPeekCardIndex === idx && mage.player_id === 'p2' ? 'is-ai-peeking' : ''}" style="--card-idx: ${idx};"></span>`).join('')}
           <span class="stat-badge" data-deck-badge="${mage.player_id}">HAND ${mage.hand.length} · DECK ${mage.deck.length}</span>
         </div>
       `;
@@ -1754,6 +1849,7 @@ export class ArenaUI {
           data-slot="${slotIndex}"
           aria-label="${isFriendly ? 'Your' : 'Opponent'} Slot ${slotIndex + 1} Empty"
         >
+          ${isValidTarget ? `<span class="slot-summon-rune" aria-hidden="true"></span>` : ''}
           ${isScorched ? `<span class="slot-crater-mark" aria-hidden="true"></span>` : ''}
           <span class="slot-empty-text">${
             isValidTarget
@@ -1792,6 +1888,9 @@ export class ArenaUI {
 
     const atkBuffed = creature.current_attack > (creature.card.attack ?? 0);
     const hpBuffed = creature.max_health > (creature.card.health ?? 0);
+    const hasHaste = creature.keywords.includes('Haste');
+    const hasRanged = creature.keywords.includes('Ranged');
+    const hasPierce = creature.keywords.includes('Pierce');
     const animSprite = creature.card.animated_sprite ?? null;
     const hasTransparentStandee = Boolean(creature.card.standee_asset);
     const standeeUrl = assetUrl(
@@ -1802,6 +1901,8 @@ export class ArenaUI {
     return `
       <button
         class="${classes} is-live-unit ${creature.summoning_sickness ? 'is-sick' : ''} ${
+          hasHaste ? 'has-haste' : ''
+        } ${hasRanged ? 'has-ranged' : ''} ${hasPierce ? 'has-pierce' : ''} ${
           isFriendly ? 'facing-friendly' : 'facing-opponent'
         }"
         data-action="tap-slot"
@@ -1813,6 +1914,9 @@ export class ArenaUI {
         <div class="unit-card-pedestal faction-${creature.card.faction}">
           <div class="pedestal-rune-ring"></div>
         </div>
+
+        ${hasHaste ? `<span class="kw-micro-haste" aria-hidden="true"></span>` : ''}
+        ${hasRanged ? `<span class="kw-micro-ranged" aria-hidden="true"></span>` : ''}
 
         ${
           isEligibleAttacker
@@ -1880,7 +1984,9 @@ export class ArenaUI {
           </div>
           ${this.renderKeywordTags(creature.keywords)}
           <div class="unit-stats-bar">
-            <span class="stat-chip atk ${atkBuffed ? 'buffed' : ''} ${atkChangedClass}">⚔ ${creature.current_attack}</span>
+            <span class="stat-chip atk ${atkBuffed ? 'buffed' : ''} ${
+              hasPierce ? 'has-pierce-atk' : ''
+            } ${atkChangedClass}">⚔ ${creature.current_attack}</span>
             <span class="stat-chip hp ${hpBuffed ? 'buffed' : ''} ${hpChangedClass}">♥ ${creature.current_health}/${creature.max_health}</span>
           </div>
         </div>
@@ -1912,6 +2018,69 @@ export class ArenaUI {
 
   private renderOverlays(): string {
     const state = this.engine.getState();
+
+    if (this.showingVersusIntro && state.winner === null) {
+      const p1 = state.players.p1;
+      const p2 = state.players.p2;
+      const f1 = this.playerFactions.p1;
+      const f2 = this.playerFactions.p2;
+      const crunchOn = isPixelCrunchEnabled();
+      const raw1 = assetUrl(p1.avatar_asset);
+      const raw2 = assetUrl(p2.avatar_asset);
+      const src1 = crunchOn ? getCachedCrunchUrl(raw1, 64, 6) ?? raw1 : raw1;
+      const src2 = crunchOn ? getCachedCrunchUrl(raw2, 64, 6) ?? raw2 : raw2;
+
+      return `
+        <div
+          class="overlay-backdrop vs-intro-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Match Versus Intro"
+          data-action="skip-versus"
+        >
+          <div class="vs-intro-stage">
+            <div class="vs-fighter vs-left faction-${f1}">
+              <div class="vs-fighter-tag">PLAYER 1 · ${f1.toUpperCase()}</div>
+              <div class="vs-portrait-box">
+                <img
+                  class="vs-portrait-img ${crunchOn ? 'is-pixel-crunched' : ''}"
+                  data-crunch-src="${escapeHtml(raw1)}"
+                  src="${escapeHtml(src1)}"
+                  alt="${escapeHtml(p1.mage_name)}"
+                />
+              </div>
+              <div class="vs-fighter-name">${escapeHtml(p1.mage_name)}</div>
+            </div>
+
+            <div class="vs-center-emblem ${
+              this.versusPhase === 'fight' ? 'is-fight-call' : ''
+            }">
+              ${
+                this.versusPhase === 'fight'
+                  ? `<span class="vs-fight-sub">★ MISSION START ★</span><strong>⚔ FIGHT! ⚔</strong>`
+                  : `<span class="vs-fight-sub">★ COLOSSEUM DUEL ★</span><strong>VS</strong>`
+              }
+            </div>
+
+            <div class="vs-fighter vs-right faction-${f2}">
+              <div class="vs-fighter-tag">${
+                this.mode === 'vs_ai' ? 'AI RIVAL' : 'PLAYER 2'
+              } · ${f2.toUpperCase()}</div>
+              <div class="vs-portrait-box">
+                <img
+                  class="vs-portrait-img ${crunchOn ? 'is-pixel-crunched' : ''}"
+                  data-crunch-src="${escapeHtml(raw2)}"
+                  src="${escapeHtml(src2)}"
+                  alt="${escapeHtml(p2.mage_name)}"
+                />
+              </div>
+              <div class="vs-fighter-name">${escapeHtml(p2.mage_name)}</div>
+            </div>
+          </div>
+          <div class="vs-skip-hint">TAP OR PRESS ANY KEY TO SKIP</div>
+        </div>
+      `;
+    }
 
     if (state.winner !== null) {
       const winnerMage = state.players[state.winner];

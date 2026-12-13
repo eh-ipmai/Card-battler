@@ -3867,6 +3867,53 @@ export class VfxLayer {
     }
   }
 
+  triggerVersusClashBurst(isFightCall = false): void {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight * 0.48;
+    this.speedLineTimer = isFightCall ? 0.56 : 0.48;
+    this.speedLineColor = isFightCall ? '#ffd43b' : '#ff5a1f';
+    this.starbursts.push({
+      x: cx,
+      y: cy,
+      radius: isFightCall ? 88 : 74,
+      outerColor: isFightCall ? '#ffd43b' : '#ff5a1f',
+      innerColor: '#fff36b',
+      life: 0,
+      maxLife: 0.32,
+    });
+    this.slashes.push({
+      x: cx,
+      y: cy,
+      angle: -Math.PI * 0.25,
+      radius: 112,
+      color: isFightCall ? '#ffd43b' : '#ff4757',
+      core: '#ffffff',
+      life: 0,
+      maxLife: 0.34,
+    });
+    this.slashes.push({
+      x: cx,
+      y: cy,
+      angle: Math.PI * 0.75,
+      radius: 112,
+      color: isFightCall ? '#3df2ff' : '#ff981a',
+      core: '#ffffff',
+      life: 0,
+      maxLife: 0.34,
+    });
+    this.rings.push({
+      x: cx,
+      y: cy,
+      radius: 14,
+      maxRadius: 185,
+      color: isFightCall ? '#fff36b' : '#ff5a1f',
+      lineWidth: 8,
+      life: 0,
+      maxLife: 0.42,
+    });
+    this.screenShake(true);
+  }
+
   spawnCombatPhaseBanner(): void {
     const cx = window.innerWidth / 2;
     const cy = window.innerHeight * 0.46;
