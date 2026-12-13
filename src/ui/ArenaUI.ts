@@ -16,9 +16,13 @@ import {
 } from '../engine/types';
 import {
   crunchImageToPixelDataUrl,
+  getCachedCrunchUrl,
+  hydratePixelCrunchedImages,
   isCrtEnabled,
+  isPixelCrunchEnabled,
   setCrtEnabled,
-  syncCrtFromStorage,
+  setPixelCrunchEnabled,
+  syncVisualModesFromStorage,
 } from './pixelCrunch';
 import { RetroAudio } from './RetroAudio';
 import { GameMode } from './SetupScreen';
@@ -114,7 +118,8 @@ export class ArenaUI {
   private vfx: VfxLayer;
   private magicAuraEl: HTMLDivElement;
   private spriteLab: SpriteLabModal | null = null;
-  private crunchedArtUrls = new Map<string, string>();
+  private scorchedSlots = new Set<string>();
+  private arenaBgCrunchedUrl: string | null = null;
 
   private selection: SelectionState = { kind: 'none' };
   private statusNotice = '';
@@ -200,25 +205,16 @@ export class ArenaUI {
     window.addEventListener('blur', this.boundPointerCancel);
     this.root.addEventListener('click', this.boundClick);
 
-    syncCrtFromStorage();
-    const animatedArts = new Set<string>();
-    for (const pid of ['p1', 'p2'] as PlayerId[]) {
-      const p = initialState.players[pid];
-      for (const inst of [...p.hand, ...p.deck, ...p.discard]) {
-        if (inst.card.animated_sprite) {
-          animatedArts.add(assetUrl(inst.card.art_asset));
+    syncVisualModesFromStorage();
+    const arenaBgRaw = assetUrl('assets/arena_bg.jpg');
+    this.arenaBgCrunchedUrl = getCachedCrunchUrl(arenaBgRaw, 200, 6);
+    if (!this.arenaBgCrunchedUrl) {
+      void crunchImageToPixelDataUrl(arenaBgRaw, 200, 6).then((dataUrl) => {
+        this.arenaBgCrunchedUrl = dataUrl;
+        const center = this.root.querySelector<HTMLElement>('.arena-center');
+        if (center && isPixelCrunchEnabled()) {
+          center.style.setProperty('--arena-bg-image', `url('${dataUrl}')`);
         }
-      }
-    }
-    for (const rawArt of animatedArts) {
-      void crunchImageToPixelDataUrl(rawArt, 64, 6).then((dataUrl) => {
-        this.crunchedArtUrls.set(rawArt, dataUrl);
-        const imgs = this.root.querySelectorAll<HTMLImageElement>(
-          `img[data-crunch-src="${rawArt}"]`
-        );
-        imgs.forEach((img) => {
-          img.src = dataUrl;
-        });
       });
     }
 
@@ -509,6 +505,7 @@ export class ArenaUI {
           }
 
           if (card.type === 'Creature' && slot_index !== null) {
+            this.scorchedSlots.delete(`${player}:${slot_index}`);
             this.audio.playSummon();
             this.pendingVfx.push(() => {
               const slotEl = this.root.querySelector(
@@ -649,6 +646,9 @@ export class ArenaUI {
             `${entity_id}${slot_index !== null ? ` @ slot ${slot_index + 1}` : ''}`
           );
           const meta = this.entityMeta.get(entity_id);
+          if (meta && slot_index !== null) {
+            this.scorchedSlots.add(`${meta.owner}:${slot_index}`);
+          }
           const liveEl = this.findElementByEntityId(entity_id);
           const liveCrest =
             liveEl?.querySelector(
@@ -867,6 +867,13 @@ export class ArenaUI {
       case 'toggle-crt': {
         this.audio.playSelect();
         setCrtEnabled(!isCrtEnabled());
+        this.render();
+        return;
+      }
+
+      case 'toggle-pixel-crunch': {
+        this.audio.playSelect();
+        setPixelCrunchEnabled(!isPixelCrunchEnabled());
         this.render();
         return;
       }
@@ -1302,6 +1309,13 @@ export class ArenaUI {
               ♫ BGM: ${this.audio.isMusicEnabled() ? 'ON' : 'OFF'}
             </button>
             <button
+              class="px-btn ${isPixelCrunchEnabled() ? 'px-btn-confirm' : ''}"
+              data-action="toggle-pixel-crunch"
+              aria-pressed="${isPixelCrunchEnabled() ? 'true' : 'false'}"
+            >
+              🎨 PIXEL: ${isPixelCrunchEnabled() ? 'ON' : 'OFF'}
+            </button>
+            <button
               class="px-btn ${isCrtEnabled() ? 'px-btn-confirm' : ''}"
               data-action="toggle-crt"
               aria-pressed="${isCrtEnabled() ? 'true' : 'false'}"
@@ -1329,9 +1343,15 @@ export class ArenaUI {
         ${this.renderMageBar(topPlayer, false, topId === activeId, topMageValidTarget, false)}
 
         <main
-          class="arena-center ${state.phase === 'COMBAT' ? 'combat-mode' : ''}"
+          class="arena-center ${state.phase === 'COMBAT' ? 'combat-mode' : ''} ${
+            isPixelCrunchEnabled() ? 'is-pixel-arena' : ''
+          }"
           aria-label="Battle Arena"
-          style="--arena-bg-image: url('${escapeHtml(assetUrl('assets/arena_bg.jpg'))}');"
+          style="--arena-bg-image: url('${escapeHtml(
+            isPixelCrunchEnabled() && this.arenaBgCrunchedUrl
+              ? this.arenaBgCrunchedUrl
+              : assetUrl('assets/arena_bg.jpg')
+          )}');"
         >
           <section class="arena-row" data-arena-row="opponent" data-arena-owner="${topId}" aria-label="Opponent Arena Row">
             ${topPlayer.arena
@@ -1475,13 +1495,13 @@ export class ArenaUI {
                             <div class="card-art-frame">
                               ${(() => {
                                 const rawArt = assetUrl(card.art_asset);
-                                const useCrunch = Boolean(card.animated_sprite);
-                                const displaySrc = useCrunch
-                                  ? this.crunchedArtUrls.get(rawArt) ?? rawArt
+                                const crunchOn = isPixelCrunchEnabled();
+                                const displaySrc = crunchOn
+                                  ? getCachedCrunchUrl(rawArt, 64, 6) ?? rawArt
                                   : rawArt;
                                 return `<img
-                                  class="card-art-img ${useCrunch ? 'is-pixel-crunched' : ''}"
-                                  ${useCrunch ? `data-crunch-src="${escapeHtml(rawArt)}"` : ''}
+                                  class="card-art-img ${crunchOn ? 'is-pixel-crunched' : ''}"
+                                  data-crunch-src="${escapeHtml(rawArt)}"
                                   src="${escapeHtml(displaySrc)}"
                                   alt="${escapeHtml(card.name)}"
                                   loading="eager"
@@ -1540,6 +1560,8 @@ export class ArenaUI {
 
       ${this.renderOverlays()}
     `;
+
+    hydratePixelCrunchedImages(this.root);
   }
 
   private renderMageBar(
@@ -1573,8 +1595,14 @@ export class ArenaUI {
           title="${escapeHtml(describeCardEffect(mage.relic.card))}"
         >
           <img
-            class="relic-thumb"
-            src="${escapeHtml(assetUrl(mage.relic.card.art_asset))}"
+            class="relic-thumb ${isPixelCrunchEnabled() ? 'is-pixel-crunched' : ''}"
+            data-crunch-src="${escapeHtml(assetUrl(mage.relic.card.art_asset))}"
+            src="${escapeHtml(
+              isPixelCrunchEnabled()
+                ? getCachedCrunchUrl(assetUrl(mage.relic.card.art_asset), 64, 6) ??
+                    assetUrl(mage.relic.card.art_asset)
+                : assetUrl(mage.relic.card.art_asset)
+            )}"
             alt="${escapeHtml(mage.relic.card.name)}"
           />
           <div>
@@ -1627,8 +1655,14 @@ export class ArenaUI {
           >
             <div class="mage-avatar-frame ${mage.player_id}">
               <img
-                class="mage-avatar-img"
-                src="${escapeHtml(assetUrl(mage.avatar_asset))}"
+                class="mage-avatar-img ${isPixelCrunchEnabled() ? 'is-pixel-crunched' : ''}"
+                data-crunch-src="${escapeHtml(assetUrl(mage.avatar_asset))}"
+                src="${escapeHtml(
+                  isPixelCrunchEnabled()
+                    ? getCachedCrunchUrl(assetUrl(mage.avatar_asset), 64, 6) ??
+                        assetUrl(mage.avatar_asset)
+                    : assetUrl(mage.avatar_asset)
+                )}"
                 alt="${escapeHtml(mage.mage_name)}"
               />
             </div>
@@ -1703,15 +1737,23 @@ export class ArenaUI {
       .join(' ');
 
     if (!creature) {
+      const isScorched = this.scorchedSlots.has(`${owner}:${slotIndex}`);
       return `
         <button
-          class="${classes}"
+          class="${classes} ${isScorched ? 'is-scorched-slot' : ''}"
           data-action="tap-slot"
           data-player="${owner}"
           data-slot="${slotIndex}"
           aria-label="${isFriendly ? 'Your' : 'Opponent'} Slot ${slotIndex + 1} Empty"
         >
-          <span>${isValidTarget ? '✦ SUMMON HERE' : `SLOT ${slotIndex + 1}`}</span>
+          ${isScorched ? `<span class="slot-crater-mark" aria-hidden="true"></span>` : ''}
+          <span class="slot-empty-text">${
+            isValidTarget
+              ? '✦ SUMMON HERE'
+              : isScorched
+                ? `💥 CRATER · SLOT ${slotIndex + 1}`
+                : `SLOT ${slotIndex + 1}`
+          }</span>
         </button>
       `;
     }
@@ -1787,8 +1829,13 @@ export class ArenaUI {
                    />`
                 : `<div class="unit-standee-crest faction-rim-${creature.card.faction}">
                      <img
-                       class="unit-standee-art"
-                       src="${escapeHtml(standeeUrl)}"
+                       class="unit-standee-art ${isPixelCrunchEnabled() ? 'is-pixel-crunched' : ''}"
+                       data-crunch-src="${escapeHtml(standeeUrl)}"
+                       src="${escapeHtml(
+                         isPixelCrunchEnabled()
+                           ? getCachedCrunchUrl(standeeUrl, 64, 6) ?? standeeUrl
+                           : standeeUrl
+                       )}"
                        alt="${escapeHtml(creature.card.name)}"
                      />
                      <div class="standee-sheen" aria-hidden="true"></div>

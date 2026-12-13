@@ -1,0 +1,55 @@
+{
+  "description": "Ready-to-run 3-pose Metal Slug / Neo Geo spritesheet manifest for remaining Red-Cap Plumber creatures (1 image generation per creature -> scripts/build-metalslug-sheet.mjs --strip).",
+  "deck_id": "starter_plumber_kingdom",
+  "remaining_creatures": [
+    {
+      "id": "mb_002",
+      "name": "Green-Cap Nervous Bro",
+      "chroma_key": "magenta",
+      "out": "public/assets/sprites/mb_002_metalslug.png",
+      "prompt": "Generate ONE single wide horizontal pixel-art sprite strip showing EXACTLY 3 clearly separated full-body poses of the SAME character side-by-side in a row (LEFT = Idle, CENTER = Attack, RIGHT = Hurt), with wide empty background space between the 3 poses. CHARACTER: 'Green-Cap Nervous Bro' — tall, lanky 32-bit SNK Metal Slug / CPS-2 arcade pixel-art parody plumber hero wearing a bright emerald-green flat cap (plain white circle emblem, no letter), bushy dark mustache, wide nervous eyes, green long-sleeve shirt, dark denim blue overalls with brass buttons, white gloves, brown work boots, carrying a battered steel manhole-cover shield. POSES (all facing right): LEFT (IDLE) nervous guard stance holding manhole-cover shield in front; CENTER (ATTACK) leaping shield-bash lunge right with bright yellow-orange impact arc; RIGHT (HURT) comic knockback recoil left, cap popping off head, eyes squeezed shut. Solid flat #FF00FF magenta background, zero floor/shadows/text/borders."
+    },
+    {
+      "id": "mb_004",
+      "name": "Tongue-Flick Green Dino",
+      "chroma_key": "cyan",
+      "out": "public/assets/sprites/mb_004_metalslug.png",
+      "prompt": "Generate ONE single wide horizontal pixel-art sprite strip showing EXACTLY 3 clearly separated full-body poses of the SAME character side-by-side in a row (LEFT = Idle, CENTER = Attack, RIGHT = Hurt), with wide empty background space between the 3 poses. CHARACTER: 'Tongue-Flick Green Dino' — adorable yet fierce 32-bit SNK Metal Slug / CPS-2 arcade pixel-art bipedal lime-green cartoon dinosaur mount with big round snout, eager eyes, white belly, orange-red back spikes, small red saddle, chunky orange boots. POSES (all facing right): LEFT (IDLE) bouncy fighting stance with big grin; CENTER (ATTACK) leaning forward flicking a long stretchy bright-red tongue straight right with fiery yellow-orange impact star at tip; RIGHT (HURT) comic knockback recoil left, eyes squeezed shut, tiny arms flailing. Solid flat #00FFFF cyan background, zero floor/shadows/text/borders."
+    },
+    {
+      "id": "mb_005",
+      "name": "Chomp-Pipe Flesh-Plant",
+      "chroma_key": "cyan",
+      "out": "public/assets/sprites/mb_005_metalslug.png",
+      "prompt": "Generate ONE single wide horizontal pixel-art sprite strip showing EXACTLY 3 clearly separated full-body poses of the SAME character side-by-side in a row (LEFT = Idle, CENTER = Attack, RIGHT = Hurt), with wide empty background space between the 3 poses. CHARACTER: 'Chomp-Pipe Flesh-Plant' — ferocious 32-bit SNK Metal Slug / CPS-2 arcade pixel-art giant carnivorous plant monster rising from a glossy emerald-green metal warp pipe: dark-green leafy vine stem, huge crimson-red head with white spots, thick white lips, jagged fangs. POSES (all facing right): LEFT (IDLE) rising menacingly out of green warp pipe jaws half-open; CENTER (ATTACK) lunging right out of pipe jaws wide open blasting a blazing orange-yellow fireball; RIGHT (HURT) bending sharply backward to the left inside the pipe, wilting leaves, grimacing mouth. Solid flat #00FFFF cyan background, zero floor/shadows/text/borders."
+    },
+    {
+      "id": "mb_006",
+      "name": "Parasol Monarch Peach-y",
+      "chroma_key": "green",
+      "out": "public/assets/sprites/mb_006_metalslug.png",
+      "prompt": "Generate ONE single wide horizontal pixel-art sprite strip showing EXACTLY 3 clearly separated full-body poses of the SAME character side-by-side in a row (LEFT = Idle, CENTER = Attack, RIGHT = Hurt), with wide empty background space between the 3 poses. CHARACTER: 'Parasol Monarch Peach-y' — stylish feisty 32-bit SNK Metal Slug / CPS-2 arcade pixel-art royal battle princess with golden blonde hair, jeweled gold crown, ruffled bubblegum-pink royal gown with white lace trim, white opera gloves, ruffled pink-and-white battle parasol. POSES (all facing right): LEFT (IDLE) poised floating battle stance holding open parasol upright; CENTER (ATTACK) forward parasol-thrust lunge right with sparkling golden-yellow starburst slash arc; RIGHT (HURT) comic knockback recoil left, gold crown popping off her head, surprised grimace. Solid flat #00FF00 green background, zero floor/shadows/text/borders."
+    },
+    {
+      "id": "mb_007",
+      "name": "Chained Barking Iron-Ball",
+      "chroma_key": "magenta",
+      "out": "public/assets/sprites/mb_007_metalslug.png",
+      "prompt": "Generate ONE single wide horizontal pixel-art sprite strip showing EXACTLY 3 clearly separated full-body poses of the SAME character side-by-side in a row (LEFT = Idle, CENTER = Attack, RIGHT = Hurt), with wide empty background space between the 3 poses. CHARACTER: 'Chained Barking Iron-Ball' — ferocious 32-bit SNK Metal Slug / CPS-2 arcade pixel-art giant glossy gunmetal-black cannonball monster with angry white cartoon eyes, hinged metallic jaw with square white chomping teeth, heavy riveted steel chain anchored to a little wooden stake. POSES (all facing right): LEFT (IDLE) straining eagerly forward on chain snapping jaws; CENTER (ATTACK) explosive full-length lunge right pulling chain taut, giant jaws wide open with fiery chomp sparks; RIGHT (HURT) bouncing sharply backward left, slack chain, squeezed-shut eyes, metallic impact sparks. Solid flat #FF00FF magenta background, zero floor/shadows/text/borders."
+    },
+    {
+      "id": "mb_008",
+      "name": "Spiky Lava Turtle-King",
+      "chroma_key": "cyan",
+      "out": "public/assets/sprites/mb_008_metalslug.png",
+      "prompt": "Generate ONE single wide horizontal pixel-art sprite strip showing EXACTLY 3 clearly separated full-body poses of the SAME character side-by-side in a row (LEFT = Idle, CENTER = Attack, RIGHT = Hurt), with wide empty background space between the 3 poses. CHARACTER: 'Spiky Lava Turtle-King' — hulking 32-bit SNK Metal Slug / CPS-2 arcade pixel-art fire-breathing dragon-turtle boss with olive-green scales, golden-yellow segmented belly, wild crimson mane hair, curved ivory horns, dark-emerald shell studded with white bone spikes, heavy black spiked iron wrist cuffs. POSES (all facing right): LEFT (IDLE) towering menacing boss stance claws raised; CENTER (ATTACK) massive roaring fire-breath and claw swipe lunge right unleashing blazing orange-yellow flames; RIGHT (HURT) staggering backward left grimacing tightly with impact sparks. Solid flat #00FFFF cyan background, zero floor/shadows/text/borders."
+    },
+    {
+      "id": "mb_009",
+      "name": "Rainbow Star Plumber",
+      "chroma_key": "green",
+      "out": "public/assets/sprites/mb_009_metalslug.png",
+      "prompt": "Generate ONE single wide horizontal pixel-art sprite strip showing EXACTLY 3 clearly separated full-body poses of the SAME character side-by-side in a row (LEFT = Idle, CENTER = Attack, RIGHT = Hurt), with wide empty background space between the 3 poses. CHARACTER: 'Rainbow Star Plumber' — supercharged 32-bit SNK Metal Slug / CPS-2 arcade pixel-art heroic stocky plumber champion in glowing crimson-red cap (plain white circle emblem, no letter), bushy mustache, bright red shirt, royal-blue overalls with gold buttons, white gloves, brown boots, blazing golden-yellow, fiery-orange, and hot-pink invincible star-power aura with tiny sparkling pixel stars (zero green in aura). POSES (all facing right): LEFT (IDLE) supercharged fighting stance fists glowing; CENTER (ATTACK) airborne leaping super-uppercut dash punch right with huge golden-orange starlight impact arc; RIGHT (HURT) comic knockback recoil left, cap popping up, stars scattering. Solid flat #00FF00 green background, zero floor/shadows/text/borders."
+    }
+  ]
+}

@@ -5,7 +5,15 @@ import {
   Faction,
   StarterDeckDefinition,
 } from '../engine/types';
-import { isCrtEnabled, setCrtEnabled, syncCrtFromStorage } from './pixelCrunch';
+import {
+  getCachedCrunchUrl,
+  hydratePixelCrunchedImages,
+  isCrtEnabled,
+  isPixelCrunchEnabled,
+  setCrtEnabled,
+  setPixelCrunchEnabled,
+  syncVisualModesFromStorage,
+} from './pixelCrunch';
 import { SpriteLabModal } from './SpriteLabModal';
 
 const FACTION_COLOR_LABEL: Record<Faction, string> = {
@@ -189,7 +197,7 @@ export class SetupScreen {
     document.addEventListener('click', this.boundDocClick);
     window.addEventListener('keydown', this.boundKeyDown);
 
-    syncCrtFromStorage();
+    syncVisualModesFromStorage();
     this.render();
   }
 
@@ -432,6 +440,12 @@ export class SetupScreen {
         return;
       }
 
+      case 'toggle-pixel-crunch': {
+        setPixelCrunchEnabled(!isPixelCrunchEnabled());
+        this.render();
+        return;
+      }
+
       case 'open-sprite-lab': {
         if (!this.spriteLab) {
           this.spriteLab = new SpriteLabModal(() => {
@@ -532,11 +546,22 @@ export class SetupScreen {
       <div class="deck-art-strip" aria-hidden="true">
         ${featured
           .map(
-            (card) => `
+            (card) => {
+              const raw = assetUrl(card.art_asset);
+              const crunchOn = isPixelCrunchEnabled();
+              const src = crunchOn ? getCachedCrunchUrl(raw, 64, 6) ?? raw : raw;
+              return `
               <div class="deck-art-mini" title="${escapeHtml(card.name)}">
-                <img src="${escapeHtml(assetUrl(card.art_asset))}" alt="" loading="lazy" />
+                <img
+                  class="${crunchOn ? 'is-pixel-crunched' : ''}"
+                  data-crunch-src="${escapeHtml(raw)}"
+                  src="${escapeHtml(src)}"
+                  alt=""
+                  loading="lazy"
+                />
               </div>
-            `
+            `;
+            }
           )
           .join('')}
       </div>
@@ -687,8 +712,14 @@ export class SetupScreen {
       <div class="mage-showcase deck-option-card deck-color-${deck.faction} is-selected">
         <div class="mage-showcase-banner">
           <img
-            class="mage-showcase-portrait"
-            src="${escapeHtml(assetUrl(deck.avatar_asset))}"
+            class="mage-showcase-portrait ${isPixelCrunchEnabled() ? 'is-pixel-crunched' : ''}"
+            data-crunch-src="${escapeHtml(assetUrl(deck.avatar_asset))}"
+            src="${escapeHtml(
+              isPixelCrunchEnabled()
+                ? getCachedCrunchUrl(assetUrl(deck.avatar_asset), 64, 6) ??
+                    assetUrl(deck.avatar_asset)
+                : assetUrl(deck.avatar_asset)
+            )}"
             alt="${escapeHtml(deck.mage_name)}"
           />
           <div class="deck-option-meta">
@@ -779,8 +810,14 @@ export class SetupScreen {
                 ({ card, qty }) => `
                   <div class="inspect-card-row faction-${card.faction}">
                     <img
-                      class="inspect-card-thumb"
-                      src="${escapeHtml(assetUrl(card.art_asset))}"
+                      class="inspect-card-thumb ${isPixelCrunchEnabled() ? 'is-pixel-crunched' : ''}"
+                      data-crunch-src="${escapeHtml(assetUrl(card.art_asset))}"
+                      src="${escapeHtml(
+                        isPixelCrunchEnabled()
+                          ? getCachedCrunchUrl(assetUrl(card.art_asset), 64, 6) ??
+                              assetUrl(card.art_asset)
+                          : assetUrl(card.art_asset)
+                      )}"
                       alt="${escapeHtml(card.name)}"
                     />
                     <div class="inspect-card-info">
@@ -880,6 +917,13 @@ export class SetupScreen {
               </button>
               <button
                 type="button"
+                class="px-btn ${isPixelCrunchEnabled() ? 'px-btn-confirm' : ''}"
+                data-setup-action="toggle-pixel-crunch"
+              >
+                🎨 PIXEL: ${isPixelCrunchEnabled() ? 'ON' : 'OFF'}
+              </button>
+              <button
+                type="button"
                 class="px-btn ${isCrtEnabled() ? 'px-btn-confirm' : ''}"
                 data-setup-action="toggle-crt"
               >
@@ -938,5 +982,7 @@ export class SetupScreen {
 
       ${this.renderInspectModal()}
     `;
+
+    hydratePixelCrunchedImages(this.root);
   }
 }

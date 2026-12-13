@@ -5434,3 +5434,112 @@ body.crt-mode::after {
     font-size: 0.98rem;
   }
 }
+
+/* ==========================================================================
+   PHASE 2 GLOBAL DETAILS:
+   - Pixelated Arena Colosseum Floor (.is-pixel-arena)
+   - Battlefield Scorch Craters on Exploded Slots (.is-scorched-slot)
+   - Reactive Hurt-Flashing Mage Portraits (.vfx-mage-hurt)
+   ========================================================================== */
+
+.arena-center.is-pixel-arena {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Battlefield Scorch Crater Left Behind After Metal Slug K.O. Explosion */
+.arena-slot.is-scorched-slot {
+  border-color: #6b3d2e;
+  background:
+    radial-gradient(
+      ellipse 72% 48% at 50% 56%,
+      rgba(255, 110, 32, 0.22) 0%,
+      rgba(20, 12, 14, 0.88) 46%,
+      rgba(12, 14, 22, 0.78) 100%
+    );
+  color: #ffb88c;
+}
+
+.slot-crater-mark {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 72%;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border: 3px dashed #3d241d;
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(12, 8, 10, 0.85) 0deg 30deg,
+      rgba(48, 28, 22, 0.6) 30deg 60deg
+    );
+  box-shadow:
+    inset 0 0 0 4px #140c0e,
+    0 0 0 2px #090a10;
+  opacity: 0.9;
+}
+
+.slot-crater-mark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  background: #ff7b1c;
+  box-shadow:
+    -12px 4px 0 #d92626,
+    14px -4px 0 #ffd43b,
+    0 0 0 3px #140c0e;
+  animation: craterEmberFlicker 0.8s steps(2, end) infinite;
+}
+
+@keyframes craterEmberFlicker {
+  0%,
+  100% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+}
+
+.slot-empty-text {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+
+/* Reactive Hurt-Flashing Mage Portrait */
+.mage-portrait-btn.vfx-mage-hurt {
+  border-color: #ff3b3b;
+  animation: mageHurtShake 0.48s steps(6, end);
+}
+
+.mage-portrait-btn.vfx-mage-hurt .mage-avatar-frame {
+  border-color: #ffffff;
+  animation: mageAvatarHurtFlash 0.48s steps(4, end);
+}
+
+@keyframes mageHurtShake {
+  0% { transform: translate(0, 0); background: #5c1018; }
+  16% { transform: translate(-8px, 3px); background: #a81c24; }
+  33% { transform: translate(8px, -3px); background: #202636; }
+  50% { transform: translate(-6px, -2px); background: #7a141c; }
+  66% { transform: translate(5px, 2px); background: #202636; }
+  84% { transform: translate(-3px, 0); background: #3b1016; }
+  100% { transform: translate(0, 0); background: #202636; }
+}
+
+@keyframes mageAvatarHurtFlash {
+  0% { filter: brightness(5) contrast(2); }
+  25% { filter: brightness(1.4) sepia(1) hue-rotate(-50deg) saturate(6); }
+  50% { filter: brightness(4) contrast(1.8); }
+  75% { filter: brightness(1.2) saturate(2); }
+  100% { filter: none; }
+}

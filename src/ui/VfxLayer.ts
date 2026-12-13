@@ -41,7 +41,7 @@ interface ExplosionPuff {
   life: number;
   maxLife: number;
   delay: number;
-  kind: 'fire' | 'smoke' | 'dust';
+  kind: 'fire' | 'smoke' | 'dust' | 'frost' | 'void';
   tint?: string;
 }
 
@@ -1269,7 +1269,11 @@ export class VfxLayer {
               ? 'spark'
               : 'circle';
 
-      if (proj.style === 'fireball' || proj.style === 'shadow_bolt') {
+      if (
+        proj.style === 'fireball' ||
+        proj.style === 'shadow_bolt' ||
+        proj.style === 'ice_lance'
+      ) {
         this.pushPuff({
           x: x + (Math.random() - 0.5) * 8,
           y: y + (Math.random() - 0.5) * 8,
@@ -1280,7 +1284,12 @@ export class VfxLayer {
           life: 0,
           maxLife: 0.28,
           delay: 0,
-          kind: proj.style === 'fireball' ? 'fire' : 'smoke',
+          kind:
+            proj.style === 'fireball'
+              ? 'fire'
+              : proj.style === 'ice_lance'
+                ? 'frost'
+                : 'void',
           tint: proj.palette.primary,
         });
       }
@@ -1364,6 +1373,34 @@ export class VfxLayer {
           }
         } else {
           this.drawPixelRing(ctx, gx, gy, r, p * 2, '#4a4559');
+        }
+        continue;
+      }
+
+      if (pf.kind === 'frost') {
+        // Crystalline Neo Geo ice magic cloud + frost shard sparkle!
+        if (t < 0.64) {
+          this.drawPixelDisc(ctx, gx, gy, r, '#1a75d2', '#0b1830');
+          this.drawPixelDisc(ctx, gx - p, gy - p, Math.max(p, r * 0.72), '#6ae6ff');
+          this.drawPixelDisc(ctx, gx - p * 2, gy - p * 2, Math.max(p, r * 0.38), '#ffffff');
+        } else {
+          this.drawPixelRing(ctx, gx, gy, r, p * 2, '#7ce8ff');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(gx - p, gy - p, p * 2, p * 2);
+        }
+        continue;
+      }
+
+      if (pf.kind === 'void') {
+        // Sinister Neo Geo shadow-flame wisp puff!
+        if (t < 0.66) {
+          this.drawPixelDisc(ctx, gx, gy, r, '#3c1566', '#10061c');
+          this.drawPixelDisc(ctx, gx - p, gy - p, Math.max(p, r * 0.7), '#a64dff');
+          if (t < 0.42) {
+            this.drawPixelDisc(ctx, gx - p * 2, gy - p * 2, Math.max(p, r * 0.36), '#ff66f5');
+          }
+        } else {
+          this.drawPixelRing(ctx, gx, gy, r, p * 2, '#9d4edd');
         }
         continue;
       }
@@ -1864,6 +1901,10 @@ export class VfxLayer {
     });
 
     if (isMage) {
+      targetEl.classList.remove('vfx-mage-hurt');
+      void (targetEl as HTMLElement).offsetWidth;
+      targetEl.classList.add('vfx-mage-hurt');
+      this.schedule(() => targetEl.classList.remove('vfx-mage-hurt'), 540);
       this.spawnDamageVignette(isLethal || amount >= 3);
     }
 
@@ -2863,6 +2904,340 @@ export class VfxLayer {
     }
   }
 
+  private spawnElementalAttackPath(
+    fromX: number,
+    fromY: number,
+    toX: number,
+    toY: number,
+    faction: Faction,
+    isRanged: boolean
+  ): void {
+    const palette = FACTION_PALETTE[faction];
+    const steps = isRanged ? 8 : 7;
+    const dx = toX - fromX;
+    const dy = toY - fromY;
+    const dist = Math.max(1, Math.hypot(dx, dy));
+    // Perpendicular unit vector for lively lateral magic scatter
+    const nx = -dy / dist;
+    const ny = dx / dist;
+
+    // Elemental beam/core streak along the attack vector
+    if (faction === 'Fire') {
+      this.beams.push({
+        x0: fromX,
+        y0: fromY,
+        x1: toX,
+        y1: toY,
+        color: '#ff5a1f',
+        core: '#fff36b',
+        width: isRanged ? 10 : 12,
+        life: 0,
+        maxLife: 0.24,
+      });
+      for (let i = 1; i <= steps; i += 1) {
+        const frac = i / steps;
+        const side = (Math.random() - 0.5) * 26;
+        const px = fromX + dx * frac + nx * side;
+        const py = fromY + dy * frac + ny * side;
+        this.pushPuff({
+          x: px,
+          y: py,
+          vx: (Math.random() - 0.5) * 34,
+          vy: -30 - Math.random() * 44,
+          radius: 7,
+          maxRadius: 13 + Math.random() * 7,
+          life: 0,
+          maxLife: 0.34 + Math.random() * 0.14,
+          delay: frac * 0.14,
+          kind: 'fire',
+        });
+        for (let e = 0; e < 2; e += 1) {
+          this.pushParticle({
+            x: px,
+            y: py,
+            vx: (dx / dist) * 65 + (Math.random() - 0.5) * 75,
+            vy: -45 - Math.random() * 85,
+            size: 3.2 + Math.random() * 2.2,
+            color: e === 0 ? '#fff36b' : '#ff7b1c',
+            alpha: 1,
+            life: 0,
+            maxLife: 0.34 + Math.random() * 0.2,
+            gravity: 110,
+            drag: 0.94,
+            shape: e === 0 ? 'spark' : 'diamond',
+            rot: 0,
+            vrot: 0,
+            glow: false,
+          });
+        }
+      }
+    } else if (faction === 'Water') {
+      // Crystalline ice-magic path: jagged frost beam + icy mist puffs + diamond frost shards!
+      this.beams.push({
+        x0: fromX,
+        y0: fromY,
+        x1: toX,
+        y1: toY,
+        color: '#22a7ff',
+        core: '#e6fcff',
+        width: isRanged ? 11 : 12,
+        life: 0,
+        maxLife: 0.28,
+      });
+      for (let i = 1; i <= steps; i += 1) {
+        const frac = i / steps;
+        const side = (Math.random() - 0.5) * 28;
+        const px = fromX + dx * frac + nx * side;
+        const py = fromY + dy * frac + ny * side;
+        this.pushPuff({
+          x: px,
+          y: py,
+          vx: (Math.random() - 0.5) * 30,
+          vy: -12 - Math.random() * 22,
+          radius: 6,
+          maxRadius: 12 + Math.random() * 6,
+          life: 0,
+          maxLife: 0.36 + Math.random() * 0.14,
+          delay: frac * 0.14,
+          kind: 'frost',
+        });
+        for (let e = 0; e < 2; e += 1) {
+          this.pushParticle({
+            x: px,
+            y: py,
+            vx: (dx / dist) * 75 + (Math.random() - 0.5) * 90,
+            vy: (Math.random() - 0.5) * 95 - 20,
+            size: 3.4 + Math.random() * 2.4,
+            color: e === 0 ? '#ffffff' : '#7ce8ff',
+            alpha: 1,
+            life: 0,
+            maxLife: 0.38 + Math.random() * 0.2,
+            gravity: 160,
+            drag: 0.94,
+            shape: e === 0 ? 'diamond' : 'star',
+            rot: 0,
+            vrot: 0,
+            glow: false,
+          });
+        }
+      }
+      this.rings.push({
+        x: toX,
+        y: toY,
+        radius: 8,
+        maxRadius: 72,
+        color: '#7ce8ff',
+        lineWidth: 6,
+        life: 0,
+        maxLife: 0.3,
+      });
+    } else if (faction === 'Nature') {
+      // Swirling emerald vine-lash + razor leaves + healing pollen sparks
+      this.beams.push({
+        x0: fromX,
+        y0: fromY,
+        x1: toX,
+        y1: toY,
+        color: '#2fd657',
+        core: '#d8ff7a',
+        width: 10,
+        life: 0,
+        maxLife: 0.26,
+      });
+      for (let i = 1; i <= steps; i += 1) {
+        const frac = i / steps;
+        const wave = Math.sin(frac * Math.PI * 3) * 18;
+        const px = fromX + dx * frac + nx * wave;
+        const py = fromY + dy * frac + ny * wave;
+        for (let e = 0; e < 2; e += 1) {
+          this.pushParticle({
+            x: px,
+            y: py,
+            vx: nx * wave * 3 + (Math.random() - 0.5) * 60,
+            vy: -30 - Math.random() * 65,
+            size: 3.6 + Math.random() * 2.2,
+            color: e === 0 ? '#4dff5e' : '#d8ff7a',
+            alpha: 1,
+            life: 0,
+            maxLife: 0.42 + Math.random() * 0.2,
+            gravity: 140,
+            drag: 0.94,
+            shape: e === 0 ? 'leaf' : 'plus',
+            rot: 0,
+            vrot: 0,
+            glow: false,
+          });
+        }
+      }
+    } else if (faction === 'Tech') {
+      // Twin high-voltage crackling lightning arcs along the full attack vector!
+      this.spawnMiniLightning(fromX, fromY, toX, toY, '#38f2ff', 26, 0.26);
+      this.spawnMiniLightning(
+        fromX + nx * 8,
+        fromY + ny * 8,
+        toX - nx * 8,
+        toY - ny * 8,
+        '#ffb81c',
+        22,
+        0.22
+      );
+      for (let i = 1; i <= steps; i += 1) {
+        const frac = i / steps;
+        const px = fromX + dx * frac + (Math.random() - 0.5) * 18;
+        const py = fromY + dy * frac + (Math.random() - 0.5) * 18;
+        this.pushParticle({
+          x: px,
+          y: py,
+          vx: (Math.random() - 0.5) * 120,
+          vy: (Math.random() - 0.5) * 120,
+          size: 3.5,
+          color: i % 2 === 0 ? '#38f2ff' : '#ffb81c',
+          alpha: 1,
+          life: 0,
+          maxLife: 0.28 + Math.random() * 0.16,
+          gravity: 120,
+          drag: 0.92,
+          shape: i % 2 === 0 ? 'spark' : 'diamond',
+          rot: 0,
+          vrot: 0,
+          glow: false,
+        });
+      }
+    } else if (faction === 'Shadow') {
+      // Dark-violet & neon-magenta void-flame puffs + phantom lightning!
+      this.beams.push({
+        x0: fromX,
+        y0: fromY,
+        x1: toX,
+        y1: toY,
+        color: '#9d4edd',
+        core: '#ff66f5',
+        width: 11,
+        life: 0,
+        maxLife: 0.26,
+      });
+      for (let i = 1; i <= steps; i += 1) {
+        const frac = i / steps;
+        const side = (Math.random() - 0.5) * 26;
+        const px = fromX + dx * frac + nx * side;
+        const py = fromY + dy * frac + ny * side;
+        this.pushPuff({
+          x: px,
+          y: py,
+          vx: (Math.random() - 0.5) * 32,
+          vy: -20 - Math.random() * 34,
+          radius: 6,
+          maxRadius: 12 + Math.random() * 6,
+          life: 0,
+          maxLife: 0.36 + Math.random() * 0.14,
+          delay: frac * 0.14,
+          kind: 'void',
+        });
+        this.pushParticle({
+          x: px,
+          y: py,
+          vx: (Math.random() - 0.5) * 80,
+          vy: -35 - Math.random() * 55,
+          size: 3.4,
+          color: i % 2 === 0 ? '#ff66f5' : '#c77dff',
+          alpha: 1,
+          life: 0,
+          maxLife: 0.36,
+          gravity: 40,
+          drag: 0.94,
+          shape: 'star',
+          rot: 0,
+          vrot: 0,
+          glow: false,
+        });
+      }
+    } else if (faction === 'Ninja') {
+      // Crimson-and-gold kunai streak + spinning shuriken stars + ninja smoke puffs!
+      this.beams.push({
+        x0: fromX,
+        y0: fromY,
+        x1: toX,
+        y1: toY,
+        color: '#e63946',
+        core: '#ffd454',
+        width: 10,
+        life: 0,
+        maxLife: 0.22,
+      });
+      for (let i = 1; i <= steps; i += 1) {
+        const frac = i / steps;
+        const px = fromX + dx * frac + (Math.random() - 0.5) * 20;
+        const py = fromY + dy * frac + (Math.random() - 0.5) * 20;
+        if (i % 2 === 0) {
+          this.pushPuff({
+            x: px,
+            y: py,
+            vx: (Math.random() - 0.5) * 35,
+            vy: -18 - Math.random() * 26,
+            radius: 5,
+            maxRadius: 11,
+            life: 0,
+            maxLife: 0.3,
+            delay: frac * 0.12,
+            kind: 'smoke',
+          });
+        }
+        this.pushParticle({
+          x: px,
+          y: py,
+          vx: (dx / dist) * 90 + (Math.random() - 0.5) * 60,
+          vy: (Math.random() - 0.5) * 70,
+          size: 4,
+          color: i % 2 === 0 ? '#ffd454' : '#ff4757',
+          alpha: 1,
+          life: 0,
+          maxLife: 0.32,
+          gravity: 90,
+          drag: 0.94,
+          shape: i % 2 === 0 ? 'star' : 'spark',
+          rot: 0,
+          vrot: 0,
+          glow: false,
+        });
+      }
+    } else {
+      // Light: Radiant golden-white sunbeam lance + holy pixel stars!
+      this.beams.push({
+        x0: fromX,
+        y0: fromY,
+        x1: toX,
+        y1: toY,
+        color: '#ffd454',
+        core: '#ffffff',
+        width: 13,
+        life: 0,
+        maxLife: 0.28,
+      });
+      for (let i = 1; i <= steps; i += 1) {
+        const frac = i / steps;
+        const px = fromX + dx * frac + (Math.random() - 0.5) * 24;
+        const py = fromY + dy * frac + (Math.random() - 0.5) * 24;
+        this.pushParticle({
+          x: px,
+          y: py,
+          vx: (Math.random() - 0.5) * 85,
+          vy: -35 - Math.random() * 65,
+          size: 4.2,
+          color: i % 2 === 0 ? '#ffffff' : palette.primary,
+          alpha: 1,
+          life: 0,
+          maxLife: 0.38,
+          gravity: 40,
+          drag: 0.94,
+          shape: i % 2 === 0 ? 'star' : 'plus',
+          rot: 0,
+          vrot: 0,
+          glow: false,
+        });
+      }
+    }
+  }
+
   spawnAttackEffect(
     attackerEl: Element | null,
     targetEl: Element | null,
@@ -2874,6 +3249,8 @@ export class VfxLayer {
     const from = this.getCenter(attackerEl);
     const to = this.getCenter(targetEl);
     const palette = FACTION_PALETTE[faction];
+
+    this.spawnElementalAttackPath(from.x, from.y, to.x, to.y, faction, isRanged);
 
     const pixelSprite = attackerEl.querySelector<HTMLElement>('.unit-pixel-sprite');
     if (pixelSprite) {
