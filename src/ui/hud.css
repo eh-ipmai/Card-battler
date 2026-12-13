@@ -29,8 +29,8 @@
   --faction-shadow: #a552ff;
   --faction-shadow-bg: #241238;
 
-  --font-title: 'Cinzel', Georgia, serif;
-  --font-ui: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --font-title: 'Press Start 2P', 'Silkscreen', monospace;
+  --font-ui: 'Silkscreen', 'Courier New', monospace;
 }
 
 * {
@@ -3265,4 +3265,1466 @@ body {
 .forecast-meter-p2 {
   background: linear-gradient(90deg, #f97316 0%, #ef4444 100%);
   transition: width 0.25s ease;
+}
+
+/* ==========================================================================
+   PHASE 1 — METAL SLUG / NEO GEO ARCADE OVERHAUL
+   Chunky pixel VFX canvas, riveted steel arcade chrome, stepped frame-by-frame
+   bouncy unit animations, hard-outlined arcade banners, and zero smooth blur.
+   ========================================================================== */
+
+:root {
+  --arcade-black: #090a10;
+  --arcade-steel-dark: #181c28;
+  --arcade-steel-mid: #283044;
+  --arcade-steel-hi: #536080;
+  --arcade-olive: #2b3528;
+  --arcade-gold: #ffd43b;
+  --arcade-orange: #ff7b1c;
+  --arcade-crimson: #e02424;
+  --arcade-cyan: #2de2ff;
+  --arcade-lime: #44e65a;
+}
+
+html,
+body {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 2px,
+      transparent 2px,
+      transparent 6px
+    ),
+    #0e111a;
+  font-smooth: never;
+  -webkit-font-smoothing: none;
+}
+
+/* Low-Res Pixelated Canvas VFX */
+.vfx-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Kill Soft Blurred Magic Fog — Replace with Crisp Arcade Edge Frame */
+.magic-flow-ring {
+  filter: none;
+  opacity: 0.28;
+  animation: none;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(var(--magic-rgb), 0.14) 0 4px,
+      transparent 4px 12px
+    );
+  mask-image: linear-gradient(180deg, transparent 78%, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 78%, #000 100%);
+}
+
+.magic-edge-vignette {
+  box-shadow:
+    inset 0 0 0 4px var(--arcade-black),
+    inset 0 -8px 0 0 rgba(var(--magic-rgb), 0.65),
+    inset 0 8px 0 0 rgba(var(--rival-rgb), 0.5);
+  animation: arcadeEdgeBlink 1.2s steps(2, end) infinite;
+  transition: none;
+}
+
+.magic-edge-aura.is-combat .magic-edge-vignette {
+  box-shadow:
+    inset 0 0 0 4px var(--arcade-black),
+    inset 0 0 0 8px rgba(224, 36, 36, 0.78);
+  animation: arcadeEdgeBlink 0.5s steps(2, end) infinite;
+}
+
+@keyframes arcadeEdgeBlink {
+  0%,
+  100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.58;
+  }
+}
+
+/* Riveted Industrial Neo Geo Panels (Zero Soft Shadows or Rounded Corners) */
+.px-panel {
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.025) 0 3px,
+      transparent 3px 6px
+    ),
+    var(--arcade-steel-dark);
+  box-shadow:
+    inset 3px 3px 0 var(--arcade-steel-hi),
+    inset -3px -3px 0 #0d1018,
+    4px 4px 0 #05060a;
+  filter: none;
+}
+
+.mage-bar.active-mage-bar {
+  border-color: var(--arcade-gold);
+  box-shadow:
+    inset 3px 3px 0 #ffe680,
+    inset -3px -3px 0 #7a4b09,
+    0 0 0 3px var(--arcade-black),
+    4px 4px 0 #05060a;
+  filter: none;
+}
+
+.game-logo {
+  font-family: var(--font-title);
+  font-size: 0.74rem;
+  color: var(--arcade-gold);
+  letter-spacing: 0.05em;
+  text-shadow:
+    -2px -2px 0 #000,
+    2px -2px 0 #000,
+    -2px 2px 0 #000,
+    2px 2px 0 #000,
+    0 3px 0 #9e3a00;
+}
+
+.phase-pill {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  padding: 4px 10px;
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  background: var(--arcade-gold);
+  color: #140d04;
+  box-shadow:
+    inset 2px 2px 0 #fff5a8,
+    inset -2px -2px 0 #b86c00,
+    3px 3px 0 #000;
+  text-shadow: none;
+}
+
+.phase-pill.combat {
+  border-image: none;
+  background: var(--arcade-crimson);
+  color: #fff6b3;
+  text-shadow: 2px 2px 0 #000;
+  box-shadow:
+    inset 2px 2px 0 #ff7c7c,
+    inset -2px -2px 0 #7a0d0d,
+    3px 3px 0 #000;
+  animation: arcadeCombatFlash 0.48s steps(2, end) infinite;
+}
+
+@keyframes arcadeCombatFlash {
+  0%,
+  100% {
+    background: #e02424;
+    color: #fff6b3;
+  }
+  50% {
+    background: #ff7b1c;
+    color: #140d04;
+  }
+}
+
+/* Chunky Neo Geo Arcade Push-Buttons (Instant Snap, Zero Smooth Transitions) */
+.px-btn {
+  min-height: 36px;
+  padding: 5px 11px;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  background: #36425c;
+  color: #f8f6ee;
+  text-shadow: 2px 2px 0 #000;
+  box-shadow:
+    inset 3px 3px 0 #66789e,
+    inset -3px -3px 0 #1b2233,
+    0 4px 0 var(--arcade-black);
+  filter: none;
+  transition: none;
+}
+
+.px-btn:hover:not(:disabled) {
+  background: #48587a;
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 3px 3px 0 #8297c2,
+    inset -3px -3px 0 #232c42,
+    0 5px 0 var(--arcade-black);
+}
+
+.px-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  filter: none;
+  box-shadow:
+    inset 3px 3px 0 #1b2233,
+    inset -3px -3px 0 #66789e,
+    0 1px 0 var(--arcade-black);
+}
+
+.px-btn-primary {
+  border-image: none;
+  filter: none;
+  background: #1b78cc;
+  box-shadow:
+    inset 3px 3px 0 #69d2ff,
+    inset -3px -3px 0 #0d3e73,
+    0 4px 0 var(--arcade-black);
+}
+
+.px-btn-primary:hover:not(:disabled) {
+  background: #2490f2;
+  filter: none;
+}
+
+.px-btn-combat {
+  border-image: none;
+  background: #d92626;
+  color: #fff6cc;
+  box-shadow:
+    inset 3px 3px 0 #ff7c66,
+    inset -3px -3px 0 #780d0d,
+    0 4px 0 var(--arcade-black);
+}
+
+.px-btn-combat:hover:not(:disabled) {
+  background: #f23838;
+  filter: none;
+}
+
+.px-btn-end {
+  border-image: none;
+  background: #ffbe24;
+  color: #140d04;
+  text-shadow: none;
+  box-shadow:
+    inset 3px 3px 0 #fff28c,
+    inset -3px -3px 0 #b86600,
+    0 4px 0 var(--arcade-black);
+}
+
+.px-btn-end:hover:not(:disabled) {
+  background: #ffd447;
+  filter: none;
+}
+
+.px-btn-confirm {
+  border-image: none;
+  background: #24b84b;
+  color: #ffffff;
+  box-shadow:
+    inset 3px 3px 0 #7dff99,
+    inset -3px -3px 0 #0e6325,
+    0 4px 0 var(--arcade-black);
+}
+
+.px-btn-confirm:hover:not(:disabled) {
+  background: #2ed459;
+  filter: none;
+}
+
+/* Mage Portrait Plates, Blocky Life Gauge & Ammo-Cell Mana Counter */
+.mage-portrait-btn {
+  padding: 5px 10px 5px 5px;
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  background: #202636;
+  box-shadow:
+    inset 2px 2px 0 #4a5673,
+    inset -2px -2px 0 #10131c,
+    3px 3px 0 #000;
+  transition: none;
+}
+
+.mage-portrait-btn.is-valid-target {
+  border-image: none;
+  border-color: var(--arcade-lime);
+  animation: arcadeTargetBlink 0.36s steps(2, end) infinite;
+}
+
+.mage-avatar-frame {
+  border: 3px solid var(--arcade-gold);
+  border-image: none;
+  border-radius: 0;
+  box-shadow: 0 0 0 2px var(--arcade-black), 3px 3px 0 #000;
+  filter: none;
+}
+
+.mage-avatar-frame.p1,
+.mage-avatar-frame.p2 {
+  filter: none;
+}
+
+.mage-class-tag {
+  font-size: 0.6rem;
+  color: var(--arcade-cyan);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.mage-name {
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.mage-sub {
+  font-size: 0.62rem;
+}
+
+.rpg-meter {
+  padding: 5px 8px;
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  background: #121622;
+  box-shadow:
+    inset 2px 2px 0 #313b54,
+    inset -2px -2px 0 #090b12,
+    3px 3px 0 #000;
+}
+
+.rpg-meter-head {
+  font-size: 0.62rem;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.rpg-meter.hp.low-hp {
+  animation: arcadeLowHpBlink 0.4s steps(2, end) infinite;
+}
+
+@keyframes arcadeLowHpBlink {
+  0%,
+  100% {
+    border-color: var(--arcade-crimson);
+    background: #2b0c10;
+  }
+  50% {
+    border-color: var(--arcade-gold);
+    background: #121622;
+  }
+}
+
+.hp-bar-track {
+  height: 14px;
+  background: #260a0d;
+  border: 2px solid var(--arcade-black);
+  box-shadow: inset 0 2px 0 #120406;
+}
+
+/* Classic Metal Slug Yellow -> Orange -> Red Arcade Life Bar */
+.hp-bar-fill {
+  background: linear-gradient(
+    180deg,
+    #fff36b 0% 25%,
+    #ff981a 25% 65%,
+    #d92626 65% 100%
+  );
+  box-shadow: none;
+  transition: width 0.22s steps(5, end);
+}
+
+.hp-bar-trail {
+  background: #ffffff;
+  animation: hpTrailDrain 0.48s steps(6, end) forwards;
+}
+
+.hp-bar-segments {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 12px,
+    rgba(9, 10, 16, 0.72) 12px 14px
+  );
+}
+
+/* Square Notched Ammo/Power Cell Mana Counter (Replaces Smooth Glossy Orb) */
+.energy-orb {
+  width: 52px;
+  height: 52px;
+  border-radius: 0;
+  font-family: var(--font-title);
+  font-size: 0.62rem;
+  background:
+    linear-gradient(180deg, #69f0ff 0% 24%, #1b8ef2 24% 72%, #0e4a99 72% 100%);
+  border: 3px solid var(--arcade-gold);
+  box-shadow:
+    inset 2px 2px 0 #c9fbff,
+    inset -2px -2px 0 #082859,
+    0 0 0 3px var(--arcade-black),
+    4px 4px 0 #000;
+  text-shadow: 2px 2px 0 #000;
+  animation: arcadeAmmoCellBlink 1.4s steps(2, end) infinite;
+}
+
+@keyframes arcadeAmmoCellBlink {
+  0%,
+  100% {
+    border-color: var(--arcade-gold);
+  }
+  50% {
+    border-color: #ffffff;
+  }
+}
+
+.energy-orb.vfx-mana-spend {
+  animation: manaSpendPop 0.28s steps(4, end);
+}
+
+.energy-orb.vfx-mana-refill {
+  animation: manaRefillSurge 0.42s steps(5, end);
+}
+
+.mana-pip {
+  min-width: 11px;
+  height: 12px;
+  border: 2px solid var(--arcade-black);
+  box-shadow: none;
+  background: #141c2e;
+}
+
+.mana-pip.filled {
+  background: linear-gradient(
+    180deg,
+    #b5f8ff 0% 30%,
+    #249cff 30% 78%,
+    #1253a8 78% 100%
+  );
+  box-shadow: none;
+}
+
+.stat-badge {
+  padding: 5px 8px;
+  font-size: 0.62rem;
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  background: #141926;
+  box-shadow:
+    inset 2px 2px 0 #37435e,
+    3px 3px 0 #000;
+}
+
+.relic-slot {
+  padding: 5px 9px;
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  background: #171c2b;
+  box-shadow:
+    inset 2px 2px 0 #3c4763,
+    inset -2px -2px 0 #0d1018,
+    3px 3px 0 #000;
+  font-size: 0.64rem;
+}
+
+.relic-slot.equipped {
+  border-image: none;
+  border-color: var(--arcade-gold);
+  background: #2b2312;
+  filter: none;
+  box-shadow:
+    inset 2px 2px 0 #ffe680,
+    inset -2px -2px 0 #664208,
+    0 0 0 2px var(--arcade-black),
+    3px 3px 0 #000;
+}
+
+.relic-slot.is-valid-target {
+  border-image: none;
+  border-color: var(--arcade-lime);
+  animation: arcadeTargetBlink 0.36s steps(2, end) infinite;
+}
+
+.relic-thumb {
+  border: 2px solid var(--arcade-gold);
+  border-image: none;
+  box-shadow: 0 0 0 2px var(--arcade-black);
+}
+
+.relic-slot-name {
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  line-height: 1.35;
+}
+
+.relic-slot-desc {
+  font-size: 0.58rem;
+}
+
+.card-back-mini {
+  border: 2px solid var(--arcade-gold);
+  border-image: none;
+  background: #233366;
+  box-shadow: 0 0 0 2px var(--arcade-black), 2px 2px 0 #000;
+  animation: cardBackBob 0.9s steps(3, end) calc(var(--card-idx, 0) * 0.14s) infinite;
+}
+
+/* Industrial Battle Arena Board with Hazard Trim in Combat Phase */
+.arena-center {
+  border: 4px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 4px #3c465e,
+    inset 0 0 0 7px var(--arcade-black),
+    6px 6px 0 #05060a;
+  background:
+    linear-gradient(180deg, rgba(10, 12, 20, 0.58) 0%, rgba(10, 12, 20, 0.38) 50%, rgba(10, 12, 20, 0.68) 100%),
+    var(--arena-bg-image, none) center / cover no-repeat,
+    #111521;
+}
+
+.arena-center.combat-mode {
+  border-color: var(--arcade-crimson);
+  box-shadow:
+    inset 0 0 0 4px var(--arcade-gold),
+    inset 0 0 0 8px var(--arcade-black),
+    6px 6px 0 #05060a;
+  animation: arcadeCombatArenaFlash 0.55s steps(2, end) infinite;
+}
+
+@keyframes arcadeCombatArenaFlash {
+  0%,
+  100% {
+    border-color: var(--arcade-crimson);
+  }
+  50% {
+    border-color: var(--arcade-gold);
+  }
+}
+
+/* Industrial Center Command Strip with Metal Slug Caution Stripes */
+.battle-line {
+  padding: 6px 12px;
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 190, 36, 0.14) 0 10px,
+      transparent 10px 20px
+    ),
+    #181d2b;
+  box-shadow:
+    inset 0 3px 0 var(--arcade-gold),
+    inset 0 -3px 0 #0b0d14,
+    4px 4px 0 #000;
+  filter: none;
+  font-size: 0.68rem;
+}
+
+.arena-center.combat-mode .battle-line {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 190, 36, 0.24) 0 10px,
+      rgba(224, 36, 36, 0.28) 10px 20px
+    ),
+    #241115;
+  box-shadow:
+    inset 0 3px 0 var(--arcade-gold),
+    inset 0 -3px 0 var(--arcade-crimson),
+    4px 4px 0 #000;
+}
+
+.prompt-text {
+  color: var(--arcade-gold);
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* Arena Slots & Unit Pedestals */
+.arena-slot {
+  border: 3px dashed #4d5b7a;
+  border-image: none;
+  border-radius: 0;
+  background: rgba(14, 18, 28, 0.72);
+  box-shadow: inset 0 0 0 2px var(--arcade-black);
+  transition: none;
+}
+
+.arena-slot.empty-label {
+  font-size: 0.64rem;
+  color: #9fb0d4;
+}
+
+.arena-slot.empty-label.is-valid-target {
+  border: 3px solid var(--arcade-lime);
+  background: rgba(36, 184, 75, 0.22);
+  color: #e8ffed;
+  animation: arcadeTargetBlink 0.36s steps(2, end) infinite;
+}
+
+.unit-card-pedestal {
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.22),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.65),
+    4px 4px 0 #000;
+  filter: none;
+}
+
+.arena-slot.is-live-unit.has-guard .unit-card-pedestal {
+  border-image: none;
+  border-color: var(--arcade-gold);
+  box-shadow:
+    inset 3px 3px 0 #fff38a,
+    inset -3px -3px 0 #7a4b09,
+    0 0 0 2px var(--arcade-black),
+    4px 4px 0 #000;
+  filter: none;
+}
+
+.arena-slot.is-live-unit.is-selected .unit-card-pedestal {
+  border-image: none;
+  border-color: var(--arcade-cyan);
+  box-shadow:
+    inset 3px 3px 0 #b8fbff,
+    0 0 0 3px var(--arcade-black),
+    4px 4px 0 #000;
+  filter: none;
+}
+
+.arena-slot.is-live-unit.is-valid-target .unit-card-pedestal {
+  border-image: none;
+  border-color: var(--arcade-lime);
+  animation: arcadeTargetBlink 0.36s steps(2, end) infinite;
+}
+
+.arena-slot.is-live-unit.is-eligible-attacker .unit-card-pedestal {
+  border-image: none;
+  border-color: var(--arcade-gold);
+  animation: arcadeAttackerBlink 0.44s steps(2, end) infinite;
+}
+
+@keyframes arcadeTargetBlink {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px var(--arcade-lime),
+      0 0 0 6px var(--arcade-black),
+      4px 4px 0 #000;
+    filter: brightness(1.06);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px #fff36b,
+      0 0 0 6px var(--arcade-black),
+      4px 4px 0 #000;
+    filter: brightness(1.24);
+  }
+}
+
+@keyframes arcadeAttackerBlink {
+  0%,
+  100% {
+    border-color: var(--arcade-gold);
+    transform: translateY(0);
+  }
+  50% {
+    border-color: #ff5a1f;
+    transform: translateY(-2px);
+  }
+}
+
+.pedestal-rune-ring {
+  border-radius: 0;
+  border: 2px dashed rgba(255, 212, 59, 0.45);
+  box-shadow: none;
+  animation: arcadeRuneStep 0.8s steps(4, end) infinite;
+}
+
+@keyframes arcadeRuneStep {
+  0% {
+    opacity: 0.4;
+    transform: translateX(-50%) scaleX(0.92);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateX(-50%) scaleX(1.05);
+  }
+  100% {
+    opacity: 0.4;
+    transform: translateX(-50%) scaleX(0.92);
+  }
+}
+
+/* Crisp Standee Crest — Remove Smooth Gloss & Foil Sheens */
+.unit-standee-crest {
+  border: 3px solid var(--arcade-gold);
+  border-image: none;
+  border-radius: 0;
+  box-shadow:
+    0 0 0 3px var(--arcade-black),
+    4px 4px 0 #000;
+}
+
+.unit-standee-crest::after,
+.standee-sheen,
+.hand-card.playable::after,
+.card-art-frame::after,
+.hand-card-glint {
+  display: none !important;
+}
+
+.faction-rim-Fire,
+.faction-rim-Water,
+.faction-rim-Nature,
+.faction-rim-Tech,
+.faction-rim-Shadow,
+.faction-rim-Ninja,
+.faction-rim-Light {
+  filter: none;
+}
+
+.faction-rim-Fire { border-color: #ff5b2e; }
+.faction-rim-Water { border-color: #28a0f5; }
+.faction-rim-Nature { border-color: #30c954; }
+.faction-rim-Tech { border-color: #ffb81c; }
+.faction-rim-Shadow { border-color: #b866ff; }
+.faction-rim-Ninja { border-color: #ff3b4e; }
+.faction-rim-Light { border-color: #ffe054; }
+
+.unit-ground-shadow {
+  border-radius: 0;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+/* ==========================================================================
+   SNAPPY 4-FRAME METAL SLUG UNIT ANIMATIONS (Pure steps(), Zero Smoothness!)
+   ========================================================================== */
+
+.motion-breathe .unit-standee-crest,
+.motion-breathe .unit-standee-cutout {
+  animation: msMotionBreathe 0.72s steps(4, end) infinite;
+  transform-origin: center bottom;
+}
+
+.motion-hover .unit-standee-crest,
+.motion-hover .unit-standee-cutout {
+  animation: msMotionHover 0.68s steps(4, end) infinite;
+  transform-origin: center center;
+}
+
+.motion-stalk .unit-standee-crest,
+.motion-stalk .unit-standee-cutout {
+  animation: msMotionStalk 0.56s steps(4, end) infinite;
+  transform-origin: center bottom;
+}
+
+.motion-heavy .unit-standee-crest,
+.motion-heavy .unit-standee-cutout {
+  animation: msMotionHeavy 0.84s steps(4, end) infinite;
+  transform-origin: center bottom;
+}
+
+@keyframes msMotionBreathe {
+  0% { transform: translateY(0) scale(1, 1); }
+  25% { transform: translateY(3px) scale(1.07, 0.91); }
+  50% { transform: translateY(-5px) scale(0.95, 1.07); }
+  75% { transform: translateY(-1px) scale(1.02, 0.98); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes msMotionHover {
+  0% { transform: translateY(-3px) rotate(-3deg); }
+  25% { transform: translateY(-10px) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(3deg); }
+  75% { transform: translateY(-7px) rotate(0deg); }
+  100% { transform: translateY(-3px) rotate(-3deg); }
+}
+
+@keyframes msMotionStalk {
+  0% { transform: translate(0, 0) scale(1.06, 0.92) rotate(-2.5deg); }
+  25% { transform: translate(-2px, -8px) scale(0.95, 1.08) rotate(2.5deg); }
+  50% { transform: translate(2px, 2px) scale(1.08, 0.9) rotate(-1.5deg); }
+  75% { transform: translate(0, -5px) scale(0.97, 1.05) rotate(2deg); }
+  100% { transform: translate(0, 0) scale(1.06, 0.92) rotate(-2.5deg); }
+}
+
+@keyframes msMotionHeavy {
+  0% { transform: translate(0, 0) scale(1.05, 0.94); }
+  25% { transform: translate(-2px, 2px) scale(1.08, 0.91); }
+  50% { transform: translate(2px, -4px) scale(0.96, 1.06); }
+  75% { transform: translate(0, 1px) scale(1.03, 0.96); }
+  100% { transform: translate(0, 0) scale(1.05, 0.94); }
+}
+
+.arena-slot.is-sick .unit-standee-crest,
+.arena-slot.is-sick .unit-standee-cutout {
+  animation-duration: 1.4s;
+  filter: saturate(0.45) brightness(0.75);
+}
+
+.sprite-zzz {
+  font-family: var(--font-title);
+  font-size: 0.58rem;
+  color: #a6dcff;
+  text-shadow: 2px 2px 0 #000;
+  animation: zzzFloat 1s steps(4, end) infinite;
+}
+
+.guard-barrier {
+  border: 2px solid var(--arcade-black);
+  border-image: none;
+  background: var(--arcade-gold);
+  color: #140d04;
+  padding: 2px 7px;
+  font-size: 0.58rem;
+  box-shadow: 2px 2px 0 #000;
+  filter: none;
+}
+
+.unit-plate {
+  padding: 4px 6px;
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  background: #141824;
+  box-shadow: inset 2px 2px 0 #343e59;
+}
+
+.unit-name {
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.unit-status-chip {
+  font-size: 0.54rem;
+  border: 2px solid var(--arcade-black);
+  box-shadow: none;
+}
+
+.kw-tag {
+  font-size: 0.54rem;
+  padding: 2px 5px;
+  border: 2px solid var(--arcade-black);
+  box-shadow: 2px 2px 0 #000;
+}
+
+.stat-chip {
+  font-family: var(--font-title);
+  font-size: 0.64rem;
+  padding: 3px 6px;
+  border-radius: 0;
+  border: 2px solid var(--arcade-black);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+    2px 2px 0 #000;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.stat-chip.atk {
+  background: #e06214;
+}
+
+.stat-chip.hp {
+  background: #cf232f;
+}
+
+.stat-chip.buffed {
+  background: #24ad46;
+}
+
+.stat-chip.stat-pop-up {
+  animation: statPopUp 0.36s steps(4, end);
+}
+
+.stat-chip.stat-pop-down {
+  animation: statPopDown 0.32s steps(4, end);
+}
+
+/* Chunky Collectible Arcade Hand Cards */
+.hand-card {
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.18),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.65),
+    4px 4px 0 #000;
+  filter: none;
+  transition: transform 0.08s steps(2, end);
+}
+
+.hand-card.playable {
+  border-image: none;
+  border-color: var(--arcade-gold);
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 240, 140, 0.3),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.65),
+    0 0 0 3px var(--arcade-black),
+    4px 4px 0 #000;
+}
+
+.hand-card.playable:hover {
+  transform: translateY(-10px) rotate(-1deg);
+  filter: none;
+  border-color: #ffffff;
+  box-shadow:
+    0 0 0 3px var(--arcade-black),
+    6px 10px 0 #000;
+}
+
+.hand-card.unplayable {
+  opacity: 0.56;
+  filter: grayscale(0.35);
+}
+
+.hand-card.is-selected {
+  border-image: none;
+  border-color: var(--arcade-cyan);
+  transform: translateY(-12px) rotate(1deg);
+  animation: arcadeCardSelectBlink 0.34s steps(2, end) infinite;
+}
+
+@keyframes arcadeCardSelectBlink {
+  0%,
+  100% {
+    border-color: var(--arcade-cyan);
+    box-shadow: 0 0 0 3px var(--arcade-black), 6px 12px 0 #000;
+  }
+  50% {
+    border-color: var(--arcade-gold);
+    box-shadow: 0 0 0 3px var(--arcade-black), 6px 12px 0 #000;
+  }
+}
+
+.hand-card.is-newly-drawn {
+  animation: cardDealIn 0.3s steps(4, end) var(--deal-delay, 0ms) both;
+}
+
+.hand-card:hover .card-art-img {
+  transform: scale(1.04);
+}
+
+.card-art-frame {
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px #4c5875;
+}
+
+.card-art-img {
+  transition: none;
+}
+
+.card-cost-pill {
+  border-radius: 0;
+  min-width: 26px;
+  height: 26px;
+  font-family: var(--font-title);
+  font-size: 0.64rem;
+  background: linear-gradient(180deg, #69e8ff 0% 30%, #1b86e6 30% 100%);
+  border: 2px solid var(--arcade-gold);
+  box-shadow: 0 0 0 2px var(--arcade-black), 2px 2px 0 #000;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.card-type-line {
+  font-size: 0.56rem;
+}
+
+.card-effect-text {
+  font-size: 0.62rem;
+  line-height: 1.3;
+}
+
+/* ==========================================================================
+   STEPPED METAL SLUG COMBAT VFX & ARCADE BANNERS
+   ========================================================================== */
+
+.vfx-screen-shake {
+  animation: msScreenShake 0.2s steps(5, end);
+}
+
+.vfx-screen-shake-heavy {
+  animation: msScreenShakeHeavy 0.34s steps(7, end);
+}
+
+@keyframes msScreenShake {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-6px, 4px); }
+  40% { transform: translate(6px, -4px); }
+  60% { transform: translate(-4px, -2px); }
+  80% { transform: translate(4px, 2px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes msScreenShakeHeavy {
+  0% { transform: translate(0, 0); }
+  15% { transform: translate(-12px, 8px); }
+  30% { transform: translate(12px, -8px); }
+  45% { transform: translate(-8px, -6px); }
+  60% { transform: translate(8px, 6px); }
+  75% { transform: translate(-6px, 4px); }
+  90% { transform: translate(4px, -4px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Classic 2-Frame Blinding White Hit-Flash + Hard Knockback */
+.vfx-hit-flash {
+  animation: msHitFlash 0.26s steps(4, end);
+}
+
+@keyframes msHitFlash {
+  0% {
+    filter: brightness(6) contrast(2);
+    transform: translate(-8px, -4px) rotate(-5deg);
+  }
+  33% {
+    filter: brightness(0.4) sepia(1) hue-rotate(-50deg) saturate(6);
+    transform: translate(8px, 2px) rotate(4deg);
+  }
+  66% {
+    filter: brightness(4.5) contrast(1.8);
+    transform: translate(-4px, 0) rotate(-2deg);
+  }
+  100% {
+    filter: none;
+    transform: translate(0, 0) rotate(0);
+  }
+}
+
+.vfx-lunge {
+  animation: unitLunge 0.28s steps(5, end);
+}
+
+.vfx-recoil {
+  animation: msRangedRecoil 0.22s steps(4, end);
+}
+
+@keyframes msRangedRecoil {
+  0% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(0, 12px) scale(1.14, 0.86) rotate(-4deg); }
+  60% { transform: translate(0, -3px) scale(0.96, 1.06) rotate(2deg); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+.vfx-summon-beam {
+  filter: none;
+  border-left: 3px solid var(--arcade-black);
+  border-right: 3px solid var(--arcade-black);
+  animation: summonBeam 0.34s steps(5, end) forwards;
+}
+
+.vfx-summon-drop {
+  animation: msSummonStomp 0.38s steps(5, end);
+}
+
+@keyframes msSummonStomp {
+  0% { opacity: 0; transform: translateY(-72px) scale(0.7, 1.35); filter: brightness(4); }
+  35% { opacity: 1; transform: translateY(8px) scale(1.26, 0.74); filter: brightness(2); }
+  65% { transform: translateY(-10px) scale(0.92, 1.1); filter: none; }
+  85% { transform: translateY(2px) scale(1.06, 0.94); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+.vfx-arcane-sizzle {
+  animation: arcaneSizzle 0.44s steps(5, end);
+}
+
+/* Chunky Bouncing Metal Slug Damage Popups */
+.vfx-dmg-popup {
+  font-family: var(--font-title);
+  font-size: 1.45rem;
+  color: #ff4747;
+  text-shadow:
+    -3px -3px 0 #000,
+    3px -3px 0 #000,
+    -3px 3px 0 #000,
+    3px 3px 0 #000,
+    0 5px 0 #000;
+  animation: dmgFloat 0.78s steps(7, end) forwards;
+}
+
+.vfx-dmg-popup.heavy {
+  font-size: 1.75rem;
+  color: #ff981a;
+}
+
+.vfx-dmg-popup.lethal {
+  font-size: 1.9rem;
+  color: #fff36b;
+}
+
+.vfx-heal-popup,
+.vfx-buff-popup {
+  font-family: var(--font-title);
+  font-size: 1.25rem;
+  text-shadow:
+    -3px -3px 0 #000,
+    3px -3px 0 #000,
+    -3px 3px 0 #000,
+    3px 3px 0 #000,
+    0 4px 0 #000;
+  animation: healFloat 0.82s steps(7, end) forwards;
+}
+
+.vfx-buff-pop {
+  animation: buffBounce 0.38s steps(4, end);
+}
+
+.vfx-guard-flash {
+  animation: guardBlockClang 0.34s steps(4, end);
+}
+
+.vfx-trigger-pulse {
+  animation: triggerFlare 0.4s steps(4, end);
+}
+
+.vfx-callout-pill {
+  border-radius: 0;
+  border: 3px solid var(--arcade-gold);
+  box-shadow: 0 0 0 3px var(--arcade-black), 4px 4px 0 #000;
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  animation: calloutPop 0.78s steps(6, end) forwards;
+}
+
+/* Big Metal Slug "MISSION START!" Arcade Banners */
+.vfx-center-banner {
+  padding: 14px 26px;
+  border: 4px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 212, 59, 0.16) 0 12px,
+      transparent 12px 24px
+    ),
+    #181c28;
+  box-shadow:
+    inset 0 4px 0 var(--arcade-gold),
+    inset 0 -4px 0 var(--arcade-orange),
+    0 0 0 3px var(--arcade-gold),
+    0 0 0 7px var(--arcade-black),
+    8px 8px 0 #000;
+  filter: none;
+  animation: bannerPop 0.92s steps(6, end) forwards;
+}
+
+.vfx-banner-tag {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.vfx-center-banner strong {
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  line-height: 1.35;
+  color: #fff36b;
+  text-shadow:
+    -3px -3px 0 #000,
+    3px -3px 0 #000,
+    -3px 3px 0 #000,
+    3px 3px 0 #000,
+    0 5px 0 #c93b00;
+}
+
+.vfx-center-banner.combat-banner {
+  border-image: none;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      #d92626 0 12px,
+      #991414 12px 24px
+    );
+  box-shadow:
+    inset 0 4px 0 #fff36b,
+    inset 0 -4px 0 #ff7b1c,
+    0 0 0 3px #fff36b,
+    0 0 0 7px var(--arcade-black),
+    8px 8px 0 #000;
+  animation: combatBannerSlash 0.85s steps(6, end) forwards;
+}
+
+.vfx-center-banner.combat-banner strong {
+  color: #fff36b;
+  text-shadow:
+    -3px -3px 0 #000,
+    3px -3px 0 #000,
+    -3px 3px 0 #000,
+    3px 3px 0 #000,
+    0 5px 0 #000;
+}
+
+.vfx-flying-card {
+  border-radius: 0;
+  border: 3px solid var(--arcade-gold);
+  box-shadow: 0 0 0 3px var(--arcade-black), 4px 4px 0 #000;
+  animation: cardFlightArc 0.28s steps(5, end) forwards;
+}
+
+.vfx-flying-card span {
+  font-family: var(--font-ui);
+  font-size: 0.6rem;
+}
+
+/* Defeat Ghost: Hard White-Orange Blink Pop (Zero Blur!) */
+.vfx-defeat-ghost {
+  border-radius: 0;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 3px var(--arcade-black);
+  animation: msDefeatBlinkPop 0.42s steps(5, end) forwards;
+}
+
+@keyframes msDefeatBlinkPop {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(6) contrast(2);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1.16) rotate(-6deg);
+    filter: brightness(2.6) sepia(1) hue-rotate(-30deg) saturate(5);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-18px) scale(1.08) rotate(6deg);
+    filter: brightness(6) contrast(2);
+  }
+  75% {
+    opacity: 0.85;
+    transform: translateY(-28px) scale(0.75) rotate(-10deg);
+    filter: brightness(1.8) saturate(3);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-38px) scale(0.35) rotate(14deg);
+  }
+}
+
+.vfx-damage-vignette {
+  background: none;
+  box-shadow: inset 0 0 0 12px rgba(224, 36, 36, 0.85);
+  animation: damageVignettePulse 0.28s steps(3, end) forwards;
+}
+
+.vfx-damage-vignette.heavy {
+  background: none;
+  box-shadow: inset 0 0 0 20px rgba(255, 64, 48, 0.95);
+  animation: damageVignettePulse 0.4s steps(4, end) forwards;
+}
+
+/* Modals & Setup Lobby Arcade Alignment */
+.overlay-card {
+  border: 4px solid var(--arcade-gold);
+  border-image: none;
+  box-shadow:
+    0 0 0 4px var(--arcade-black),
+    8px 8px 0 #000;
+  animation: modalPopIn 0.28s steps(4, end);
+}
+
+.overlay-card.victory-modal {
+  animation:
+    modalPopIn 0.3s steps(4, end),
+    arcadeCombatArenaFlash 0.7s steps(2, end) 0.3s infinite;
+}
+
+.overlay-title {
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  line-height: 1.4;
+  color: #fff36b;
+  text-shadow:
+    -3px -3px 0 #000,
+    3px -3px 0 #000,
+    -3px 3px 0 #000,
+    3px 3px 0 #000,
+    0 4px 0 #c93b00;
+}
+
+.setup-hero {
+  border-color: var(--arcade-gold);
+  box-shadow:
+    inset 0 4px 0 var(--arcade-gold),
+    inset 0 -4px 0 var(--arcade-orange),
+    0 0 0 3px var(--arcade-black),
+    6px 6px 0 #000;
+}
+
+.setup-hero-title {
+  font-family: var(--font-title);
+  font-size: clamp(1.1rem, 2.5vw, 1.65rem);
+  line-height: 1.4;
+  color: #fff36b;
+  text-shadow:
+    -3px -3px 0 #000,
+    3px -3px 0 #000,
+    -3px 3px 0 #000,
+    3px 3px 0 #000,
+    0 5px 0 #c93b00;
+}
+
+.setup-hero-sub {
+  font-size: 0.72rem;
+}
+
+.setup-col-head h2 {
+  font-family: var(--font-title);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.name-field input {
+  border-radius: 0;
+  border: 3px solid var(--arcade-black);
+  box-shadow: inset 2px 2px 0 #05060a, 0 0 0 2px #4a597a;
+  font-size: 0.78rem;
+}
+
+.mage-pulldown-trigger {
+  border: 3px solid var(--arcade-gold);
+  border-image: none;
+  border-radius: 0;
+  box-shadow: 0 0 0 2px var(--arcade-black), 4px 4px 0 #000;
+  transition: none;
+}
+
+.mage-pulldown-name {
+  font-family: var(--font-title);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.mage-pulldown-menu {
+  border-radius: 0;
+  border: 3px solid var(--arcade-gold);
+  box-shadow: 0 0 0 3px var(--arcade-black), 6px 6px 0 #000;
+  animation: pulldownOpen 0.14s steps(3, end);
+}
+
+.mage-pulldown-option {
+  border-radius: 0;
+  border: 2px solid var(--arcade-black);
+  border-left-width: 5px;
+  transition: none;
+}
+
+.mage-option-name {
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+}
+
+.deck-option-card {
+  border: 3px solid var(--arcade-black);
+  border-image: none;
+  border-radius: 0;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.16),
+    4px 4px 0 #000;
+  transition: none;
+}
+
+.deck-option-card.is-selected {
+  border-image: none;
+  border-color: var(--arcade-gold);
+  filter: none;
+  box-shadow: 0 0 0 2px var(--arcade-black), 4px 4px 0 #000;
+}
+
+.deck-option-title {
+  font-family: var(--font-title);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.mage-showcase-portrait,
+.deck-art-mini,
+.inspect-card-thumb,
+.random-emblem,
+.mana-curve,
+.matchup-scout,
+.matchup-pill,
+.showcase-stat-pill,
+.option-matchup-pill,
+.inspect-card-row,
+.forecast-meter,
+.ai-mode-badge,
+.deck-color-pill,
+.deck-badge {
+  border-radius: 0;
+}
+
+.mage-showcase-portrait {
+  border: 3px solid var(--arcade-gold);
+  border-image: none;
+  box-shadow: 0 0 0 2px var(--arcade-black), 3px 3px 0 #000;
+}
+
+.curve-bar {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.setup-launch-btn {
+  font-family: var(--font-title);
+  font-size: 0.86rem;
+  animation: arcadeLaunchBlink 0.7s steps(2, end) infinite;
+}
+
+@keyframes arcadeLaunchBlink {
+  0%,
+  100% {
+    background: #ffbe24;
+    color: #140d04;
+  }
+  50% {
+    background: #fff36b;
+    color: #140d04;
+  }
+}
+
+.matchup-forecast-bar .forecast-label,
+.forecast-verdict {
+  font-family: var(--font-title);
+  font-size: 0.66rem;
+  line-height: 1.4;
+}
+
+.inspect-card-head {
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+}
+
+@media (max-width: 820px) {
+  .game-logo {
+    font-size: 0.62rem;
+  }
+
+  .mage-name {
+    font-size: 0.58rem;
+  }
+
+  .vfx-center-banner strong {
+    font-size: 0.9rem;
+  }
+
+  .stat-chip {
+    font-size: 0.56rem;
+    padding: 2px 4px;
+  }
 }

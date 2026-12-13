@@ -1220,7 +1220,7 @@ export class ArenaUI {
       <div class="arena-shell magic-faction-${bottomFaction}">
         <header class="px-panel top-strip">
           <div class="top-strip-left">
-            <span class="game-logo">[SYSTEM] CARD-BATTLER</span>
+            <span class="game-logo">★ CARD-BATTLER ★</span>
             <span class="phase-pill ${state.phase === 'COMBAT' ? 'combat' : ''}">
               TURN ${state.turn_number} · ${state.phase}
             </span>
@@ -1773,7 +1773,7 @@ export class ArenaUI {
       return `
         <div class="overlay-backdrop" role="dialog" aria-modal="true">
           <div class="px-panel overlay-card victory-modal">
-            <div class="overlay-title">[ VICTORY! ]</div>
+            <div class="overlay-title">★ MISSION COMPLETE! ★</div>
             <p><strong>${escapeHtml(winnerMage.mage_name)}</strong> triumphs in the Colosseum on Turn ${state.turn_number}!</p>
             <div class="overlay-btn-row">
               <button class="px-btn px-btn-primary" data-action="restart">⚔ Rematch</button>
