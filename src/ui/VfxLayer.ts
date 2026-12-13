@@ -41,7 +41,7 @@ interface ExplosionPuff {
   life: number;
   maxLife: number;
   delay: number;
-  kind: 'fire' | 'smoke' | 'dust' | 'frost' | 'void';
+  kind: 'fire' | 'smoke' | 'dust' | 'frost' | 'void' | 'nature' | 'plasma' | 'holy';
   tint?: string;
 }
 
@@ -316,22 +316,42 @@ export class VfxLayer {
 
   startVictoryCelebration(defeatedMageEl: Element | null): void {
     this.victoryFireworksActive = true;
-    this.fireworkAccumulator = 0.22;
+    this.fireworkAccumulator = 0.25;
     if (defeatedMageEl) {
       const { x, y } = this.getCenter(defeatedMageEl);
-      this.hitStopMs = 110;
-      this.spawnMetalSlugExplosion(x, y, 'boss');
-      this.rings.push({
-        x,
-        y,
-        radius: 12,
-        maxRadius: 170,
-        color: '#ffd454',
-        lineWidth: 9,
-        life: 0,
-        maxLife: 0.55,
-      });
-      this.screenShake(true);
+      this.hitStopMs = 115;
+      this.speedLineTimer = 0.72;
+      this.speedLineColor = '#ffd43b';
+      // Classic Metal Slug 5-blast Boss Chain-Explosion Finisher!
+      const offsets = [
+        { dx: 0, dy: 0, delay: 0, scale: 'boss' as const },
+        { dx: -68, dy: 16, delay: 140, scale: 'pillar' as const },
+        { dx: 74, dy: -12, delay: 270, scale: 'pillar' as const },
+        { dx: -36, dy: -26, delay: 410, scale: 'medium' as const },
+        { dx: 24, dy: 18, delay: 560, scale: 'boss' as const },
+      ];
+      for (const blast of offsets) {
+        this.schedule(() => {
+          this.spawnMetalSlugExplosion(
+            x + blast.dx,
+            y + blast.dy,
+            blast.scale,
+            undefined,
+            this.playerMagicFaction
+          );
+          this.rings.push({
+            x: x + blast.dx,
+            y: y + blast.dy,
+            radius: 12,
+            maxRadius: blast.scale === 'boss' ? 175 : 115,
+            color: blast.scale === 'boss' ? '#fff36b' : '#ff7b1c',
+            lineWidth: 9,
+            life: 0,
+            maxLife: 0.48,
+          });
+          this.screenShake(true);
+        }, blast.delay);
+      }
     }
     // Immediate celebratory twin Metal Slug fireworks
     this.launchFirework(window.innerWidth * 0.25, window.innerHeight * 0.32);
@@ -537,31 +557,101 @@ export class VfxLayer {
     this.puffs.push(puff);
   }
 
+  private factionToExplosionKind(
+    faction?: Faction
+  ): 'fire' | 'frost' | 'void' | 'nature' | 'plasma' | 'holy' {
+    switch (faction) {
+      case 'Water':
+        return 'frost';
+      case 'Nature':
+        return 'nature';
+      case 'Tech':
+        return 'plasma';
+      case 'Shadow':
+        return 'void';
+      case 'Light':
+        return 'holy';
+      case 'Ninja':
+      case 'Fire':
+      default:
+        return 'fire';
+    }
+  }
+
   private spawnMetalSlugExplosion(
     x: number,
     y: number,
     scale: 'small' | 'medium' | 'pillar' | 'boss',
-    tint?: string
+    tint?: string,
+    faction?: Faction
   ): void {
+    const puffKind = this.factionToExplosionKind(faction);
+    const fPal = faction ? FACTION_PALETTE[faction] : FACTION_PALETTE.Fire;
+
     this.starbursts.push({
       x,
       y,
       radius:
         scale === 'boss'
-          ? 72
+          ? 74
           : scale === 'pillar'
-            ? 56
+            ? 58
             : scale === 'medium'
-              ? 44
-              : 28,
-      outerColor: tint ?? '#ff7b1c',
-      innerColor: '#fff36b',
+              ? 46
+              : 30,
+      outerColor: tint ?? fPal.primary,
+      innerColor: fPal.secondary,
       life: 0,
-      maxLife: scale === 'small' ? 0.18 : 0.26,
+      maxLife: scale === 'small' ? 0.18 : 0.28,
     });
 
+    // Faction-signature extra magical accents on medium/pillar/boss detonations!
+    if (scale !== 'small') {
+      if (faction === 'Tech') {
+        // EMP radial chain lightning bursting outward!
+        for (let b = 0; b < 5; b += 1) {
+          const a = (Math.PI * 2 * b) / 5 + Math.random() * 0.4;
+          const len = scale === 'pillar' || scale === 'boss' ? 92 : 68;
+          this.spawnMiniLightning(
+            x,
+            y,
+            x + Math.cos(a) * len,
+            y + Math.sin(a) * len,
+            b % 2 === 0 ? '#38f2ff' : '#ffb81c',
+            20,
+            0.24
+          );
+        }
+      } else if (faction === 'Light') {
+        // Descending golden sky pillar on holy explosion!
+        this.beams.push({
+          x0: x,
+          y0: Math.max(0, y - 220),
+          x1: x,
+          y1: y + 18,
+          color: '#ffd43b',
+          core: '#ffffff',
+          width: scale === 'boss' ? 32 : 20,
+          life: 0,
+          maxLife: 0.34,
+        });
+      } else if (faction === 'Water') {
+        // Double cryo shatter rings!
+        this.rings.push({
+          x,
+          y,
+          radius: 10,
+          maxRadius: scale === 'boss' ? 140 : 96,
+          color: '#7ce8ff',
+          lineWidth: 6,
+          life: 0,
+          maxLife: 0.34,
+        });
+      }
+    }
+
     if (scale === 'pillar' || scale === 'boss') {
-      // Iconic Metal Slug tall rising multi-puff flame column!
+      // Iconic Metal Slug tall rising multi-puff magical column!
       const columns = scale === 'boss' ? 3 : 1;
       for (let col = 0; col < columns; col += 1) {
         const colOffsetX =
@@ -581,11 +671,11 @@ export class VfxLayer {
             life: 0,
             maxLife: 0.44 + Math.random() * 0.24,
             delay: i * 0.025 + col * 0.04,
-            kind: 'fire',
+            kind: puffKind,
             tint,
           });
         }
-        // Dark billowing charcoal smoke crown on top
+        // Dark billowing smoke/mist crown on top
         for (let s = 0; s < 5; s += 1) {
           this.pushPuff({
             x: x + colOffsetX + (Math.random() - 0.5) * 46,
@@ -597,7 +687,7 @@ export class VfxLayer {
             life: 0,
             maxLife: 0.52 + Math.random() * 0.26,
             delay: 0.08 + s * 0.03,
-            kind: 'smoke',
+            kind: faction === 'Water' ? 'frost' : 'smoke',
           });
         }
       }
@@ -617,7 +707,7 @@ export class VfxLayer {
           life: 0,
           maxLife: (scale === 'medium' ? 0.4 : 0.28) + Math.random() * 0.14,
           delay: i * 0.015,
-          kind: 'fire',
+          kind: puffKind,
           tint,
         });
       }
@@ -633,15 +723,23 @@ export class VfxLayer {
           life: 0,
           maxLife: 0.42 + Math.random() * 0.22,
           delay: 0.05 + s * 0.02,
-          kind: 'smoke',
+          kind: faction === 'Water' ? 'frost' : 'smoke',
         });
       }
     }
 
-    // Flying Metal Slug metal debris / rubble chunks & brass sparks!
+    // Flying faction-colored magical shrapnel / crystals / leaves / shuriken!
     const debrisCount =
       scale === 'boss' ? 24 : scale === 'pillar' ? 16 : scale === 'medium' ? 10 : 5;
-    const debrisColors = ['#fff36b', '#ff8c1a', '#d92b1e', '#6f6b80', '#2b2736'];
+    const debrisColors = [fPal.core, fPal.secondary, fPal.primary, '#6f6b80', '#2b2736'];
+    const debrisShape: ParticleShape =
+      faction === 'Water'
+        ? 'diamond'
+        : faction === 'Nature'
+          ? 'leaf'
+          : faction === 'Ninja' || faction === 'Light'
+            ? 'star'
+            : 'debris';
     for (let d = 0; d < debrisCount; d += 1) {
       const angle = -Math.PI * (0.1 + Math.random() * 0.8);
       const speed = 130 + Math.random() * (scale === 'small' ? 150 : 280);
@@ -657,10 +755,66 @@ export class VfxLayer {
         maxLife: 0.48 + Math.random() * 0.34,
         gravity: 620,
         drag: 0.97,
-        shape: d % 3 === 0 ? 'spark' : 'debris',
+        shape: d % 3 === 0 ? 'spark' : debrisShape,
         rot: 0,
         vrot: 0,
         glow: false,
+      });
+    }
+  }
+
+  private spawnSkyMeteorBarrage(
+    enemyRowEl: Element | null,
+    faction: Faction
+  ): void {
+    const palette = FACTION_PALETTE[faction];
+    const rect = enemyRowEl
+      ? enemyRowEl.getBoundingClientRect()
+      : {
+          left: window.innerWidth * 0.15,
+          top: window.innerHeight * 0.25,
+          width: window.innerWidth * 0.7,
+          height: 150,
+        };
+    const strikes = 4;
+    for (let i = 0; i < strikes; i += 1) {
+      const frac = (i + 0.5) / strikes;
+      const toX = rect.left + rect.width * frac + (Math.random() - 0.5) * 28;
+      const toY = rect.top + rect.height * 0.52 + (Math.random() - 0.5) * 24;
+      const fromX = toX - 110 + (Math.random() - 0.5) * 40;
+      const fromY = Math.max(-40, rect.top - 240);
+      const projStyle: ProjectileStyle =
+        faction === 'Water'
+          ? 'ice_lance'
+          : faction === 'Shadow'
+            ? 'shadow_bolt'
+            : 'fireball';
+
+      this.projectiles.push({
+        fromX,
+        fromY,
+        ctrlX: (fromX + toX) / 2 - 20,
+        ctrlY: (fromY + toY) / 2 - 20,
+        toX,
+        toY,
+        elapsed: -i * 0.085,
+        duration: 0.24,
+        palette,
+        style: projStyle,
+        onArrive: () => {
+          this.spawnMetalSlugExplosion(toX, toY, 'pillar', palette.primary, faction);
+          this.rings.push({
+            x: toX,
+            y: toY,
+            radius: 10,
+            maxRadius: 108,
+            color: palette.secondary,
+            lineWidth: 7,
+            life: 0,
+            maxLife: 0.36,
+          });
+          this.screenShake(true);
+        },
       });
     }
   }
@@ -1736,6 +1890,49 @@ export class VfxLayer {
         continue;
       }
 
+      if (pf.kind === 'nature') {
+        // Emerald-gold solar spore bloom explosion puff!
+        if (t < 0.22) {
+          this.drawPixelDisc(ctx, gx, gy, r, '#e6ff8a', '#0c2412');
+          this.drawPixelDisc(ctx, gx - p, gy - p, Math.max(p, r * 0.65), '#ffffff');
+        } else if (t < 0.65) {
+          this.drawPixelDisc(ctx, gx, gy, r, '#157a2c', '#0c2412');
+          this.drawPixelDisc(ctx, gx - p, gy - p, Math.max(p, r * 0.75), '#38e054');
+          this.drawPixelDisc(ctx, gx - p * 2, gy - p * 2, Math.max(p, r * 0.42), '#e6ff8a');
+        } else {
+          this.drawPixelRing(ctx, gx, gy, r, p * 2, '#38e054');
+        }
+        continue;
+      }
+
+      if (pf.kind === 'plasma') {
+        // High-voltage EMP cyan/gold plasma cloud!
+        if (t < 0.24) {
+          this.drawPixelDisc(ctx, gx, gy, r, '#ffffff', '#0b1830');
+        } else if (t < 0.66) {
+          this.drawPixelDisc(ctx, gx, gy, r, '#1868c4', '#0b1830');
+          this.drawPixelDisc(ctx, gx - p, gy - p, Math.max(p, r * 0.74), '#38f2ff');
+          this.drawPixelDisc(ctx, gx - p * 2, gy - p * 2, Math.max(p, r * 0.42), '#ffd43b');
+        } else {
+          this.drawPixelRing(ctx, gx, gy, r, p * 2, '#38f2ff');
+        }
+        continue;
+      }
+
+      if (pf.kind === 'holy') {
+        // Radiant golden-white holy nova cloud!
+        if (t < 0.26) {
+          this.drawPixelDisc(ctx, gx, gy, r, '#ffffff', '#291a04');
+        } else if (t < 0.68) {
+          this.drawPixelDisc(ctx, gx, gy, r, '#e68a00', '#291a04');
+          this.drawPixelDisc(ctx, gx - p, gy - p, Math.max(p, r * 0.76), '#ffd43b');
+          this.drawPixelDisc(ctx, gx - p * 2, gy - p * 2, Math.max(p, r * 0.45), '#ffffff');
+        } else {
+          this.drawPixelRing(ctx, gx, gy, r, p * 2, '#ffd43b');
+        }
+        continue;
+      }
+
       // Classic Metal Slug 4-stage hard-banded fire explosion puff!
       if (t < 0.22) {
         this.drawPixelDisc(ctx, gx, gy, r, '#fff36b', '#140e18');
@@ -2105,7 +2302,8 @@ export class VfxLayer {
     x: number,
     y: number,
     palette: Palette,
-    count: number
+    count: number,
+    faction?: Faction
   ): void {
     this.starbursts.push({
       x,
@@ -2117,7 +2315,7 @@ export class VfxLayer {
       maxLife: 0.2,
     });
     if (count >= 28) {
-      this.spawnMetalSlugExplosion(x, y, 'small', palette.primary);
+      this.spawnMetalSlugExplosion(x, y, 'small', palette.primary, faction);
     }
     this.rings.push({
       x,
@@ -2277,7 +2475,29 @@ export class VfxLayer {
       maxLife: 0.45,
     });
 
-    for (let i = 0; i < 18; i += 1) {
+    // Warm rising emerald-gold vertical pixel healing pillar!
+    this.beams.push({
+      x0: x,
+      y0: y + 48,
+      x1: x,
+      y1: Math.max(0, y - 140),
+      color: '#38e054',
+      core: '#fff8b8',
+      width: 22,
+      life: 0,
+      maxLife: 0.4,
+    });
+    this.starbursts.push({
+      x,
+      y: y - 8,
+      radius: 38,
+      outerColor: '#57f074',
+      innerColor: '#fff8b8',
+      life: 0,
+      maxLife: 0.24,
+    });
+
+    for (let i = 0; i < 22; i += 1) {
       this.pushParticle({
         x: x + (Math.random() - 0.5) * 68,
         y: y + 18 + (Math.random() - 0.5) * 28,
@@ -2344,6 +2564,30 @@ export class VfxLayer {
       lineWidth: 6,
       life: 0,
       maxLife: 0.42,
+    });
+
+    // Twin rising "POWER UP!" arcade pixel beams + starburst pop!
+    for (const offsetX of [-16, 16]) {
+      this.beams.push({
+        x0: x + offsetX,
+        y0: y + 44,
+        x1: x + offsetX,
+        y1: Math.max(0, y - 120),
+        color: palette.primary,
+        core: '#ffffff',
+        width: 10,
+        life: 0,
+        maxLife: 0.34,
+      });
+    }
+    this.starbursts.push({
+      x,
+      y,
+      radius: 42,
+      outerColor: palette.primary,
+      innerColor: palette.secondary,
+      life: 0,
+      maxLife: 0.24,
     });
 
     for (let i = 0; i < 20; i += 1) {
@@ -2484,14 +2728,14 @@ export class VfxLayer {
     const cy = rect.top + rect.height / 2;
     const palette = FACTION_PALETTE[faction];
     this.hitStopMs = Math.max(this.hitStopMs, 85);
-    // Iconic Metal Slug tall flame-pillar + charcoal smoke + flying rubble explosion!
-    this.spawnMetalSlugExplosion(cx, cy, 'pillar', palette.primary);
+    // Iconic Metal Slug tall faction-themed magical pillar + smoke + flying shrapnel explosion!
+    this.spawnMetalSlugExplosion(cx, cy, 'pillar', palette.primary, faction);
     this.rings.push({
       x: cx,
       y: cy,
       radius: 12,
       maxRadius: 112,
-      color: '#fff36b',
+      color: palette.secondary,
       lineWidth: 6,
       life: 0,
       maxLife: 0.34,
@@ -2753,13 +2997,13 @@ export class VfxLayer {
     if (!targetEl) return;
     const { x, y } = this.getCenter(targetEl);
     const palette = FACTION_PALETTE[faction];
-    this.spawnMetalSlugExplosion(x, y, 'pillar', palette.primary);
+    this.spawnMetalSlugExplosion(x, y, 'pillar', palette.primary, faction);
     this.rings.push({
       x,
       y,
       radius: 10,
       maxRadius: 112,
-      color: '#fff36b',
+      color: palette.secondary,
       lineWidth: 6,
       life: 0,
       maxLife: 0.34,
@@ -2800,6 +3044,19 @@ export class VfxLayer {
       duration: 0.18,
       palette,
       style: 'pierce_lance',
+      onArrive: () => {
+        this.spawnMetalSlugExplosion(to.x, to.y, 'small', palette.primary, faction);
+        this.rings.push({
+          x: to.x,
+          y: to.y,
+          radius: 8,
+          maxRadius: 88,
+          color: palette.secondary,
+          lineWidth: 6,
+          life: 0,
+          maxLife: 0.32,
+        });
+      },
     });
 
     const callout = document.createElement('div');
@@ -2984,7 +3241,13 @@ export class VfxLayer {
       ? this.getCenter(casterEl)
       : { x: window.innerWidth / 2, y: window.innerHeight * 0.78 };
 
-    if (card.animation_cue === 'pixel_fireball_burst' && targetEl) {
+    if (
+      card.animation_cue === 'pixel_fireball_burst' &&
+      card.effect.target === 'all_enemies'
+    ) {
+      // Sky-strike meteor barrage raining across the entire enemy row!
+      this.spawnSkyMeteorBarrage(enemyRowEl, card.faction);
+    } else if (card.animation_cue === 'pixel_fireball_burst' && targetEl) {
       const to = this.getCenter(targetEl);
       this.projectiles.push({
         fromX: from.x,
@@ -2998,13 +3261,19 @@ export class VfxLayer {
         palette,
         style: 'fireball',
         onArrive: () => {
-          this.spawnMetalSlugExplosion(to.x, to.y, 'medium', palette.primary);
+          this.spawnMetalSlugExplosion(
+            to.x,
+            to.y,
+            'medium',
+            palette.primary,
+            card.faction
+          );
           this.rings.push({
             x: to.x,
             y: to.y,
             radius: 10,
             maxRadius: 118,
-            color: '#ffb703',
+            color: palette.secondary,
             lineWidth: 8,
             life: 0,
             maxLife: 0.36,
@@ -3041,7 +3310,8 @@ export class VfxLayer {
         life: 0,
         maxLife: 0.34,
       });
-      this.spawnImpactBurst(to.x, to.y, portalPalette, 36);
+      this.spawnMetalSlugExplosion(to.x, to.y, 'medium', '#29e048', 'Nature');
+      this.spawnImpactBurst(to.x, to.y, portalPalette, 26, 'Nature');
       this.screenShake(true);
     } else if (card.animation_cue === 'pixel_ice_lance' && targetEl) {
       const to = this.getCenter(targetEl);
@@ -3056,6 +3326,26 @@ export class VfxLayer {
         duration: 0.22,
         palette,
         style: 'ice_lance',
+        onArrive: () => {
+          this.spawnMetalSlugExplosion(
+            to.x,
+            to.y,
+            'medium',
+            palette.primary,
+            card.faction
+          );
+          this.rings.push({
+            x: to.x,
+            y: to.y,
+            radius: 10,
+            maxRadius: 108,
+            color: '#e6fcff',
+            lineWidth: 7,
+            life: 0,
+            maxLife: 0.36,
+          });
+          this.screenShake(false);
+        },
       });
     } else if (card.animation_cue === 'pixel_pokeball_toss' && targetEl) {
       const to = this.getCenter(targetEl);
@@ -3071,11 +3361,19 @@ export class VfxLayer {
         palette: { primary: '#ff3344', secondary: '#ffd454', core: '#ffffff' },
         style: 'pokeball',
         onArrive: () => {
+          this.spawnMetalSlugExplosion(
+            to.x,
+            to.y,
+            'medium',
+            '#ff3344',
+            card.faction
+          );
           this.spawnImpactBurst(
             to.x,
             to.y,
             { primary: '#ff3344', secondary: '#ffd454', core: '#ffffff' },
-            34
+            24,
+            card.faction
           );
           for (let s = 0; s < 10; s += 1) {
             const a = (Math.PI * 2 * s) / 10;
@@ -3123,6 +3421,18 @@ export class VfxLayer {
         maxLife: 0.54,
         tint: 'spinjitzu',
       });
+      for (let i = 0; i < 3; i += 1) {
+        const bx = rect.left + rect.width * (0.2 + i * 0.3);
+        this.schedule(() => {
+          this.spawnMetalSlugExplosion(
+            bx,
+            y,
+            'pillar',
+            palette.primary,
+            card.faction
+          );
+        }, i * 105);
+      }
       this.screenShake(true);
     } else if (card.animation_cue === 'pixel_level_up' && targetEl) {
       const to = this.getCenter(targetEl);
@@ -3146,9 +3456,10 @@ export class VfxLayer {
     } else if (card.animation_cue === 'pixel_spinjitzu_spin') {
       if (card.effect.target === 'all_enemies' && enemyRowEl) {
         const rect = enemyRowEl.getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
         this.waves.push({
           x: rect.left - 30,
-          y: rect.top + rect.height / 2,
+          y: midY,
           width: rect.width + 60,
           height: Math.max(135, rect.height * 0.94),
           life: 0,
@@ -3157,7 +3468,7 @@ export class VfxLayer {
         });
         this.runes.push({
           x: rect.left + rect.width / 2,
-          y: rect.top + rect.height / 2,
+          y: midY,
           radius: 86,
           kind: 'vortex',
           color: '#ffd454',
@@ -3166,6 +3477,18 @@ export class VfxLayer {
           maxLife: 0.72,
           spin: 9.5,
         });
+        for (let i = 0; i < 3; i += 1) {
+          const bx = rect.left + rect.width * (0.2 + i * 0.3);
+          this.schedule(() => {
+            this.spawnMetalSlugExplosion(
+              bx,
+              midY,
+              'medium',
+              palette.primary,
+              card.faction
+            );
+          }, i * 110);
+        }
         this.screenShake(true);
       } else if (targetEl) {
         const to = this.getCenter(targetEl);
@@ -3191,6 +3514,15 @@ export class VfxLayer {
           duration: 0.22,
           palette,
           style: 'fire_arrow',
+          onArrive: () => {
+            this.spawnMetalSlugExplosion(
+              to.x,
+              to.y,
+              'medium',
+              palette.primary,
+              card.faction
+            );
+          },
         });
       }
     } else if (
@@ -3199,15 +3531,30 @@ export class VfxLayer {
       enemyRowEl
     ) {
       const rect = enemyRowEl.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      const waveFaction: Faction =
+        card.animation_cue === 'pixel_acid_wave' ? 'Nature' : card.faction;
       this.waves.push({
         x: rect.left - 30,
-        y: rect.top + rect.height / 2,
+        y: midY,
         width: rect.width + 60,
         height: Math.max(130, rect.height * 0.92),
         life: 0,
         maxLife: 0.62,
         tint: card.animation_cue === 'pixel_acid_wave' ? 'acid' : 'water',
       });
+      for (let i = 0; i < 3; i += 1) {
+        const bx = rect.left + rect.width * (0.2 + i * 0.3);
+        this.schedule(() => {
+          this.spawnMetalSlugExplosion(
+            bx,
+            midY,
+            'medium',
+            palette.primary,
+            waveFaction
+          );
+        }, 60 + i * 120);
+      }
       this.screenShake(false);
     } else if (card.animation_cue === 'pixel_shadow_bolt') {
       if (targetEl) {
@@ -3224,7 +3571,13 @@ export class VfxLayer {
           palette,
           style: 'shadow_bolt',
           onArrive: () => {
-            this.spawnImpactBurst(to.x, to.y, palette, 34);
+            this.spawnMetalSlugExplosion(
+              to.x,
+              to.y,
+              'medium',
+              palette.primary,
+              card.faction
+            );
             this.rings.push({
               x: to.x,
               y: to.y,
@@ -3263,7 +3616,18 @@ export class VfxLayer {
           life: 0,
           maxLife: 0.42,
         });
-        this.spawnImpactBurst(rect.left + rect.width / 2, midY, palette, 36);
+        for (let i = 0; i < 3; i += 1) {
+          const bx = rect.left + rect.width * (0.2 + i * 0.3);
+          this.schedule(() => {
+            this.spawnMetalSlugExplosion(
+              bx,
+              midY,
+              'pillar',
+              palette.primary,
+              card.faction
+            );
+          }, i * 105);
+        }
         this.screenShake(true);
       }
     } else if (card.animation_cue === 'pixel_gear_surge' && targetEl) {
@@ -3667,7 +4031,13 @@ export class VfxLayer {
         palette,
         style: projStyle,
         onArrive: () => {
-          this.spawnImpactBurst(to.x, to.y, palette, projStyle === 'ice_lance' ? 28 : 22);
+          this.spawnImpactBurst(
+            to.x,
+            to.y,
+            palette,
+            projStyle === 'ice_lance' ? 28 : 22,
+            faction
+          );
           if (projStyle === 'ice_lance') {
             this.rings.push({
               x: to.x,
@@ -3840,7 +4210,7 @@ export class VfxLayer {
     this.stage.appendChild(banner);
     this.schedule(() => banner.remove(), 1020);
 
-    this.spawnImpactBurst(cx, cy, palette, 42);
+    this.spawnImpactBurst(cx, cy, palette, 42, faction);
 
     this.crackleZones.push({
       x: cx,
