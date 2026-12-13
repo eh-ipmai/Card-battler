@@ -25,13 +25,12 @@ type BoardVisualMode = 'sprite' | 'crest';
 type SpriteRowState = 'idle' | 'attack' | 'hurt';
 
 /**
- * Interactive 3-Phase Vertical-Slice Test Lab for Ember Imp (fire_001).
- * Lets the player trigger Phase 1 (Metal Slug pixel VFX & explosions),
- * Phase 2 (live 64px/48px Bayer pixel-crunched art & CRT scanlines), and
- * Phase 3 (12-frame animated Metal Slug pixel spritesheet) on demand.
+ * Interactive 3-Phase Vertical-Slice Test Lab for all cards with high-craft
+ * 80x80 Neo Geo / Metal Slug 12-frame animated spritesheets.
  */
 export class SpriteLabModal {
   private overlay: HTMLDivElement;
+  private animatedCards: CardDefinition[];
   private card: CardDefinition;
   private vfx: VfxLayer;
   private audio: RetroAudio;
@@ -49,9 +48,20 @@ export class SpriteLabModal {
 
   constructor(onClose: () => void) {
     const catalog = getCardCatalog();
-    const emberImp = catalog.get('fire_001') ?? Array.from(catalog.values())[0];
-    this.card = emberImp;
-    this.currentArtUrl = assetUrl(emberImp.art_asset);
+    const allAnimated = Array.from(catalog.values()).filter((c) =>
+      Boolean(c.animated_sprite)
+    );
+    // Prioritize Red-Cap Plumber sprites first, then Ember Imp
+    allAnimated.sort((a, b) => {
+      const aMb = a.id.startsWith('mb_') ? 0 : 1;
+      const bMb = b.id.startsWith('mb_') ? 0 : 1;
+      if (aMb !== bMb) return aMb - bMb;
+      return a.id.localeCompare(b.id);
+    });
+    this.animatedCards =
+      allAnimated.length > 0 ? allAnimated : [Array.from(catalog.values())[0]];
+    this.card = this.animatedCards[0];
+    this.currentArtUrl = assetUrl(this.card.art_asset);
     this.onClose = onClose;
 
     this.audio = new RetroAudio();
@@ -61,7 +71,7 @@ export class SpriteLabModal {
     this.overlay.className = 'overlay-backdrop sprite-lab-backdrop';
     this.overlay.setAttribute('role', 'dialog');
     this.overlay.setAttribute('aria-modal', 'true');
-    this.overlay.setAttribute('aria-label', 'Ember Imp 3-Phase Metal Slug Sprite Lab');
+    this.overlay.setAttribute('aria-label', 'Metal Slug 3-Phase Sprite Lab');
     document.body.appendChild(this.overlay);
 
     this.boundClick = (e) => this.handleClick(e);
@@ -119,7 +129,6 @@ export class SpriteLabModal {
     const sprite = this.overlay.querySelector<HTMLElement>('[data-lab-sprite]');
     if (sprite) {
       sprite.dataset.spriteState = next;
-      // Force CSS animation restart so every click replays frame 0 cleanly
       sprite.style.animation = 'none';
       void sprite.offsetWidth;
       sprite.style.animation = '';
@@ -157,6 +166,21 @@ export class SpriteLabModal {
         this.audio.playSelect();
         this.destroy();
         return;
+
+      case 'select-card': {
+        const cardId = btn.dataset.cardId;
+        const found = this.animatedCards.find((c) => c.id === cardId);
+        if (found) {
+          this.audio.playSelect();
+          this.card = found;
+          this.currentArtUrl = assetUrl(found.art_asset);
+          this.isExploded = false;
+          this.spriteState = 'idle';
+          this.render();
+          void this.refreshCardArt();
+        }
+        return;
+      }
 
       case 'toggle-crt':
         this.audio.playSelect();
@@ -202,12 +226,12 @@ export class SpriteLabModal {
         const dummyEl = this.overlay.querySelector('[data-lab-dummy]');
         if (!slotEl || !dummyEl) return;
         this.isExploded = false;
-        this.audio.playAttack(false);
+        this.audio.playAttack(this.card.keywords.includes('Ranged'));
         this.setLiveSpriteState('attack', 440);
         this.vfx.spawnAttackEffect(
           slotEl,
           dummyEl,
-          false,
+          this.card.keywords.includes('Ranged'),
           this.card.faction,
           this.card.animation_cue
         );
@@ -248,7 +272,7 @@ export class SpriteLabModal {
         const rect = unitVisual.getBoundingClientRect();
         this.audio.playDestroy();
         this.isExploded = true;
-        this.vfx.spawnDamagePopup(slotEl, 4, true, false);
+        this.vfx.spawnDamagePopup(slotEl, Math.max(3, this.card.health ?? 3), true, false);
         this.vfx.spawnDefeatGhost(rect, this.currentArtUrl, this.card.faction);
         this.render();
         void this.refreshCardArt();
@@ -267,19 +291,35 @@ export class SpriteLabModal {
     }
   }
 
+  private renderKeywords(): string {
+    if (this.card.keywords.length === 0) return '';
+    const icons: Record<string, string> = {
+      Guard: '🛡',
+      Haste: '⚡',
+      Ranged: '🎯',
+      Pierce: '🔱',
+    };
+    return `<div class="keyword-row">${this.card.keywords
+      .map((kw) => `<span class="kw-tag ${kw}">${icons[kw] ?? ''} ${escapeHtml(kw)}</span>`)
+      .join('')}</div>`;
+  }
+
   private render(): void {
     const crtOn = isCrtEnabled();
     const sheetUrl = assetUrl(
       this.card.animated_sprite?.sheet_asset ?? 'assets/sprites/fire_001_metalslug.png'
     );
     const crunchedClass = this.artMode !== 'original' ? 'is-pixel-crunched' : '';
+    const deckHint = this.card.id.startsWith('mb_')
+      ? 'Pick <strong>Marv, Red-Cap Plumber</strong> (<em>Super Plumber Bros</em>)'
+      : 'Pick <strong>Pyro Mage</strong> (<em>Inferno Vanguard</em>)';
 
     this.overlay.innerHTML = `
       <div class="px-panel overlay-card sprite-lab-modal">
         <div class="sprite-lab-header">
           <div>
-            <div class="sprite-lab-tag">★ PHASE 1 + 2 + 3 VERTICAL SLICE ★</div>
-            <div class="overlay-title">EMBER IMP · METAL SLUG LAB</div>
+            <div class="sprite-lab-tag">★ PHASE 1 + 2 + 3 METAL SLUG SHOWCASE ★</div>
+            <div class="overlay-title">${escapeHtml(this.card.name.toUpperCase())}</div>
           </div>
           <div class="sprite-lab-top-actions">
             <button class="px-btn ${crtOn ? 'px-btn-confirm' : ''}" data-lab-action="toggle-crt">
@@ -289,12 +329,28 @@ export class SpriteLabModal {
           </div>
         </div>
 
+        <div class="sprite-lab-toggle-row" aria-label="Choose Animated Metal Slug Sprite">
+          ${this.animatedCards
+            .map(
+              (c) => `
+                <button
+                  class="px-btn ${c.id === this.card.id ? 'px-btn-end' : ''}"
+                  data-lab-action="select-card"
+                  data-card-id="${escapeHtml(c.id)}"
+                >
+                  ${c.id === this.card.id ? '★ ' : ''}${escapeHtml(c.name)}
+                </button>
+              `
+            )
+            .join('')}
+        </div>
+
         <div class="sprite-lab-grid">
           <!-- LEFT: PHASE 2 HAND CARD PIXEL-CRUNCH COMPARISON -->
           <div class="sprite-lab-panel">
             <div class="sprite-lab-section-title">PHASE 2 · CARD ART CRUNCH</div>
             <div class="sprite-lab-card-wrap">
-              <div class="hand-card faction-Fire playable sprite-lab-card-preview">
+              <div class="hand-card faction-${this.card.faction} playable sprite-lab-card-preview">
                 <div>
                   <div class="unit-header">
                     <span class="unit-name">${escapeHtml(this.card.name)}</span>
@@ -309,14 +365,12 @@ export class SpriteLabModal {
                       alt="${escapeHtml(this.card.name)}"
                     />
                   </div>
-                  <div class="keyword-row">
-                    <span class="kw-tag Haste">⚡ Haste</span>
-                  </div>
+                  ${this.renderKeywords()}
                   <p class="card-effect-text">${escapeHtml(this.card.flavor_text)}</p>
                 </div>
                 <div class="unit-stats-bar">
-                  <span class="stat-chip atk">⚔ ${this.card.attack}</span>
-                  <span class="stat-chip hp">♥ ${this.card.health}</span>
+                  <span class="stat-chip atk">⚔ ${this.card.attack ?? 0}</span>
+                  <span class="stat-chip hp">♥ ${this.card.health ?? 0}</span>
                 </div>
               </div>
             </div>
@@ -344,8 +398,8 @@ export class SpriteLabModal {
           <div class="sprite-lab-panel">
             <div class="sprite-lab-section-title">PHASE 1 + 3 · LIVE ANIMATED BOARD SPRITE</div>
             <div class="sprite-lab-stage">
-              <div class="arena-slot occupied faction-Fire is-live-unit facing-friendly sprite-lab-unit-slot" data-lab-slot="true">
-                <div class="unit-card-pedestal faction-Fire">
+              <div class="arena-slot occupied faction-${this.card.faction} is-live-unit facing-friendly sprite-lab-unit-slot" data-lab-slot="true">
+                <div class="unit-card-pedestal faction-${this.card.faction}">
                   <div class="pedestal-rune-ring"></div>
                 </div>
                 <div class="unit-standee-rig ${this.boardMode === 'crest' ? 'motion-stalk' : 'is-animated-sprite-rig'}">
@@ -359,9 +413,9 @@ export class SpriteLabModal {
                              data-sprite-state="${this.spriteState}"
                              style="background-image: url('${escapeHtml(sheetUrl)}');"
                              role="img"
-                             aria-label="Animated Ember Imp pixel sprite"
+                             aria-label="Animated ${escapeHtml(this.card.name)} pixel sprite"
                            ></div>`
-                        : `<div class="unit-standee-crest faction-rim-Fire">
+                        : `<div class="unit-standee-crest faction-rim-${this.card.faction}">
                              <img
                                class="unit-standee-art ${crunchedClass}"
                                data-lab-art="crest"
@@ -374,13 +428,13 @@ export class SpriteLabModal {
                 </div>
                 <div class="unit-plate">
                   <div class="unit-header">
-                    <span class="unit-name">Ember Imp</span>
+                    <span class="unit-name">${escapeHtml(this.card.name)}</span>
                     <span class="unit-status-chip inline ready">READY</span>
                   </div>
-                  <div class="keyword-row"><span class="kw-tag Haste">⚡ Haste</span></div>
+                  ${this.renderKeywords()}
                   <div class="unit-stats-bar">
-                    <span class="stat-chip atk">⚔ 3</span>
-                    <span class="stat-chip hp">♥ 1/1</span>
+                    <span class="stat-chip atk">⚔ ${this.card.attack ?? 0}</span>
+                    <span class="stat-chip hp">♥ ${this.card.health ?? 0}/${this.card.health ?? 0}</span>
                   </div>
                 </div>
               </div>
@@ -426,13 +480,13 @@ export class SpriteLabModal {
               <span class="sprite-row-pill ${this.spriteState === 'hurt' ? 'is-active' : ''}" data-sheet-row="hurt">ROW 2 · HURT (4F)</span>
             </div>
             <p class="sprite-lab-hint">
-              Also live in real matches! Pick <strong>Pyro Mage</strong> (<em>Inferno Vanguard</em>) and play <strong>Ember Imp</strong> (1 MP) on Turn 1.
+              Live in real matches! ${deckHint} and summon <strong>${escapeHtml(this.card.name)}</strong> (${this.card.mana_cost} MP).
             </p>
           </div>
           <img
             class="sprite-lab-sheet-img"
             src="${escapeHtml(sheetUrl)}"
-            alt="Ember Imp 12-frame pixel spritesheet"
+            alt="${escapeHtml(this.card.name)} 12-frame pixel spritesheet"
           />
         </div>
       </div>

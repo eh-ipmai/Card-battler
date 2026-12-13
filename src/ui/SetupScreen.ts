@@ -876,7 +876,7 @@ export class SetupScreen {
                 class="px-btn px-btn-end"
                 data-setup-action="open-sprite-lab"
               >
-                🔥 Ember Imp · 3-Phase Sprite Lab
+                🔥 Metal Slug Sprite Lab
               </button>
               <button
                 type="button"

@@ -201,16 +201,26 @@ export class ArenaUI {
     this.root.addEventListener('click', this.boundClick);
 
     syncCrtFromStorage();
-    const emberArt = assetUrl('assets/cards/fire_001.jpg');
-    void crunchImageToPixelDataUrl(emberArt, 64, 6).then((dataUrl) => {
-      this.crunchedArtUrls.set(emberArt, dataUrl);
-      const imgs = this.root.querySelectorAll<HTMLImageElement>(
-        `img[data-crunch-src="${emberArt}"]`
-      );
-      imgs.forEach((img) => {
-        img.src = dataUrl;
+    const animatedArts = new Set<string>();
+    for (const pid of ['p1', 'p2'] as PlayerId[]) {
+      const p = initialState.players[pid];
+      for (const inst of [...p.hand, ...p.deck, ...p.discard]) {
+        if (inst.card.animated_sprite) {
+          animatedArts.add(assetUrl(inst.card.art_asset));
+        }
+      }
+    }
+    for (const rawArt of animatedArts) {
+      void crunchImageToPixelDataUrl(rawArt, 64, 6).then((dataUrl) => {
+        this.crunchedArtUrls.set(rawArt, dataUrl);
+        const imgs = this.root.querySelectorAll<HTMLImageElement>(
+          `img[data-crunch-src="${rawArt}"]`
+        );
+        imgs.forEach((img) => {
+          img.src = dataUrl;
+        });
       });
-    });
+    }
 
     this.render();
     this.syncEntityMeta();

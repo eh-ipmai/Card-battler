@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 /**
  * High-Craft Metal Slug / CPS-2 Pixel-Art Spritesheet Assembler
- * Converts chroma-keyed (#00FF00) AI-painted pixel poses into a razor-crisp,
- * foot-aligned, ink-outlined 80x80 x 12-frame (320x240) transparent RGBA PNG.
+ * Supports BOTH:
+ *   1) Individual poses: --idle <p> [--idle2 <p>] [--windup <p>] --attack <p> --hurt <p>
+ *   2) Single 3-pose horizontal strip: --strip <p> (LEFT=Idle, CENTER=Attack, RIGHT=Hurt)
  *
- * Usage:
- *   node scripts/build-metalslug-sheet.mjs \
- *     --idle <path> --idle2 <path> --windup <path> --attack <path> --hurt <path> \
- *     --out public/assets/sprites/fire_001_metalslug.png
+ * Supports selectable chroma-key background: --key green | magenta | cyan (default: green)
+ * Outputs a razor-crisp, foot-aligned, ink-outlined 80x80 x 12-frame (320x240) RGBA PNG.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -31,9 +30,6 @@ function parseArgs(argv) {
   return args;
 }
 
-/**
- * Uses ImageMagick to decode any JPG/PNG to raw 8-bit RGBA bytes + dimensions.
- */
 function loadImageRgba(filePath) {
   const dimOut = execFileSync('magick', ['identify', '-format', '%w %h', filePath], {
     encoding: 'utf8',
@@ -45,26 +41,73 @@ function loadImageRgba(filePath) {
   return { w, h, data: new Uint8Array(raw) };
 }
 
-/**
- * Flood-fills chroma-key green from image edges + strips enclosed green cavities
- * + performs green-spill decontamination on boundary pixels.
- */
-function keyOutChromaGreen(img) {
+function makeKeyPredicates(keyColor) {
+  if (keyColor === 'magenta') {
+    return {
+      isBg: (r, g, b) => r > 115 && b > 115 && Math.min(r, b) - g > 38 && r > g * 1.3 && b > g * 1.3,
+      isStrictInterior: (r, g, b) => r > 155 && b > 155 && Math.min(r, b) - g > 72 && Math.abs(r - b) < 60,
+      isFringe: (r, g, b) => r > 85 && b > 85 && Math.min(r, b) - g > 22,
+      decontaminate: (data, idx) => {
+        const r = data[idx];
+        const g = data[idx + 1];
+        const b = data[idx + 2];
+        if (r > g + 20 && b > g + 20 && Math.abs(r - b) < 55) {
+          const cap = Math.min(r, b, g + 16);
+          data[idx] = Math.min(r, cap + 14);
+          data[idx + 2] = Math.min(b, cap + 14);
+        }
+      },
+    };
+  }
+  if (keyColor === 'cyan') {
+    return {
+      isBg: (r, g, b) => g > 115 && b > 115 && Math.min(g, b) - r > 38 && g > r * 1.3 && b > r * 1.3,
+      isStrictInterior: (r, g, b) => g > 155 && b > 155 && Math.min(g, b) - r > 72 && Math.abs(g - b) < 60,
+      isFringe: (r, g, b) => g > 85 && b > 85 && Math.min(g, b) - r > 22,
+      decontaminate: (data, idx) => {
+        const r = data[idx];
+        const g = data[idx + 1];
+        const b = data[idx + 2];
+        if (g > r + 24 && b > r + 24 && Math.abs(g - b) < 50) {
+          const cap = Math.min(g, b, r + 18);
+          data[idx + 1] = Math.min(g, cap + 14);
+          data[idx + 2] = Math.min(b, cap + 14);
+        }
+      },
+    };
+  }
+  // Default: chroma green (#00FF00)
+  return {
+    isBg: (r, g, b) => {
+      const maxRB = Math.max(r, b);
+      return g > 105 && g - maxRB > 36 && g > maxRB * 1.24;
+    },
+    isStrictInterior: (r, g, b) => {
+      const maxRB = Math.max(r, b);
+      return g > 155 && g - maxRB > 65 && g > maxRB * 1.45;
+    },
+    isFringe: (r, g, b) => {
+      const maxRB = Math.max(r, b);
+      return g > 85 && g - maxRB > 20;
+    },
+    decontaminate: (data, idx) => {
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+      if (g > r + 12 && g > b + 12) {
+        data[idx + 1] = Math.min(g, Math.max(r, b));
+      }
+    },
+  };
+}
+
+function keyOutChroma(img, keyColor = 'green') {
   const { w, h, data } = img;
   const total = w * h;
   const isBg = new Uint8Array(total);
   const visited = new Uint8Array(total);
+  const pred = makeKeyPredicates(keyColor);
 
-  const isGreenBg = (idx) => {
-    const r = data[idx];
-    const g = data[idx + 1];
-    const b = data[idx + 2];
-    const maxRB = Math.max(r, b);
-    // Pure or JPEG-compressed bright chroma green
-    return g > 105 && g - maxRB > 36 && g > maxRB * 1.24;
-  };
-
-  // 1. Edge flood-fill (handles anti-aliased green fringe cleanly)
   const queue = new Int32Array(total);
   let qHead = 0;
   let qTail = 0;
@@ -73,7 +116,8 @@ function keyOutChromaGreen(img) {
     const pos = y * w + x;
     if (visited[pos]) return;
     visited[pos] = 1;
-    if (isGreenBg(pos * 4)) {
+    const idx = pos * 4;
+    if (pred.isBg(data[idx], data[idx + 1], data[idx + 2])) {
       isBg[pos] = 1;
       queue[qTail++] = pos;
     }
@@ -98,44 +142,28 @@ function keyOutChromaGreen(img) {
     if (y < h - 1) tryPush(x, y + 1);
   }
 
-  // 2. Also remove interior enclosed bright chroma-green pockets (e.g., inside tail loop)
   for (let pos = 0; pos < total; pos += 1) {
     if (isBg[pos]) continue;
     const idx = pos * 4;
-    const r = data[idx];
-    const g = data[idx + 1];
-    const b = data[idx + 2];
-    const maxRB = Math.max(r, b);
-    if (g > 155 && g - maxRB > 65 && g > maxRB * 1.45) {
+    if (pred.isStrictInterior(data[idx], data[idx + 1], data[idx + 2])) {
       isBg[pos] = 1;
     }
   }
 
-  // 3. Dilate removal by 1px into noisy JPEG green halo fringe
   const erodeMask = new Uint8Array(isBg);
   for (let y = 1; y < h - 1; y += 1) {
     for (let x = 1; x < w - 1; x += 1) {
       const pos = y * w + x;
       if (isBg[pos]) continue;
-      if (
-        isBg[pos - 1] ||
-        isBg[pos + 1] ||
-        isBg[pos - w] ||
-        isBg[pos + w]
-      ) {
+      if (isBg[pos - 1] || isBg[pos + 1] || isBg[pos - w] || isBg[pos + w]) {
         const idx = pos * 4;
-        const r = data[idx];
-        const g = data[idx + 1];
-        const b = data[idx + 2];
-        const maxRB = Math.max(r, b);
-        if (g > 85 && g - maxRB > 20) {
+        if (pred.isFringe(data[idx], data[idx + 1], data[idx + 2])) {
           erodeMask[pos] = 1;
         }
       }
     }
   }
 
-  // 4. Write alpha=0 for bg & decontaminate green spill on remaining silhouette edges
   for (let pos = 0; pos < total; pos += 1) {
     const idx = pos * 4;
     if (erodeMask[pos]) {
@@ -144,17 +172,69 @@ function keyOutChromaGreen(img) {
       data[idx + 2] = 0;
       data[idx + 3] = 0;
     } else {
-      const r = data[idx];
-      const g = data[idx + 1];
-      const b = data[idx + 2];
-      // Ember Imp has zero green in its palette (obsidian, fire, yellow, brown)!
-      // Gently clamp any green chroma bleed to max(r, b) so edges are razor-clean.
-      if (g > r + 12 && g > b + 12) {
-        data[idx + 1] = Math.min(g, Math.max(r, b));
-      }
+      pred.decontaminate(data, idx);
       data[idx + 3] = 255;
     }
   }
+}
+
+function cropSubImage(img, x0, x1) {
+  const cw = Math.max(1, x1 - x0);
+  const out = { w: cw, h: img.h, data: new Uint8Array(cw * img.h * 4) };
+  for (let y = 0; y < img.h; y += 1) {
+    for (let x = 0; x < cw; x += 1) {
+      const sIdx = (y * img.w + (x0 + x)) * 4;
+      const dIdx = (y * cw + x) * 4;
+      out.data[dIdx] = img.data[sIdx];
+      out.data[dIdx + 1] = img.data[sIdx + 1];
+      out.data[dIdx + 2] = img.data[sIdx + 2];
+      out.data[dIdx + 3] = img.data[sIdx + 3];
+    }
+  }
+  return out;
+}
+
+/**
+ * Splits a 3-pose horizontal chroma-keyed strip into 3 cleanly separated images
+ * by finding the two emptiest vertical valley columns near 1/3 and 2/3 width.
+ */
+function splitThreePoseStrip(img) {
+  const { w, h, data } = img;
+  const colCounts = new Int32Array(w);
+  for (let x = 0; x < w; x += 1) {
+    let count = 0;
+    for (let y = 0; y < h; y += 1) {
+      if (data[(y * w + x) * 4 + 3] > 128) count += 1;
+    }
+    colCounts[x] = count;
+  }
+
+  const findBestSplit = (minFrac, maxFrac) => {
+    const lo = Math.floor(w * minFrac);
+    const hi = Math.floor(w * maxFrac);
+    let bestX = Math.floor((lo + hi) / 2);
+    let bestScore = Infinity;
+    for (let x = lo; x <= hi; x += 1) {
+      // Smooth 5px window so single stray sparks don't mislead the cut
+      let score = 0;
+      for (let dx = -2; dx <= 2; dx += 1) {
+        score += colCounts[Math.max(0, Math.min(w - 1, x + dx))];
+      }
+      if (score < bestScore) {
+        bestScore = score;
+        bestX = x;
+      }
+    }
+    return bestX;
+  };
+
+  const cut1 = findBestSplit(0.24, 0.44);
+  const cut2 = findBestSplit(0.56, 0.76);
+  return [
+    cropSubImage(img, 0, cut1),
+    cropSubImage(img, cut1, cut2),
+    cropSubImage(img, cut2, w),
+  ];
 }
 
 function getBoundingBox(img) {
@@ -175,17 +255,14 @@ function getBoundingBox(img) {
   return { minX, minY, maxX, maxY, bw: maxX - minX + 1, bh: maxY - minY + 1 };
 }
 
-/**
- * Downscales cropped RGBA sprite cleanly into a crisp FRAME_SIZE x FRAME_SIZE
- * pixel-art cell with hard alpha cutoff, Neo Geo contrast/quantization,
- * foot-baseline alignment, and a 1px dark ink pixel outline.
- */
 function rasterizeToSpriteCell(
   img,
   targetHeightPx,
   offsetX = 0,
   offsetY = 0,
-  maxWidthPx = FRAME_SIZE - 4
+  maxWidthPx = FRAME_SIZE - 4,
+  squashX = 1.0,
+  squashY = 1.0
 ) {
   const box = getBoundingBox(img);
   const out = {
@@ -197,11 +274,10 @@ function rasterizeToSpriteCell(
 
   const maxW = Math.min(FRAME_SIZE - 2, maxWidthPx);
   const maxH = Math.min(FRAME_SIZE - 4, targetHeightPx);
-  const scale = Math.min(maxW / box.bw, maxH / box.bh);
-  const dstW = Math.max(1, Math.round(box.bw * scale));
-  const dstH = Math.max(1, Math.round(box.bh * scale));
+  const baseScale = Math.min(maxW / box.bw, maxH / box.bh);
+  const dstW = Math.max(1, Math.min(FRAME_SIZE - 2, Math.round(box.bw * baseScale * squashX)));
+  const dstH = Math.max(1, Math.min(FRAME_SIZE - 3, Math.round(box.bh * baseScale * squashY)));
 
-  // Center horizontally, anchor feet cleanly near bottom (y = FRAME_SIZE - 3)
   const startX = Math.round((FRAME_SIZE - dstW) / 2) + offsetX;
   const startY = FRAME_SIZE - 3 - dstH + offsetY;
 
@@ -242,15 +318,9 @@ function rasterizeToSpriteCell(
       const oy = startY + dy;
       if (ox < 1 || oy < 1 || ox >= FRAME_SIZE - 1 || oy >= FRAME_SIZE - 1) continue;
 
-      // Crisp 32-bit arcade quantization (step of 16 keeps rich cel shading without mud)
-      let r = sumR / opaqueCount;
-      let g = sumG / opaqueCount;
-      let b = sumB / opaqueCount;
-
-      // Slight Neo Geo saturation & contrast boost
-      r = Math.max(0, Math.min(255, (r - 128) * 1.08 + 128));
-      g = Math.max(0, Math.min(255, (g - 128) * 1.08 + 128));
-      b = Math.max(0, Math.min(255, (b - 128) * 1.08 + 128));
+      let r = Math.max(0, Math.min(255, (sumR / opaqueCount - 128) * 1.08 + 128));
+      let g = Math.max(0, Math.min(255, (sumG / opaqueCount - 128) * 1.08 + 128));
+      let b = Math.max(0, Math.min(255, (sumB / opaqueCount - 128) * 1.08 + 128));
 
       const q = (v) => Math.max(0, Math.min(255, Math.round(v / 16) * 16));
       const oIdx = (oy * FRAME_SIZE + ox) * 4;
@@ -261,7 +331,7 @@ function rasterizeToSpriteCell(
     }
   }
 
-  // Crisp 1px Metal Slug dark ink outline around any silhouette pixel touching alpha=0
+  // Crisp 1px Metal Slug dark ink outline
   const copy = new Uint8Array(out.data);
   const dirs = [
     [-1, 0],
@@ -321,12 +391,7 @@ function drawSmokePuff(cell, cx, cy, r) {
         setPx(cell, cx + dx, cy + dy, [18, 11, 22, 255]);
       } else if (d <= r) {
         const isHi = dx < 0 && dy < 0;
-        setPx(
-          cell,
-          cx + dx,
-          cy + dy,
-          isHi ? [126, 118, 144, 255] : [64, 58, 78, 255]
-        );
+        setPx(cell, cx + dx, cy + dy, isHi ? [126, 118, 144, 255] : [64, 58, 78, 255]);
       }
     }
   }
@@ -370,7 +435,6 @@ function makeWhiteFlashCopy(cell) {
   return out;
 }
 
-// Zero-dependency PNG encoder
 function crc32(buf) {
   let c = 0xffffffff;
   for (let i = 0; i < buf.length; i += 1) {
@@ -432,75 +496,112 @@ function blitCell(sheet, cell, col, row) {
 }
 
 const args = parseArgs(process.argv);
-if (!args.idle || !args.attack || !args.hurt || !args.out) {
-  console.error('Missing required --idle --attack --hurt --out arguments');
+const keyColor = args.key || 'green';
+if (!args.out || (!args.strip && (!args.idle || !args.attack || !args.hurt))) {
+  console.error('Usage: --strip <path> --out <path> [--key green|magenta|cyan]');
   process.exit(1);
 }
 
 const loadKeyed = (p) => {
   const img = loadImageRgba(p);
-  keyOutChromaGreen(img);
+  keyOutChroma(img, keyColor);
   return img;
 };
 
-const idleImg = loadKeyed(args.idle);
-const idle2Img = args.idle2 ? loadKeyed(args.idle2) : idleImg;
-const windupImg = args.windup ? loadKeyed(args.windup) : idle2Img;
-const attackImg = loadKeyed(args.attack);
-const hurtImg = loadKeyed(args.hurt);
+let idleImg;
+let idle2Img;
+let windupImg;
+let attackImg;
+let hurtImg;
 
-// Row 0: IDLE (4 expressive Metal Slug breathing/bouncing frames)
-const idleF0 = rasterizeToSpriteCell(idleImg, 72, 0, 0);
-drawEmberSpark(idleF0, 16, 18, true);
-drawEmberSpark(idleF0, 62, 24, false);
+if (args.strip) {
+  const stripImg = loadKeyed(args.strip);
+  const [pIdle, pAttack, pHurt] = splitThreePoseStrip(stripImg);
+  idleImg = pIdle;
+  idle2Img = pIdle;
+  windupImg = pIdle;
+  attackImg = pAttack;
+  hurtImg = pHurt;
+} else {
+  idleImg = loadKeyed(args.idle);
+  idle2Img = args.idle2 ? loadKeyed(args.idle2) : idleImg;
+  windupImg = args.windup ? loadKeyed(args.windup) : idle2Img;
+  attackImg = loadKeyed(args.attack);
+  hurtImg = loadKeyed(args.hurt);
+}
 
-const idleF1 = rasterizeToSpriteCell(idle2Img, 70, 0, 1);
-drawEmberSpark(idleF1, 19, 13, false);
-drawEmberSpark(idleF1, 60, 19, true);
+const isStrip = Boolean(args.strip);
 
-const idleF2 = rasterizeToSpriteCell(idleImg, 73, 1, -2);
-drawEmberSpark(idleF2, 24, 9, true);
-drawEmberSpark(idleF2, 58, 13, true);
-drawEmberSpark(idleF2, 14, 24, false);
+// Row 0: IDLE (4 bouncy Metal Slug arcade frames)
+const idleF0 = rasterizeToSpriteCell(idleImg, 70, 0, 0, 74, 1.0, 1.0);
+const idleF1 = rasterizeToSpriteCell(
+  idle2Img,
+  70,
+  0,
+  1,
+  76,
+  isStrip ? 1.06 : 1.0,
+  isStrip ? 0.93 : 1.0
+);
+const idleF2 = rasterizeToSpriteCell(
+  idleImg,
+  72,
+  1,
+  -3,
+  74,
+  isStrip ? 0.96 : 1.0,
+  isStrip ? 1.04 : 1.0
+);
+const idleF3 = rasterizeToSpriteCell(
+  idle2Img,
+  70,
+  0,
+  0,
+  74,
+  isStrip ? 1.02 : 1.0,
+  isStrip ? 0.98 : 1.0
+);
+drawEmberSpark(idleF2, 16, 14, true);
+drawEmberSpark(idleF3, 62, 18, false);
 
-const idleF3 = rasterizeToSpriteCell(idle2Img, 71, 0, 0);
-drawEmberSpark(idleF3, 52, 10, true);
-drawEmberSpark(idleF3, 18, 22, false);
+// Row 1: ATTACK (Coiled Wind-Up -> Full Attack Pose -> Smoke Follow-Through -> Recoil)
+const atkF0 = rasterizeToSpriteCell(
+  windupImg,
+  68,
+  -4,
+  1,
+  76,
+  isStrip ? 1.08 : 1.0,
+  isStrip ? 0.9 : 1.0
+);
+drawEmberSpark(atkF0, 52, 34, true);
+drawEmberSpark(atkF0, 58, 42, false);
 
-// Row 1: ATTACK (Wind-Up -> Blazing Claw Slash -> Follow-through -> Recoil)
-const atkF0 = rasterizeToSpriteCell(windupImg, 70, -2, 1, 76);
-drawEmberSpark(atkF0, 50, 36, true);
-drawEmberSpark(atkF0, 56, 42, true);
-drawEmberSpark(atkF0, 22, 18, false);
+const atkF1 = rasterizeToSpriteCell(attackImg, 74, 1, -2, 78, 1.0, 1.0);
+drawEmberSpark(atkF1, 70, 18, true);
+drawEmberSpark(atkF1, 72, 48, true);
 
-const atkF1 = rasterizeToSpriteCell(attackImg, 74, 0, -2, 78);
-drawEmberSpark(atkF1, 72, 16, true);
-drawEmberSpark(atkF1, 74, 48, true);
-
-const atkF2 = rasterizeToSpriteCell(attackImg, 74, 1, 0, 78);
+const atkF2 = rasterizeToSpriteCell(attackImg, 74, 3, 0, 78, 1.02, 0.98);
 drawSmokePuff(atkF2, 68, 28, 4);
 drawSmokePuff(atkF2, 64, 54, 3);
-drawEmberSpark(atkF2, 73, 38, true);
 
-const atkF3 = rasterizeToSpriteCell(idleImg, 72, -1, 0, 74);
+const atkF3 = rasterizeToSpriteCell(idleImg, 70, -1, 0, 74, 1.0, 1.0);
 drawSmokePuff(atkF3, 64, 40, 3);
-drawEmberSpark(atkF3, 58, 28, false);
 
-// Row 2: HURT (Blinding White Flash -> Knockback -> Skid Stagger -> Recover)
-const hurtBase = rasterizeToSpriteCell(hurtImg, 72, -3, -1);
+// Row 2: HURT (1-Frame White Flash -> Knockback -> Skid Dust -> Recovery)
+const hurtBase = rasterizeToSpriteCell(hurtImg, 72, -2, -1, 76, 1.0, 1.0);
 const hurtF0 = makeWhiteFlashCopy(hurtBase);
-drawHitStarburst(hurtF0, 52, 38, 7);
+drawHitStarburst(hurtF0, 52, 36, 7);
 
-const hurtF1 = rasterizeToSpriteCell(hurtImg, 72, -4, 0);
-drawHitStarburst(hurtF1, 56, 36, 5);
-drawSmokePuff(hurtF1, 60, 26, 3);
+const hurtF1 = rasterizeToSpriteCell(hurtImg, 72, -3, 0, 76, 1.0, 1.0);
+drawHitStarburst(hurtF1, 56, 34, 5);
+drawSmokePuff(hurtF1, 60, 24, 3);
 
-const hurtF2 = rasterizeToSpriteCell(hurtImg, 69, -6, 2);
+const hurtF2 = rasterizeToSpriteCell(hurtImg, 69, -5, 2, 76, 1.04, 0.94);
 drawSmokePuff(hurtF2, 22, 70, 4);
 drawSmokePuff(hurtF2, 46, 70, 3);
 
-const hurtF3 = rasterizeToSpriteCell(idle2Img, 71, -1, 0);
-drawEmberSpark(hurtF3, 38, 12, true);
+const hurtF3 = rasterizeToSpriteCell(idle2Img, 70, -1, 0, 74, 1.0, 1.0);
 
 const sheet = {
   w: SHEET_W,
@@ -523,4 +624,4 @@ for (let r = 0; r < ROWS; r += 1) {
 const outPath = path.resolve(args.out);
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, encodePng(SHEET_W, SHEET_H, sheet.data));
-console.log(`Built high-craft Metal Slug sheet: ${outPath} (${SHEET_W}x${SHEET_H}, ${COLS}x${ROWS} of ${FRAME_SIZE}x${FRAME_SIZE})`);
+console.log(`Built Metal Slug sheet (${keyColor} key): ${outPath} (${SHEET_W}x${SHEET_H})`);

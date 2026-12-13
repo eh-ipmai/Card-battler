@@ -22,7 +22,28 @@ Use this file when restarting the Codespace or starting a new AI session so work
 
 ---
 
-## Priority #1 — Finish Tide-Crab-Tier 32-Bit AI Pixel Art for Remaining Cards & New Mages
+## Priority #1 — Finish Red-Cap Plumber (`starter_plumber_kingdom`) High-Craft 80×80 Metal Slug Spritesheets
+
+**Pipeline**: Generate 1 single wide 3-pose chroma-key strip (`LEFT=Idle | CENTER=Attack | RIGHT=Hurt`) per creature via `image-generator`, then assemble with `node scripts/build-metalslug-sheet.mjs --strip <jpg> --key <magenta|cyan|green> --out public/assets/sprites/<id>_metalslug.png` and add `animated_sprite` (`80×80`, `4×3`) to `src/data/cards.json`.
+
+### Already Upgraded to High-Craft 80×80 12-Frame Metal Slug Spritesheets
+- `fire_001` (**Ember Imp** — Pyro Mage / Inferno Vanguard)
+- `mb_001` (**Grumpy Walking Shroom** — Marv, Red-Cap Plumber)
+- `mb_003` (**Helmet Shell-Turtle** — Marv, Red-Cap Plumber)
+
+### Remaining Red-Cap Plumber Creatures (7 left — fits in 1 single 5-hour quota window!)
+Paused on `2026-12-13T04:26Z` due to the 5-hour image-generation quota (`HTTP 429 RESOURCE_EXHAUSTED`, resets in ~4h48m):
+- `mb_002` — **Green-Cap Nervous Bro** (`--key magenta`, Guard manhole-cover shield)
+- `mb_004` — **Tongue-Flick Green Dino** (`--key cyan`, stretchy red tongue attack)
+- `mb_005` — **Chomp-Pipe Flesh-Plant** (`--key cyan`, warp-pipe fireball bite)
+- `mb_006` — **Parasol Monarch Peach-y** (`--key green`, pink battle parasol thrust)
+- `mb_007` — **Chained Barking Iron-Ball** (`--key magenta`, snapping iron cannonball on steel chain)
+- `mb_008` — **Spiky Lava Turtle-King** (`--key cyan`, fire-breathing dragon-turtle boss)
+- `mb_009` — **Rainbow Star Plumber** (`--key green`, golden-orange invincible star-power uppercut)
+
+---
+
+## Priority #2 — Finish Tide-Crab-Tier 32-Bit AI Pixel Art for Remaining Cards & New Mages
 
 **Visual Quality Benchmark**: [`public/assets/cards/water_001.jpg`](public/assets/cards/water_001.jpg) (**Tide Crab**) — ultra-crisp 32-bit dark-fantasy pixel art with luminous runes/rim light, dramatic environment, fine dithering, bold centered silhouette, zero text/borders.
 

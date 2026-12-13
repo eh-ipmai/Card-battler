@@ -2668,6 +2668,13 @@
       },
       "art_asset": "assets/cards/mb_001.png",
       "sprite_sheet": "assets/sprites/mb_001_sheet.png",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/mb_001_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      },
       "motion_profile": "stalk",
       "animation_cue": "pixel_flame_dash",
       "flavor_text": "Waddles straight into danger with zero arms and boundless spite."
@@ -2714,6 +2721,13 @@
       },
       "art_asset": "assets/cards/mb_003.png",
       "sprite_sheet": "assets/sprites/mb_003_sheet.png",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/mb_003_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      },
       "motion_profile": "stalk",
       "animation_cue": "pixel_fireball_burst",
       "flavor_text": "Kick its shell once and watch it ricochet straight into the rival Mage."
