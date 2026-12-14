@@ -2698,6 +2698,13 @@
       },
       "art_asset": "assets/cards/mb_002.png",
       "sprite_sheet": "assets/sprites/mb_002_sheet.png",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/mb_002_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      },
       "motion_profile": "breathe",
       "animation_cue": "pixel_shield_clang",
       "flavor_text": "Trembles nonstop, yet somehow jumps higher than his famous sibling."
@@ -2807,6 +2814,13 @@
       },
       "art_asset": "assets/cards/mb_006.png",
       "sprite_sheet": "assets/sprites/mb_006_sheet.png",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/mb_006_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      },
       "motion_profile": "hover",
       "animation_cue": "pixel_leaf_heal",
       "flavor_text": "Floats gracefully into battle—and miraculously didn't get kidnapped today."
@@ -2861,6 +2875,13 @@
       },
       "art_asset": "assets/cards/mb_008.png",
       "sprite_sheet": "assets/sprites/mb_008_sheet.png",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/mb_008_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      },
       "motion_profile": "heavy",
       "animation_cue": "pixel_crown_spark",
       "flavor_text": "Spikes, lava moat, and an inexplicably large eight-castle real estate portfolio."
@@ -2885,6 +2906,13 @@
       },
       "art_asset": "assets/cards/mb_009.png",
       "sprite_sheet": "assets/sprites/mb_009_sheet.png",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/mb_009_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      },
       "motion_profile": "stalk",
       "animation_cue": "pixel_level_up",
       "flavor_text": "Flashing neon colors while frantic sped-up chiptune music blasts nearby."
