@@ -30,7 +30,9 @@
   --faction-shadow-bg: #241238;
 
   --font-title: 'Press Start 2P', 'Pixelify Sans', monospace;
+  --font-pixel: var(--font-title);
   --font-ui: 'Pixelify Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-num: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
 }
 
 * {
@@ -6888,5 +6890,175 @@ body.crt-mode::after {
   }
   .lobby-live-sprite {
     --sprite-size: 46px;
+  }
+}
+
+/* ==========================================================================
+   HIGH-CLARITY ARCADE NUMERALS PASS (CRISP 0-9 EVERYWHERE — ZERO 5/S CONFUSION)
+   Uses beveled geometric Chakra Petch with tabular-nums on every stat, cost,
+   HP/mana counter, damage popup, combo counter, card rule, and lobby metric.
+   ========================================================================== */
+
+.card-cost-pill,
+.stat-chip,
+.energy-orb,
+.rpg-meter-head,
+.stat-badge,
+.phase-pill,
+.vfx-dmg-popup,
+.vfx-heal-popup,
+.vfx-buff-popup,
+.vfx-combo-hits strong,
+.vfx-combo-dmg,
+.tally-val,
+.deck-count-pill,
+.showcase-stat-pill,
+.curve-count,
+.curve-label,
+.matchup-pill,
+.matchup-pct,
+.option-matchup-pill,
+.inspect-qty,
+.card-effect-text,
+.relic-slot-desc,
+.mage-sub,
+.slot-empty-text,
+.inspect-card-info .card-type-line,
+.log-list {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-cost-pill {
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1;
+  min-width: 28px;
+  height: 28px;
+  letter-spacing: 0;
+  text-shadow:
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000,
+    0 2px 0 #000;
+}
+
+.stat-chip {
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.05;
+  padding: 2px 8px;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  text-shadow:
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000,
+    0 2px 0 #000;
+}
+
+.energy-orb {
+  font-size: 1.14rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow:
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000,
+    0 2px 0 #000;
+}
+
+.rpg-meter-head {
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.stat-badge {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.phase-pill {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.card-effect-text {
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: 0.01em;
+}
+
+.relic-slot-desc {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.vfx-dmg-popup {
+  font-size: 1.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.vfx-dmg-popup.heavy {
+  font-size: 2.3rem;
+}
+
+.vfx-dmg-popup.lethal {
+  font-size: 2.5rem;
+}
+
+.vfx-heal-popup,
+.vfx-buff-popup {
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.vfx-combo-hits strong {
+  font-size: 2.15rem;
+  font-weight: 700;
+}
+
+.vfx-combo-dmg {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.tally-val {
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.deck-count-pill,
+.showcase-stat-pill,
+.curve-count,
+.curve-label,
+.matchup-pill,
+.option-matchup-pill,
+.inspect-qty {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.curve-count {
+  font-size: 0.86rem;
+}
+
+@media (max-width: 720px) {
+  .stat-chip {
+    font-size: 0.94rem;
+    padding: 2px 6px;
+  }
+  .vfx-combo-hits strong {
+    font-size: 1.55rem;
   }
 }
