@@ -20,6 +20,10 @@ Guidance for AI coding assistants collaborating on this repository.
 6. **Human-Readable Data**: Keep card definitions, game configs, and balance data in clean, editable JSON files committed to Git so changes can be reviewed and iterated quickly.
 7. **Auto-Commit, Push & Deploy After Verified Edits**: After each round of edits, run `npm test && npm run build` (if applicable) to verify everything passes, then immediately commit with a clear message and `git push origin main` for automatic deployment.
 8. **Testing & Validation**: Write unit tests for critical game logic (card effects, turn resolution, deck management). Keep tests focused and maintainable.
+9. **Autonomous Creative, Sprite & Animation Execution**: Operate autonomously on multi-step animation, UI polish, and sprite/art upgrade requests without pausing to ask permission between batches or decks:
+   - **Original IP-Safe Redesigns**: If any `image-generator` prompt returns empty (`no image generated in response`) due to third-party IP/character guardrails, immediately rewrite the prompt into a 100% original steampunk/arcade/dark-fantasy design matching the card's role, color theme, and flavor, and regenerate right away without stopping to ask.
+   - **Continuous Batch Progression**: When finishing a deck or milestone (e.g., completing a deck's 80×80 Metal Slug spritesheets), continue directly into the next logical deck or priority in `NEXT_STEPS.md` until the user's goal is complete or a hard blocker occurs (such as exhausted image-gen quota `HTTP 429` or an ambiguous breaking gameplay change).
+   - **No Unnecessary Check-In Questions**: Do not ask "Should I proceed?" or "Which deck next?" when `NEXT_STEPS.md` already defines a clear next priority—make a sensible choice, verify, commit/push, and report what was shipped.
 
 ## Common Commands
 - `npm run dev` — Start Vite dev server (accessible on LAN / Codespaces HTTPS preview)
