@@ -143,6 +143,18 @@ export class ArenaUI {
   private prevUnitStats = new Map<string, { atk: number; hp: number }>();
   private capturedFlight: CapturedCardFlight | null = null;
 
+  // Arcade Hit-Combo & Match Tally trackers (pure presentation)
+  private turnComboHits = 0;
+  private turnComboDamage = 0;
+  private matchMaxCombo = 0;
+  private matchUnitsDefeated = 0;
+  private lastAttackImpact: {
+    targetId: string;
+    dx: number;
+    dy: number;
+    faction: Faction;
+  } | null = null;
+
   // Lookup cache for VFX targeting when units are destroyed mid-resolution.
   private entityMeta = new Map<
     string,
@@ -441,8 +453,10 @@ export class ArenaUI {
   private syncCanvasAuras(): void {
     const state = this.engine.getState();
     const tracked: { el: Element; faction: Faction; hasGuard: boolean }[] = [];
+    const trackedRelics: { el: Element; faction: Faction }[] = [];
     for (const pid of ['p1', 'p2'] as PlayerId[]) {
-      state.players[pid].arena.forEach((creature, slotIndex) => {
+      const player = state.players[pid];
+      player.arena.forEach((creature, slotIndex) => {
         if (!creature) return;
         const slotEl = this.root.querySelector(
           `[data-action="tap-slot"][data-player="${pid}"][data-slot="${slotIndex}"]`
@@ -455,11 +469,30 @@ export class ArenaUI {
           });
         }
       });
+      if (player.relic) {
+        const relicEl = this.root.querySelector(
+          `[data-action="tap-relic-slot"][data-player="${pid}"]`
+        );
+        if (relicEl) {
+          trackedRelics.push({
+            el: relicEl,
+            faction: player.relic.card.faction,
+          });
+        }
+      }
     }
     this.vfx.syncUnitAuras(tracked);
+    this.vfx.syncRelicAuras(trackedRelics);
     const arenaEl = this.root.querySelector('.arena-center');
+    const battleLineEl = this.root.querySelector('.battle-line');
     const craters = Array.from(this.root.querySelectorAll('.is-scorched-slot'));
-    this.vfx.syncArenaStage(arenaEl, craters);
+    const bottomId: PlayerId =
+      this.mode === 'vs_ai' ? 'p1' : state.active_player;
+    const topId = getOpponentId(bottomId);
+    this.vfx.syncArenaStage(arenaEl, craters, battleLineEl, {
+      topLowHp: state.players[topId].hp <= 8 && state.winner === null,
+      bottomLowHp: state.players[bottomId].hp <= 8 && state.winner === null,
+    });
   }
 
   private syncEntityMeta(): void {
@@ -641,11 +674,7 @@ export class ArenaUI {
               if (card.mana_cost > 0) {
                 this.vfx.spawnManaBurst(orbEl, relicEl);
               }
-              this.vfx.spawnSummonBurst(
-                relicEl,
-                card.faction,
-                card.animation_cue
-              );
+              this.vfx.spawnRelicEquipBurst(relicEl, card.name, card.faction);
             });
           } else {
             this.audio.playSpell();
@@ -688,6 +717,21 @@ export class ArenaUI {
           const cue = meta?.cue;
           this.audio.playAttack(isRanged);
 
+          const attackerPreEl = this.findElementByEntityId(attacker_id);
+          const targetPreEl = this.findElementByEntityId(target_id);
+          if (attackerPreEl && targetPreEl) {
+            const ar = attackerPreEl.getBoundingClientRect();
+            const tr = targetPreEl.getBoundingClientRect();
+            this.lastAttackImpact = {
+              targetId: target_id,
+              dx: tr.left + tr.width / 2 - (ar.left + ar.width / 2),
+              dy: tr.top + tr.height / 2 - (ar.top + ar.height / 2),
+              faction,
+            };
+          } else {
+            this.lastAttackImpact = null;
+          }
+
           this.pendingVfx.push(() => {
             const attackerEl = this.findElementByEntityId(attacker_id);
             const targetEl = this.findElementByEntityId(target_id);
@@ -712,9 +756,47 @@ export class ArenaUI {
           const isMage = target_id === 'mage_p1' || target_id === 'mage_p2';
           this.audio.playDamage(is_lethal);
 
+          const activePlayer = this.engine.getState().active_player;
+          const activeFaction = this.playerFactions[activePlayer];
+          const impactMatch =
+            this.lastAttackImpact && this.lastAttackImpact.targetId === target_id
+              ? this.lastAttackImpact
+              : null;
+          if (impactMatch) {
+            this.lastAttackImpact = null;
+          }
+
+          if (amount > 0) {
+            this.turnComboHits += 1;
+            this.turnComboDamage += amount;
+            if (this.turnComboHits > this.matchMaxCombo) {
+              this.matchMaxCombo = this.turnComboHits;
+            }
+          }
+          const comboHitsSnapshot = this.turnComboHits;
+          const comboDmgSnapshot = this.turnComboDamage;
+          const hitFaction = impactMatch?.faction ?? activeFaction;
+          const knockbackVec = impactMatch
+            ? { dx: impactMatch.dx, dy: impactMatch.dy }
+            : undefined;
+
           this.pendingVfx.push(() => {
             const targetEl = this.findElementByEntityId(target_id);
-            this.vfx.spawnDamagePopup(targetEl, amount, is_lethal, isMage);
+            this.vfx.spawnDamagePopup(
+              targetEl,
+              amount,
+              is_lethal,
+              isMage,
+              knockbackVec,
+              hitFaction
+            );
+            if (comboHitsSnapshot >= 2) {
+              this.vfx.triggerHitCombo(
+                comboHitsSnapshot,
+                comboDmgSnapshot,
+                hitFaction
+              );
+            }
             if (is_lethal && isMage) {
               this.vfx.startVictoryCelebration(targetEl);
             }
@@ -734,6 +816,7 @@ export class ArenaUI {
             `${entity_id}${slot_index !== null ? ` @ slot ${slot_index + 1}` : ''}`
           );
           const meta = this.entityMeta.get(entity_id);
+          this.matchUnitsDefeated += 1;
           if (meta && slot_index !== null) {
             this.scorchedSlots.add(`${meta.owner}:${slot_index}`);
           }
@@ -762,10 +845,14 @@ export class ArenaUI {
         'ON_TURN_CHANGE',
         ({ active_player, turn_number }) => {
           record('ON_TURN_CHANGE', `Turn ${turn_number} -> ${active_player}`);
+          this.turnComboHits = 0;
+          this.turnComboDamage = 0;
+          this.lastAttackImpact = null;
           const mageName = this.engine.getPlayer(active_player).mage_name;
           this.audio.playTurnChange();
 
           this.pendingVfx.push(() => {
+            this.vfx.clearHitCombo();
             this.vfx.spawnTurnBanner(mageName, turn_number);
             const orbEl = this.root.querySelector(
               `[data-mana-orb="${active_player}"]`
@@ -1587,6 +1674,7 @@ export class ArenaUI {
                           aria-label="${escapeHtml(card.name)}, cost ${card.mana_cost}"
                         >
                           <div class="hand-card-glint" aria-hidden="true"></div>
+                          ${selected ? `<span class="arcade-lock-brackets" aria-hidden="true"></span>` : ''}
                           <div>
                             <div class="unit-header">
                               <span class="unit-name">${escapeHtml(card.name)}</span>
@@ -1919,6 +2007,11 @@ export class ArenaUI {
         ${hasRanged ? `<span class="kw-micro-ranged" aria-hidden="true"></span>` : ''}
 
         ${
+          isSelected
+            ? `<span class="arcade-lock-brackets attacker-lock" aria-hidden="true"></span>`
+            : ''
+        }
+        ${
           isEligibleAttacker
             ? `<span class="attacker-ready-arrow" aria-hidden="true">▼ ⚔</span>`
             : ''
@@ -2084,11 +2177,49 @@ export class ArenaUI {
 
     if (state.winner !== null) {
       const winnerMage = state.players[state.winner];
+      const winnerFaction = this.playerFactions[state.winner];
+      const crunchOn = isPixelCrunchEnabled();
+      const rawPortrait = assetUrl(winnerMage.avatar_asset);
+      const portraitSrc = crunchOn
+        ? getCachedCrunchUrl(rawPortrait, 64, 6) ?? rawPortrait
+        : rawPortrait;
       return `
-        <div class="overlay-backdrop" role="dialog" aria-modal="true">
-          <div class="px-panel overlay-card victory-modal">
-            <div class="overlay-title">★ MISSION COMPLETE! ★</div>
-            <p><strong>${escapeHtml(winnerMage.mage_name)}</strong> triumphs in the Colosseum on Turn ${state.turn_number}!</p>
+        <div class="overlay-backdrop victory-backdrop" role="dialog" aria-modal="true">
+          <div class="px-panel overlay-card victory-modal faction-${winnerFaction}">
+            <div class="victory-ribbon">★ COLOSSEUM CHAMPION ★</div>
+            <div class="overlay-title victory-slam-title">MISSION COMPLETE!</div>
+            <div class="victory-champion-stage">
+              <div class="victory-sunburst" aria-hidden="true"></div>
+              <div class="victory-portrait-frame">
+                <img
+                  class="victory-portrait-img ${crunchOn ? 'is-pixel-crunched' : ''}"
+                  data-crunch-src="${escapeHtml(rawPortrait)}"
+                  src="${escapeHtml(portraitSrc)}"
+                  alt="${escapeHtml(winnerMage.mage_name)}"
+                />
+              </div>
+            </div>
+            <p class="victory-headline">
+              <strong>${escapeHtml(winnerMage.mage_name)}</strong> conquers the Colosseum!
+            </p>
+            <div class="victory-tally-grid">
+              <div class="victory-tally-stamp" style="--stamp-delay: 120ms;">
+                <span class="tally-label">TURNS</span>
+                <strong class="tally-val">${state.turn_number}</strong>
+              </div>
+              <div class="victory-tally-stamp" style="--stamp-delay: 240ms;">
+                <span class="tally-label">FINAL HP</span>
+                <strong class="tally-val">${winnerMage.hp}/${winnerMage.max_hp}</strong>
+              </div>
+              <div class="victory-tally-stamp" style="--stamp-delay: 360ms;">
+                <span class="tally-label">UNITS KO'D</span>
+                <strong class="tally-val">${this.matchUnitsDefeated}</strong>
+              </div>
+              <div class="victory-tally-stamp" style="--stamp-delay: 480ms;">
+                <span class="tally-label">MAX COMBO</span>
+                <strong class="tally-val">${Math.max(1, this.matchMaxCombo)} HIT</strong>
+              </div>
+            </div>
             <div class="overlay-btn-row">
               <button class="px-btn px-btn-primary" data-action="restart">⚔ Rematch</button>
               <button class="px-btn px-btn-end" data-action="open-setup">🃏 Change Decks</button>

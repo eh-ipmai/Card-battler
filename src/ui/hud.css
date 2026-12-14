@@ -6294,3 +6294,599 @@ body.crt-mode::after {
     transform: translateY(-9px) rotate(2deg) scale(1.16);
   }
 }
+
+/* ==========================================================================
+   ARCADE HIT-COMBO COUNTER & RANK ANNOUNCER
+   ========================================================================== */
+
+.vfx-combo-counter {
+  position: fixed;
+  left: clamp(12px, 2.5vw, 32px);
+  top: 44%;
+  transform: translateY(-50%) skewX(-8deg);
+  z-index: 84;
+  pointer-events: none;
+  padding: 8px 14px 7px;
+  background: #140f1e;
+  border: 3px solid var(--combo-accent, #ffd43b);
+  box-shadow:
+    0 0 0 3px var(--arcade-black),
+    6px 6px 0 rgba(0, 0, 0, 0.92);
+  font-family: var(--font-pixel);
+  text-align: center;
+  min-width: 126px;
+}
+
+.vfx-combo-counter.is-slamming {
+  animation: comboSlam 0.34s steps(4, end) both;
+}
+
+.vfx-combo-hits {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  line-height: 1;
+}
+
+.vfx-combo-hits strong {
+  font-size: 26px;
+  color: #fff36b;
+  text-shadow:
+    2px 2px 0 #000,
+    -2px -2px 0 #000,
+    2px -2px 0 #000,
+    -2px 2px 0 #000,
+    0 4px 0 #c92218;
+}
+
+.vfx-combo-hits span {
+  font-size: 10px;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.vfx-combo-rank {
+  margin-top: 5px;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: #ffd43b;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.vfx-combo-dmg {
+  margin-top: 4px;
+  font-size: 7px;
+  color: #7ce8ff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.vfx-combo-counter.tier-great {
+  border-color: #ff8c1a;
+  background: #23111c;
+}
+
+.vfx-combo-counter.tier-super {
+  border-color: #ff4757;
+  background: #2e0e1d;
+}
+
+.vfx-combo-counter.tier-super .vfx-combo-rank {
+  color: #ff7b1c;
+}
+
+.vfx-combo-counter.tier-ultra {
+  border-color: #ff4df2;
+  background: #240c36;
+  animation:
+    comboSlam 0.34s steps(4, end) both,
+    comboUltraFlash 0.36s steps(2, end) infinite;
+}
+
+.vfx-combo-counter.tier-ultra .vfx-combo-rank {
+  color: #fff36b;
+}
+
+@keyframes comboSlam {
+  0% {
+    opacity: 0;
+    transform: translate(-36px, -50%) skewX(-14deg) scale(1.45);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(6px, -50%) skewX(-6deg) scale(0.92);
+  }
+  75% {
+    transform: translate(-2px, -50%) skewX(-10deg) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, -50%) skewX(-8deg) scale(1);
+  }
+}
+
+@keyframes comboUltraFlash {
+  0%,
+  49% {
+    border-color: #ff4df2;
+  }
+  50%,
+  100% {
+    border-color: #fff36b;
+  }
+}
+
+/* ==========================================================================
+   DIRECTIONAL KNOCKBACK RECOIL & ARCADE IMPACT ONOMATOPOEIA
+   ========================================================================== */
+
+.vfx-knockback {
+  animation: msKnockbackRecoil 0.26s steps(4, end) both !important;
+}
+
+@keyframes msKnockbackRecoil {
+  0% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(var(--kb-x, 10px), var(--kb-y, -8px)) scale(0.92, 1.08);
+  }
+  65% {
+    transform: translate(calc(var(--kb-x, 10px) * -0.35), calc(var(--kb-y, -8px) * -0.35)) scale(1.04, 0.96);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+.vfx-impact-word {
+  position: fixed;
+  transform: translate(-50%, -50%) rotate(var(--impact-word-tilt, -7deg));
+  z-index: 86;
+  pointer-events: none;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--impact-word-color, #ffd43b);
+  text-shadow:
+    2px 2px 0 #000,
+    -2px -2px 0 #000,
+    2px -2px 0 #000,
+    -2px 2px 0 #000,
+    0 4px 0 #000;
+  animation: impactWordBurst 0.68s steps(5, end) forwards;
+}
+
+@keyframes impactWordBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) rotate(var(--impact-word-tilt, -7deg)) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -65%) rotate(var(--impact-word-tilt, -7deg)) scale(1.32);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -82%) rotate(var(--impact-word-tilt, -7deg)) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -115%) rotate(var(--impact-word-tilt, -7deg)) scale(0.9);
+  }
+}
+
+.vfx-callout-pill.relic-equip {
+  background: #241908;
+  color: #fff36b;
+  border: 3px solid #ffd43b;
+  box-shadow:
+    0 0 0 2px var(--arcade-black),
+    4px 4px 0 #000;
+}
+
+/* ==========================================================================
+   4-CORNER BLINKING NEO GEO LOCK-ON BRACKETS (HAND & ATTACKERS)
+   ========================================================================== */
+
+.arcade-lock-brackets {
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  z-index: 12;
+  animation: arcadeBracketSnap 0.48s steps(2, end) infinite;
+}
+
+.arcade-lock-brackets::before,
+.arcade-lock-brackets::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#ffd43b, #ffd43b) top left / 14px 4px no-repeat,
+    linear-gradient(#ffd43b, #ffd43b) top left / 4px 14px no-repeat,
+    linear-gradient(#ffd43b, #ffd43b) top right / 14px 4px no-repeat,
+    linear-gradient(#ffd43b, #ffd43b) top right / 4px 14px no-repeat,
+    linear-gradient(#ffd43b, #ffd43b) bottom left / 14px 4px no-repeat,
+    linear-gradient(#ffd43b, #ffd43b) bottom left / 4px 14px no-repeat,
+    linear-gradient(#ffd43b, #ffd43b) bottom right / 14px 4px no-repeat,
+    linear-gradient(#ffd43b, #ffd43b) bottom right / 4px 14px no-repeat;
+  filter: drop-shadow(2px 2px 0 #000);
+}
+
+.arcade-lock-brackets.attacker-lock::before,
+.arcade-lock-brackets.attacker-lock::after {
+  background:
+    linear-gradient(#ff4757, #ff4757) top left / 16px 4px no-repeat,
+    linear-gradient(#ff4757, #ff4757) top left / 4px 16px no-repeat,
+    linear-gradient(#ff4757, #ff4757) top right / 16px 4px no-repeat,
+    linear-gradient(#ff4757, #ff4757) top right / 4px 16px no-repeat,
+    linear-gradient(#ff4757, #ff4757) bottom left / 16px 4px no-repeat,
+    linear-gradient(#ff4757, #ff4757) bottom left / 4px 16px no-repeat,
+    linear-gradient(#ff4757, #ff4757) bottom right / 16px 4px no-repeat,
+    linear-gradient(#ff4757, #ff4757) bottom right / 4px 16px no-repeat;
+}
+
+@keyframes arcadeBracketSnap {
+  0%,
+  49% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50%,
+  100% {
+    transform: scale(1.03);
+    opacity: 0.78;
+  }
+}
+
+/* ==========================================================================
+   MISSION COMPLETE VICTORY STAGE & BATTLE TALLY STAMPS
+   ========================================================================== */
+
+.victory-backdrop {
+  background: rgba(8, 8, 18, 0.72);
+}
+
+.victory-modal {
+  position: relative;
+  overflow: hidden;
+  max-width: 470px;
+  width: min(94vw, 470px);
+  border: 4px solid #ffd43b;
+  box-shadow:
+    0 0 0 4px var(--arcade-black),
+    10px 10px 0 rgba(0, 0, 0, 0.92);
+}
+
+.victory-ribbon {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 4px 12px;
+  background: #c92218;
+  border: 2px solid #ffd43b;
+  box-shadow: 0 0 0 2px var(--arcade-black);
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: #fff36b;
+}
+
+.victory-slam-title {
+  animation: victoryTitleSlam 0.45s steps(4, end) both;
+}
+
+@keyframes victoryTitleSlam {
+  0% {
+    opacity: 0;
+    transform: scale(1.65) translateY(-14px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.94) translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.victory-champion-stage {
+  position: relative;
+  width: 136px;
+  height: 136px;
+  margin: 12px auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.victory-sunburst {
+  position: absolute;
+  inset: -12px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 212, 59, 0.45) 0deg 15deg,
+    transparent 15deg 30deg
+  );
+  border-radius: 50%;
+  animation: victorySunSpin 6s steps(16, end) infinite;
+}
+
+@keyframes victorySunSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.victory-portrait-frame {
+  position: relative;
+  z-index: 2;
+  width: 108px;
+  height: 108px;
+  border: 4px solid #ffd43b;
+  box-shadow:
+    0 0 0 3px var(--arcade-black),
+    6px 6px 0 rgba(0, 0, 0, 0.9);
+  background: #141224;
+  overflow: hidden;
+  animation: championBounce 0.72s steps(4, end) infinite;
+}
+
+.victory-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@keyframes championBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.victory-headline {
+  margin: 6px 0 12px;
+  font-size: 13px;
+}
+
+.victory-tally-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.victory-tally-stamp {
+  padding: 7px 8px;
+  background: #121526;
+  border: 2px solid #536080;
+  box-shadow:
+    0 0 0 2px var(--arcade-black),
+    3px 3px 0 rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  opacity: 0;
+  animation: tallyStampSlam 0.34s steps(3, end) var(--stamp-delay, 0ms) forwards;
+}
+
+.tally-label {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #9bb0d4;
+  letter-spacing: 0.08em;
+}
+
+.tally-val {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: #fff36b;
+  text-shadow: 2px 2px 0 #000;
+}
+
+@keyframes tallyStampSlam {
+  0% {
+    opacity: 0;
+    transform: scale(1.45) rotate(-4deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.95) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* ==========================================================================
+   CHARACTER SELECT LOBBY ANIMATIONS (PORTRAIT STANCE, LOCK-IN & LIVE SPRITES)
+   ========================================================================== */
+
+.lobby-portrait-stage {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.lobby-portrait-live {
+  animation: lobbyPortraitStance 1.35s steps(4, end) infinite;
+}
+
+@keyframes lobbyPortraitStance {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.03);
+  }
+}
+
+.lobby-portrait-slash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 243, 107, 0.85) 48%,
+    rgba(255, 255, 255, 0.95) 52%,
+    transparent 70%
+  );
+}
+
+.mage-showcase.is-just-locked {
+  animation: lobbyLockFlash 0.38s steps(4, end) both;
+}
+
+.mage-showcase.is-just-locked .lobby-portrait-slash {
+  animation: lobbySlashSweep 0.38s steps(4, end) both;
+}
+
+@keyframes lobbyLockFlash {
+  0% {
+    transform: scale(0.96);
+    filter: brightness(1.45);
+  }
+  55% {
+    transform: scale(1.02);
+    filter: brightness(1.15);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes lobbySlashSweep {
+  0% {
+    opacity: 1;
+    transform: translateX(-110%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(115%);
+  }
+}
+
+.lobby-sprite-squad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.lobby-sprite-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px 5px;
+  background: rgba(12, 16, 30, 0.88);
+  border: 2px solid #536080;
+  box-shadow:
+    0 0 0 2px var(--arcade-black),
+    3px 3px 0 rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+  color: #f4f7ff;
+  transition: transform 80ms steps(2, end), border-color 80ms steps(2, end);
+}
+
+.lobby-sprite-btn:hover,
+.lobby-sprite-btn:focus-visible {
+  border-color: #ffd43b;
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.lobby-sprite-btn.is-attack-poked {
+  border-color: #ff5a1f;
+  background: rgba(48, 16, 20, 0.95);
+  animation: lobbySpritePoke 0.44s steps(4, end) both;
+}
+
+@keyframes lobbySpritePoke {
+  0% {
+    transform: translateX(0) scale(1);
+  }
+  35% {
+    transform: translateX(6px) scale(1.08);
+  }
+  100% {
+    transform: translateX(0) scale(1);
+  }
+}
+
+.lobby-live-sprite {
+  --sprite-size: 56px;
+}
+
+.lobby-sprite-name {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #ffd43b;
+  text-shadow: 1px 1px 0 #000;
+  max-width: 66px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.setup-launch-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.setup-launch-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34%;
+  left: -45%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.48) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: launchShineSweep 2.6s steps(8, end) infinite;
+}
+
+@keyframes launchShineSweep {
+  0%,
+  60% {
+    left: -45%;
+  }
+  100% {
+    left: 125%;
+  }
+}
+
+@media (max-width: 720px) {
+  .vfx-combo-counter {
+    left: 8px;
+    top: 32%;
+    min-width: 96px;
+    padding: 5px 8px;
+  }
+  .vfx-combo-hits strong {
+    font-size: 18px;
+  }
+  .lobby-live-sprite {
+    --sprite-size: 46px;
+  }
+}

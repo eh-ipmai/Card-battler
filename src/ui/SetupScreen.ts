@@ -149,6 +149,8 @@ export class SetupScreen {
   private p2CustomName = false;
   private openDropdown: 'p1' | 'p2' | null = null;
   private inspectingDeckId: string | null = null;
+  private justLockedSide: 'p1' | 'p2' | null = null;
+  private activeTimers = new Set<number>();
   private spriteLab: SpriteLabModal | null = null;
   private onStartMatch: (config: MatchSetupConfig) => void;
 
@@ -202,6 +204,10 @@ export class SetupScreen {
   }
 
   destroy(): void {
+    for (const id of this.activeTimers) {
+      window.clearTimeout(id);
+    }
+    this.activeTimers.clear();
     if (this.spriteLab) {
       this.spriteLab.destroy();
       this.spriteLab = null;
@@ -396,7 +402,9 @@ export class SetupScreen {
             this.config.p1Name = this.getDeckById(deckId).mage_name;
           }
           this.openDropdown = null;
+          this.justLockedSide = 'p1';
           this.render();
+          this.justLockedSide = null;
         }
         return;
       }
@@ -414,7 +422,31 @@ export class SetupScreen {
               this.config.mode === 'vs_ai' ? `AI · ${base}` : base;
           }
           this.openDropdown = null;
+          this.justLockedSide = 'p2';
           this.render();
+          this.justLockedSide = null;
+        }
+        return;
+      }
+
+      case 'poke-lobby-sprite': {
+        const sprite = btn.querySelector<HTMLElement>('.lobby-live-sprite');
+        if (sprite) {
+          sprite.dataset.spriteState = 'attack';
+          sprite.style.animation = 'none';
+          void sprite.offsetWidth;
+          sprite.style.animation = '';
+          btn.classList.remove('is-attack-poked');
+          void btn.offsetWidth;
+          btn.classList.add('is-attack-poked');
+          const id = window.setTimeout(() => {
+            this.activeTimers.delete(id);
+            if (sprite.isConnected) {
+              sprite.dataset.spriteState = 'idle';
+            }
+            btn.classList.remove('is-attack-poked');
+          }, 480);
+          this.activeTimers.add(id);
         }
         return;
       }
@@ -679,14 +711,56 @@ export class SetupScreen {
     `;
   }
 
+  private renderAnimatedSquadStrip(deck: StarterDeckDefinition): string {
+    const seen = new Set<string>();
+    const animated: CardDefinition[] = [];
+    for (const id of deck.card_ids) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const card = this.catalog.get(id);
+      if (card?.animated_sprite) {
+        animated.push(card);
+      }
+    }
+    if (animated.length === 0) return '';
+    return `
+      <div class="showcase-subhead">★ Live Metal Slug Sprites (Tap to Attack!)</div>
+      <div class="lobby-sprite-squad">
+        ${animated
+          .map(
+            (card) => `
+              <button
+                type="button"
+                class="lobby-sprite-btn"
+                data-setup-action="poke-lobby-sprite"
+                title="Tap to preview ${escapeHtml(card.name)} attack!"
+              >
+                <div
+                  class="unit-pixel-sprite lobby-live-sprite"
+                  data-sprite-state="idle"
+                  style="background-image: url('${escapeHtml(assetUrl(card.animated_sprite!.sheet_asset))}');"
+                  role="img"
+                  aria-label="${escapeHtml(card.name)}"
+                ></div>
+                <span class="lobby-sprite-name">${escapeHtml(card.name.split(' ').slice(-1)[0])}</span>
+              </button>
+            `
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
   private renderSelectedMageShowcase(
+    who: 'p1' | 'p2',
     selectedDeckId: string,
     opponentDeckId: string | null,
     allowRandom: boolean
   ): string {
+    const lockClass = this.justLockedSide === who ? 'is-just-locked' : '';
     if (allowRandom && selectedDeckId === 'random') {
       return `
-        <div class="mage-showcase deck-option-card random-deck-card is-selected">
+        <div class="mage-showcase deck-option-card random-deck-card is-selected ${lockClass}">
           <div class="mage-showcase-banner">
             <div class="random-emblem" aria-hidden="true">🎲</div>
             <div class="deck-option-meta">
@@ -709,19 +783,22 @@ export class SetupScreen {
     const stats = this.getDeckBreakdown(deck);
 
     return `
-      <div class="mage-showcase deck-option-card deck-color-${deck.faction} is-selected">
+      <div class="mage-showcase deck-option-card deck-color-${deck.faction} is-selected ${lockClass}">
         <div class="mage-showcase-banner">
-          <img
-            class="mage-showcase-portrait ${isPixelCrunchEnabled() ? 'is-pixel-crunched' : ''}"
-            data-crunch-src="${escapeHtml(assetUrl(deck.avatar_asset))}"
-            src="${escapeHtml(
-              isPixelCrunchEnabled()
-                ? getCachedCrunchUrl(assetUrl(deck.avatar_asset), 64, 6) ??
-                    assetUrl(deck.avatar_asset)
-                : assetUrl(deck.avatar_asset)
-            )}"
-            alt="${escapeHtml(deck.mage_name)}"
-          />
+          <div class="lobby-portrait-stage">
+            <img
+              class="mage-showcase-portrait lobby-portrait-live ${isPixelCrunchEnabled() ? 'is-pixel-crunched' : ''}"
+              data-crunch-src="${escapeHtml(assetUrl(deck.avatar_asset))}"
+              src="${escapeHtml(
+                isPixelCrunchEnabled()
+                  ? getCachedCrunchUrl(assetUrl(deck.avatar_asset), 64, 6) ??
+                      assetUrl(deck.avatar_asset)
+                  : assetUrl(deck.avatar_asset)
+              )}"
+              alt="${escapeHtml(deck.mage_name)}"
+            />
+            <span class="lobby-portrait-slash" aria-hidden="true"></span>
+          </div>
           <div class="deck-option-meta">
             <div class="deck-option-badges">
               <span class="deck-color-pill color-${deck.faction}">${FACTION_FULL_LABEL[deck.faction]}</span>
@@ -734,6 +811,8 @@ export class SetupScreen {
         </div>
 
         ${deck.tagline ? `<p class="deck-option-tagline">${escapeHtml(deck.tagline)}</p>` : ''}
+
+        ${this.renderAnimatedSquadStrip(deck)}
 
         <div class="mage-showcase-stats">
           <span class="showcase-stat-pill">⚔ ${stats.creatures} Units</span>
@@ -949,7 +1028,7 @@ export class SetupScreen {
               </label>
             </div>
             ${this.renderMagePulldown('p1', this.config.p1DeckId, this.config.p2DeckId, false)}
-            ${this.renderSelectedMageShowcase(this.config.p1DeckId, this.config.p2DeckId, false)}
+            ${this.renderSelectedMageShowcase('p1', this.config.p1DeckId, this.config.p2DeckId, false)}
           </section>
 
           <section class="px-panel setup-column ${this.openDropdown === 'p2' ? 'has-open-pulldown' : ''}">
@@ -967,7 +1046,7 @@ export class SetupScreen {
               </label>
             </div>
             ${this.renderMagePulldown('p2', this.config.p2DeckId, this.config.p1DeckId, true)}
-            ${this.renderSelectedMageShowcase(this.config.p2DeckId, this.config.p1DeckId, true)}
+            ${this.renderSelectedMageShowcase('p2', this.config.p2DeckId, this.config.p1DeckId, true)}
           </section>
         </div>
 

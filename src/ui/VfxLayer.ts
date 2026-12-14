@@ -192,6 +192,16 @@ export interface TrackedUnitAura {
   hasGuard: boolean;
 }
 
+export interface TrackedRelicAura {
+  el: Element;
+  faction: Faction;
+}
+
+export interface ArenaDangerState {
+  topLowHp: boolean;
+  bottomLowHp: boolean;
+}
+
 /**
  * Low-res stepped pixel-art HTML5 Canvas + DOM overlay VFX engine
  * inspired by Metal Slug / SNK Neo Geo arcade action.
@@ -215,8 +225,18 @@ export class VfxLayer {
   private runes: SpinningRune[] = [];
   private waves: WaveSweep[] = [];
   private trackedUnits: TrackedUnitAura[] = [];
+  private trackedRelics: TrackedRelicAura[] = [];
   private trackedArenaEl: Element | null = null;
+  private trackedBattleLineEl: Element | null = null;
   private trackedCraters: Element[] = [];
+  private arenaDanger: ArenaDangerState = {
+    topLowHp: false,
+    bottomLowHp: false,
+  };
+  private comboEl: HTMLDivElement | null = null;
+  private comboHideTimer: number | null = null;
+  private confettiAccumulator = 0;
+  private clashLineAccumulator = 0;
 
   private targeting: TargetingState = {
     fromX: 0,
@@ -269,9 +289,20 @@ export class VfxLayer {
     this.trackedUnits = units;
   }
 
-  syncArenaStage(arenaEl: Element | null, craterEls: Element[]): void {
+  syncRelicAuras(relics: TrackedRelicAura[]): void {
+    this.trackedRelics = relics;
+  }
+
+  syncArenaStage(
+    arenaEl: Element | null,
+    craterEls: Element[],
+    battleLineEl: Element | null = null,
+    danger: ArenaDangerState = { topLowHp: false, bottomLowHp: false }
+  ): void {
     this.trackedArenaEl = arenaEl;
     this.trackedCraters = craterEls;
+    this.trackedBattleLineEl = battleLineEl;
+    this.arenaDanger = danger;
   }
 
   setAmbientMagic(
@@ -384,8 +415,12 @@ export class VfxLayer {
     this.runes = [];
     this.waves = [];
     this.trackedUnits = [];
+    this.trackedRelics = [];
     this.trackedArenaEl = null;
+    this.trackedBattleLineEl = null;
     this.trackedCraters = [];
+    this.arenaDanger = { topLowHp: false, bottomLowHp: false };
+    this.clearHitCombo();
     this.victoryFireworksActive = false;
     this.targeting.active = false;
     this.stage.remove();
@@ -1500,6 +1535,312 @@ export class VfxLayer {
     }
   }
 
+  private renderArenaBattleLine(ctx: CanvasRenderingContext2D): void {
+    if (!this.trackedBattleLineEl || !this.trackedBattleLineEl.isConnected) return;
+    const rect = this.trackedBattleLineEl.getBoundingClientRect();
+    if (rect.width < 120 || rect.height < 12) return;
+
+    const p = PIXEL_SCALE;
+    const yTop = this.px(rect.top - p);
+    const yBot = this.px(rect.bottom);
+    const left = this.px(rect.left + 8);
+    const right = this.px(rect.right - 8);
+    const width = Math.max(p * 4, right - left);
+
+    const pPal = FACTION_PALETTE[this.playerMagicFaction];
+    const rPal = FACTION_PALETTE[this.rivalMagicFaction];
+    const tick = Math.floor(
+      this.elapsedClock * (this.combatMagicIntensity ? 16 : 8)
+    );
+
+    if (this.combatMagicIntensity) {
+      // Racing twin electric energy bolts along top & bottom edges of the battle seam!
+      const boltLen = p * 12;
+      for (let i = 0; i < 3; i += 1) {
+        const fracTop = ((tick * 0.075 + i / 3) % 1);
+        const bxTop = this.px(left + fracTop * (width - boltLen));
+        ctx.fillStyle = '#120e16';
+        ctx.fillRect(bxTop - p, yTop - p, boltLen + p * 2, p * 3);
+        ctx.fillStyle = rPal.primary;
+        ctx.fillRect(bxTop, yTop, boltLen, p);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bxTop + boltLen - p * 4, yTop, p * 4, p);
+
+        const fracBot = 1 - ((tick * 0.075 + i / 3 + 0.16) % 1);
+        const bxBot = this.px(left + fracBot * (width - boltLen));
+        ctx.fillStyle = '#120e16';
+        ctx.fillRect(bxBot - p, yBot - p, boltLen + p * 2, p * 3);
+        ctx.fillStyle = pPal.primary;
+        ctx.fillRect(bxBot, yBot, boltLen, p);
+        ctx.fillStyle = '#fff36b';
+        ctx.fillRect(bxBot, yBot, p * 4, p);
+      }
+
+      // Flashing crimson-gold side chevrons framing the combat seam
+      const blink = tick % 2 === 0;
+      ctx.fillStyle = '#120e16';
+      ctx.fillRect(left - p * 3, yTop + p * 2, p * 3, Math.max(p * 3, yBot - yTop - p * 4));
+      ctx.fillRect(right, yTop + p * 2, p * 3, Math.max(p * 3, yBot - yTop - p * 4));
+      ctx.fillStyle = blink ? '#ff4757' : '#ffd43b';
+      ctx.fillRect(left - p * 2, yTop + p * 3, p, Math.max(p, yBot - yTop - p * 6));
+      ctx.fillRect(right + p, yTop + p * 3, p, Math.max(p, yBot - yTop - p * 6));
+    } else {
+      // Subtle stepped marching faction pips along the seam during MAIN phase
+      const step = p * 10;
+      const offset = (tick * p * 2) % step;
+      for (let x = left + offset; x < right - p * 2; x += step) {
+        ctx.fillStyle = '#120e16';
+        ctx.fillRect(x - p, yBot - p, p * 4, p * 3);
+        ctx.fillStyle = pPal.secondary;
+        ctx.fillRect(x, yBot, p * 2, p);
+      }
+    }
+  }
+
+  private renderLowHpDangerCanvas(ctx: CanvasRenderingContext2D): void {
+    if (
+      (!this.arenaDanger.topLowHp && !this.arenaDanger.bottomLowHp) ||
+      !this.trackedArenaEl ||
+      !this.trackedArenaEl.isConnected
+    ) {
+      return;
+    }
+
+    const rect = this.trackedArenaEl.getBoundingClientRect();
+    if (rect.width < 160 || rect.height < 140) return;
+
+    const p = PIXEL_SCALE;
+    const tick = Math.floor(this.elapsedClock * 10);
+    const left = this.px(rect.left + 32);
+    const right = this.px(rect.right - 32);
+    const stride = p * 8;
+    const shift = (tick * p * 2) % stride;
+    const isFlash = tick % 2 === 0;
+
+    const drawTape = (y: number) => {
+      for (let x = left; x < right - p * 4; x += stride) {
+        const sx = this.px(x + shift);
+        if (sx + p * 4 > right) continue;
+        ctx.fillStyle = '#120e16';
+        ctx.fillRect(sx - p, y - p, p * 6, p * 3);
+        ctx.fillStyle = isFlash ? '#ff2d44' : '#ffd43b';
+        ctx.fillRect(sx, y, p * 4, p);
+      }
+    };
+
+    if (this.arenaDanger.topLowHp) {
+      drawTape(this.px(rect.top + p * 2));
+    }
+    if (this.arenaDanger.bottomLowHp) {
+      drawTape(this.px(rect.bottom - p * 3));
+    }
+  }
+
+  private renderTrackedRelicOrbits(ctx: CanvasRenderingContext2D): void {
+    if (this.trackedRelics.length === 0) return;
+    const p = PIXEL_SCALE;
+    const tickAngle = Math.floor(this.elapsedClock * 10) * 0.42;
+
+    for (const relic of this.trackedRelics) {
+      if (!relic.el.isConnected) continue;
+      const rect = relic.el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const rx = rect.width * 0.56;
+      const ry = rect.height * 0.58;
+      const pal = FACTION_PALETTE[relic.faction];
+
+      for (let i = 0; i < 3; i += 1) {
+        const a = tickAngle + (Math.PI * 2 * i) / 3;
+        const ox = this.px(cx + Math.cos(a) * rx);
+        const oy = this.px(cy + Math.sin(a) * ry);
+        ctx.fillStyle = '#120e16';
+        ctx.fillRect(ox - p * 2, oy - p * 2, p * 4, p * 4);
+        ctx.fillStyle = i === 0 ? '#ffffff' : i === 1 ? pal.secondary : pal.primary;
+        ctx.fillRect(ox - p, oy - p, p * 2, p * 2);
+      }
+    }
+  }
+
+  spawnRelicEquipBurst(
+    relicEl: Element | null,
+    relicName: string,
+    faction: Faction
+  ): void {
+    if (!relicEl) return;
+    const { x, y } = this.getCenter(relicEl);
+    const pal = FACTION_PALETTE[faction];
+
+    this.speedLineTimer = Math.max(this.speedLineTimer, 0.34);
+    this.speedLineColor = pal.secondary;
+
+    // Golden-faction vertical ascension pillar!
+    this.beams.push({
+      x0: x,
+      y0: y + 54,
+      x1: x,
+      y1: Math.max(0, y - 165),
+      color: pal.primary,
+      core: '#fff8c2',
+      width: 24,
+      life: 0,
+      maxLife: 0.44,
+    });
+    this.runes.push({
+      x,
+      y,
+      radius: 58,
+      kind: 'crown',
+      color: '#ffd43b',
+      secondary: pal.secondary,
+      life: 0,
+      maxLife: 0.72,
+      spin: 4.4,
+    });
+    this.rings.push({
+      x,
+      y,
+      radius: 8,
+      maxRadius: 96,
+      color: '#ffd43b',
+      lineWidth: 6,
+      life: 0,
+      maxLife: 0.42,
+    });
+    this.starbursts.push({
+      x,
+      y,
+      radius: 44,
+      outerColor: '#ffd43b',
+      innerColor: '#ffffff',
+      life: 0,
+      maxLife: 0.24,
+    });
+
+    const pill = document.createElement('div');
+    pill.className = 'vfx-callout-pill relic-equip';
+    pill.style.borderColor = pal.primary;
+    pill.textContent = `★ EQUIPPED: ${relicName.toUpperCase()}!`;
+    pill.style.left = `${x}px`;
+    pill.style.top = `${y - 38}px`;
+    this.stage.appendChild(pill);
+    this.schedule(() => pill.remove(), 1100);
+
+    this.spawnImpactBurst(x, y, pal, 24, faction);
+  }
+
+  triggerHitCombo(
+    hits: number,
+    totalDamage: number,
+    faction: Faction = 'Fire'
+  ): void {
+    if (hits < 2) return;
+    const pal = FACTION_PALETTE[faction];
+
+    if (this.comboHideTimer !== null) {
+      window.clearTimeout(this.comboHideTimer);
+      this.activeTimers.delete(this.comboHideTimer);
+      this.comboHideTimer = null;
+    }
+
+    if (!this.comboEl || !this.comboEl.isConnected) {
+      this.comboEl = document.createElement('div');
+      this.comboEl.className = 'vfx-combo-counter';
+      this.stage.appendChild(this.comboEl);
+    }
+
+    const tier =
+      hits >= 5
+        ? { cls: 'tier-ultra', rank: 'UNSTOPPABLE!!' }
+        : hits === 4
+          ? { cls: 'tier-super', rank: 'HEAVY MACHINE!' }
+          : hits === 3
+            ? { cls: 'tier-great', rank: 'GREAT!!' }
+            : { cls: 'tier-good', rank: 'NICE COMBO!' };
+
+    this.comboEl.className = `vfx-combo-counter ${tier.cls}`;
+    this.comboEl.style.setProperty('--combo-accent', pal.primary);
+    this.comboEl.innerHTML = `
+      <div class="vfx-combo-hits"><strong>${hits}</strong><span>HITS!</span></div>
+      <div class="vfx-combo-rank">${tier.rank}</div>
+      <div class="vfx-combo-dmg">${totalDamage} DMG TOTAL</div>
+    `;
+    // Retrigger stepped slam animation
+    this.comboEl.classList.remove('is-slamming');
+    void this.comboEl.offsetWidth;
+    this.comboEl.classList.add('is-slamming');
+
+    const rect = this.comboEl.getBoundingClientRect();
+    const cx = rect.left + rect.width * 0.5;
+    const cy = rect.top + rect.height * 0.5;
+    for (let i = 0; i < Math.min(14, 6 + hits * 2); i += 1) {
+      const a = (Math.PI * 2 * i) / Math.min(14, 6 + hits * 2) + Math.random() * 0.2;
+      const spd = 95 + Math.random() * 120;
+      this.pushParticle({
+        x: cx,
+        y: cy,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 20,
+        size: 3.4,
+        color: i % 2 === 0 ? '#fff36b' : pal.primary,
+        alpha: 1,
+        life: 0,
+        maxLife: 0.34,
+        gravity: 160,
+        drag: 0.92,
+        shape: i % 2 === 0 ? 'star' : 'spark',
+        rot: 0,
+        vrot: 0,
+        glow: false,
+      });
+    }
+
+    if (hits >= 4) {
+      this.speedLineTimer = Math.max(this.speedLineTimer, 0.32);
+      this.speedLineColor = '#ffd43b';
+    }
+
+    this.comboHideTimer = window.setTimeout(() => {
+      if (this.comboHideTimer !== null) {
+        this.activeTimers.delete(this.comboHideTimer);
+        this.comboHideTimer = null;
+      }
+      this.clearHitCombo();
+    }, 2400);
+    this.activeTimers.add(this.comboHideTimer);
+  }
+
+  clearHitCombo(): void {
+    if (this.comboHideTimer !== null) {
+      window.clearTimeout(this.comboHideTimer);
+      this.activeTimers.delete(this.comboHideTimer);
+      this.comboHideTimer = null;
+    }
+    if (this.comboEl) {
+      this.comboEl.remove();
+      this.comboEl = null;
+    }
+  }
+
+  spawnImpactWord(
+    x: number,
+    y: number,
+    word: string,
+    accentColor = '#ffd43b'
+  ): void {
+    const el = document.createElement('div');
+    el.className = 'vfx-impact-word';
+    el.textContent = word;
+    const tilt = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.floor(Math.random() * 7));
+    el.style.left = `${x + (Math.random() - 0.5) * 34}px`;
+    el.style.top = `${y - 34}px`;
+    el.style.setProperty('--impact-word-tilt', `${tilt}deg`);
+    el.style.setProperty('--impact-word-color', accentColor);
+    this.stage.appendChild(el);
+    this.schedule(() => el.remove(), 680);
+  }
+
   spawnUiClickSpark(el: Element | null, color = '#ffd43b'): void {
     if (!el || !el.isConnected) return;
     const { x, y } = this.getCenter(el);
@@ -1570,6 +1911,77 @@ export class VfxLayer {
           window.innerWidth * (0.15 + Math.random() * 0.7),
           window.innerHeight * (0.16 + Math.random() * 0.45)
         );
+      }
+
+      // Continuous stepped Neo Geo victory confetti fountain!
+      this.confettiAccumulator -= dt;
+      if (this.confettiAccumulator <= 0) {
+        this.confettiAccumulator = 0.08;
+        const confettiColors = [
+          '#ffd43b',
+          '#ff5a1f',
+          '#3df2ff',
+          '#57f074',
+          '#ff4df2',
+          '#ffffff',
+        ];
+        for (let c = 0; c < 3; c += 1) {
+          this.pushParticle({
+            x: Math.random() * window.innerWidth,
+            y: -12,
+            vx: (Math.random() - 0.5) * 90,
+            vy: 85 + Math.random() * 110,
+            size: 3.4 + Math.random() * 2.6,
+            color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+            alpha: 1,
+            life: 0,
+            maxLife: 2.2 + Math.random() * 1.1,
+            gravity: 55,
+            drag: 0.99,
+            shape: c % 2 === 0 ? 'debris' : 'star',
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 10,
+            glow: false,
+          });
+        }
+      }
+    }
+
+    // Center battle-line sparks during COMBAT phase
+    if (
+      this.combatMagicIntensity &&
+      this.trackedBattleLineEl &&
+      this.trackedBattleLineEl.isConnected
+    ) {
+      this.clashLineAccumulator += dt;
+      if (this.clashLineAccumulator >= 0.14) {
+        this.clashLineAccumulator = 0;
+        const br = this.trackedBattleLineEl.getBoundingClientRect();
+        if (br.width > 120) {
+          const sx = br.left + 18 + Math.random() * (br.width - 36);
+          const sy = br.top + br.height * 0.5;
+          const usePlayer = Math.random() < 0.5;
+          const pal = FACTION_PALETTE[
+            usePlayer ? this.playerMagicFaction : this.rivalMagicFaction
+          ];
+          this.pushParticle({
+            x: sx,
+            y: sy,
+            vx: (Math.random() - 0.5) * 70,
+            vy: (usePlayer ? -1 : 1) * (32 + Math.random() * 48),
+            size: 2.6 + Math.random() * 1.6,
+            color: Math.random() < 0.35 ? '#ffffff' : pal.secondary,
+            alpha: 1,
+            life: 0,
+            maxLife: 0.28 + Math.random() * 0.18,
+            gravity: 0,
+            drag: 0.92,
+            shape: 'spark',
+            rot: 0,
+            vrot: 0,
+            glow: false,
+          });
+        }
       }
     }
 
@@ -1972,6 +2384,11 @@ export class VfxLayer {
 
     // 4 Corner flickering Metal Slug pixel braziers on the Arena Colosseum
     this.renderArenaBraziers(ctx);
+
+    // Living center clash seam, low-HP hazard chevrons, and orbiting Relic runes
+    this.renderArenaBattleLine(ctx);
+    this.renderLowHpDangerCanvas(ctx);
+    this.renderTrackedRelicOrbits(ctx);
 
     // Chunky stepped pixel wave sweeps (Tidal Wave / Acid Wave / Spinjitzu)
     for (const w of this.waves) {
@@ -2377,14 +2794,16 @@ export class VfxLayer {
     targetEl: Element | null,
     amount: number,
     isLethal: boolean,
-    isMage = false
+    isMage = false,
+    knockbackVec?: { dx: number; dy: number },
+    faction?: Faction
   ): void {
     if (!targetEl) return;
     const { x, y } = this.getCenter(targetEl);
 
     if (isLethal || amount >= 4) {
       this.hitStopMs = isLethal ? 90 : 58;
-      this.spawnMetalSlugExplosion(x, y, isLethal ? 'medium' : 'small');
+      this.spawnMetalSlugExplosion(x, y, isLethal ? 'medium' : 'small', undefined, faction);
     } else {
       this.hitStopMs = Math.max(this.hitStopMs, 32);
       this.starbursts.push({
@@ -2398,11 +2817,63 @@ export class VfxLayer {
       });
     }
 
-    const rig = targetEl.querySelector('.unit-standee-rig') ?? targetEl;
-    rig.classList.remove('vfx-hit-flash');
-    void (rig as HTMLElement).offsetWidth;
+    // Comic/arcade onomatopoeia word & directional hit-spark spray!
+    if (isLethal) {
+      this.spawnImpactWord(x, y - 6, isMage ? 'FINISH!!' : 'K.O.!!', '#ffd43b');
+    } else if (amount >= 5) {
+      this.spawnImpactWord(x, y - 6, 'SMASH!!', '#ff5a1f');
+    } else if (amount >= 3) {
+      const words = ['WHAM!', 'CRIT!', 'POW!'];
+      this.spawnImpactWord(
+        x,
+        y - 4,
+        words[Math.floor(Math.random() * words.length)],
+        faction ? FACTION_PALETTE[faction].secondary : '#ffd43b'
+      );
+    }
+
+    const rig = (targetEl.querySelector('.unit-standee-rig') ?? targetEl) as HTMLElement;
+    rig.classList.remove('vfx-hit-flash', 'vfx-knockback');
+    void rig.offsetWidth;
     rig.classList.add('vfx-hit-flash');
     this.schedule(() => rig.classList.remove('vfx-hit-flash'), 300);
+
+    // Directional physical knockback recoil + shrapnel cone!
+    if (knockbackVec) {
+      const mag = Math.max(1, Math.hypot(knockbackVec.dx, knockbackVec.dy));
+      const ux = knockbackVec.dx / mag;
+      const uy = knockbackVec.dy / mag;
+      const pushDist = isLethal ? 18 : amount >= 4 ? 14 : 9;
+      rig.style.setProperty('--kb-x', `${Math.round(ux * pushDist)}px`);
+      rig.style.setProperty('--kb-y', `${Math.round(uy * pushDist)}px`);
+      rig.classList.add('vfx-knockback');
+      this.schedule(() => rig.classList.remove('vfx-knockback'), 260);
+
+      const sprayCount = isLethal ? 14 : amount >= 4 ? 10 : 6;
+      const pal = faction ? FACTION_PALETTE[faction] : FACTION_PALETTE.Fire;
+      for (let i = 0; i < sprayCount; i += 1) {
+        const baseAngle = Math.atan2(uy, ux);
+        const spread = (Math.random() - 0.5) * 0.95;
+        const spd = 130 + Math.random() * 190;
+        this.pushParticle({
+          x,
+          y,
+          vx: Math.cos(baseAngle + spread) * spd,
+          vy: Math.sin(baseAngle + spread) * spd - 20,
+          size: 3 + Math.random() * 2.5,
+          color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? pal.secondary : pal.primary,
+          alpha: 1,
+          life: 0,
+          maxLife: 0.24 + Math.random() * 0.16,
+          gravity: 300,
+          drag: 0.91,
+          shape: i % 2 === 0 ? 'spark' : 'debris',
+          rot: 0,
+          vrot: 0,
+          glow: false,
+        });
+      }
+    }
 
     const pixelSprite = targetEl.querySelector<HTMLElement>('.unit-pixel-sprite');
     if (pixelSprite) {
@@ -2655,6 +3126,7 @@ export class VfxLayer {
     this.stage.appendChild(badge);
     this.schedule(() => badge.remove(), 860);
 
+    this.spawnImpactWord(x + 18, y - 4, 'CLANG!', '#7ce8ff');
     this.spawnImpactBurst(x, y, FACTION_PALETTE.Tech, 14);
   }
 
