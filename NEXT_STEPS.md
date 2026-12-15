@@ -22,23 +22,20 @@ Use this file when restarting the Codespace or starting a new AI session so work
 
 ---
 
-## Priority #1 — Red-Cap Plumber (`starter_plumber_kingdom`) High-Craft 80×80 Metal Slug Spritesheets ✅ COMPLETE (9/9!)
+## Priority #1 — High-Craft 80×80 Metal Slug Spritesheets (18 Wired: Plumber 9/9 ✅, Space Skirmish 8/9 🚧)
 
-**Pipeline**: Generate 1 single wide 3-pose chroma-key strip (`LEFT=Idle | CENTER=Attack | RIGHT=Hurt`) per creature via `image-generator` (using original steampunk/arcade designs cleanly distinct from third-party IP), then assemble with `node scripts/build-metalslug-sheet.mjs --strip <jpg> --key <magenta|cyan|green> --out public/assets/sprites/<id>_metalslug.png` and add `animated_sprite` (`80×80`, `4×3`) to `src/data/cards.json`.
+**Pipeline**: Generate 1 single wide 3-pose chroma-key strip (`LEFT=Idle | CENTER=Attack | RIGHT=Hurt`) per creature via `image-generator` (using original steampunk/dieselpunk/arcade designs cleanly distinct from third-party IP), then assemble with `node scripts/build-metalslug-sheet.mjs --strip <jpg> --key <magenta|cyan|green> --out public/assets/sprites/<id>_metalslug.png` and add `animated_sprite` (`80×80`, `4×3`) to `src/data/cards.json`.
 
-### Upgraded to High-Craft 80×80 12-Frame Metal Slug Spritesheets (10 Total — 9/9 Plumber Deck Complete!)
-- `fire_001` (**Ember Imp** — Pyro Mage / Inferno Vanguard)
-- `mb_001` (**Grumpy Walking Shroom** — Marv, Red-Cap Plumber)
-- `mb_002` (**Green-Cap Nervous Bro** — Marv, Red-Cap Plumber)
-- `mb_003` (**Helmet Shell-Turtle** — Marv, Red-Cap Plumber)
-- `mb_004` (**Tongue-Flick Green Dino** — Marv, Red-Cap Plumber)
-- `mb_005` (**Chomp-Pipe Flesh-Plant** — Marv, Red-Cap Plumber)
-- `mb_006` (**Parasol Monarch Peach-y** — Marv, Red-Cap Plumber)
-- `mb_007` (**Chained Barking Iron-Ball** — Marv, Red-Cap Plumber)
-- `mb_008` (**Spiky Lava Turtle-King** — Marv, Red-Cap Plumber)
-- `mb_009` (**Rainbow Star Plumber** — Marv, Red-Cap Plumber)
+### Upgraded to High-Craft 80×80 12-Frame Metal Slug Spritesheets (18 Total)
+- **Inferno Vanguard (`starter_mono_fire`) — 1/9**:
+  - `fire_001` (**Ember Imp**)
+- **Super Plumber Bros (`starter_plumber_kingdom`) — 9/9 ✅ Complete**:
+  - `mb_001` (**Grumpy Walking Shroom**), `mb_002` (**Green-Cap Nervous Bro**), `mb_003` (**Helmet Shell-Turtle**), `mb_004` (**Tongue-Flick Green Dino**), `mb_005` (**Chomp-Pipe Flesh-Plant**), `mb_006` (**Parasol Monarch Peach-y**), `mb_007` (**Chained Barking Iron-Ball**), `mb_008` (**Spiky Lava Turtle-King**), `mb_009` (**Rainbow Star Plumber**)
+- **Space Skirmish (`starter_space_skirmish`) — 8/9 🚧 (1 Left)**:
+  - Done: `sw_001` (**Bucket-Helm Trooper**), `sw_002` (**Trash-Can Astromech**), `sw_003` (**Fuzzball Co-Pilot**), `sw_004` (**Scoundrel Smuggler**), `sw_005` (**Swamp Frog Master**), `sw_006` (**Laser-Sword Farmboy**), `sw_007` (**Jetpack Bounty Dude**), `sw_009` (**Wrinkle-Emperor Zap**)
+  - **Remaining (1)**: `sw_008` (**Dark Asthma Lord**) — prompt saved in [`scripts/metalslug-manifest.json`](scripts/metalslug-manifest.json); paused on `2026-12-15T02:39Z` due to `HTTP 429 RESOURCE_EXHAUSTED` (quota resets ~`06:14Z`).
 
-### Next Sprite-Sheet Deck Candidates
+### Next Sprite-Sheet Deck Candidates (After `sw_008`)
 - **Inferno Vanguard (`starter_mono_fire`)** — already has `fire_001` (Ember Imp); next creatures `fire_002..fire_010` are 100% original dark-fantasy fire monsters.
 - **Nightshade Syndicate (`starter_mono_shadow`)**, **Tidecaller Armada (`starter_mono_water`)**, or **Verdant Grove (`starter_mono_nature`)**.
 

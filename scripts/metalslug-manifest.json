@@ -1,16 +1,23 @@
 {
-  "description": "Completed 3-pose Metal Slug / Neo Geo spritesheet manifest for starter_plumber_kingdom (9/9 creatures upgraded). Original steampunk/arcade redesign prompts kept under completed_creatures for reproducibility.",
-  "deck_id": "starter_plumber_kingdom",
-  "remaining_creatures": [],
+  "description": "3-pose Metal Slug / Neo Geo spritesheet manifest for Dark Invader (starter_space_skirmish): 8/9 complete (sw_001..sw_007, sw_009). Only sw_008 (Dark Asthma Lord) remains after image-gen quota reset.",
+  "deck_id": "starter_space_skirmish",
   "completed_creatures": [
-    "mb_001",
-    "mb_002",
-    "mb_003",
-    "mb_004",
-    "mb_005",
-    "mb_006",
-    "mb_007",
-    "mb_008",
-    "mb_009"
+    "sw_001",
+    "sw_002",
+    "sw_003",
+    "sw_004",
+    "sw_005",
+    "sw_006",
+    "sw_007",
+    "sw_009"
+  ],
+  "remaining_creatures": [
+    {
+      "id": "sw_008",
+      "name": "Dark Asthma Lord",
+      "chroma_key": "green",
+      "out": "public/assets/sprites/sw_008_metalslug.png",
+      "prompt": "Generate ONE single wide horizontal landscape (16:9) 32-bit retro arcade pixel-art sprite strip showing EXACTLY 3 clearly separated full-body poses of the SAME original gothic ironclad dread-knight warlord side-by-side in a row (LEFT = Idle, CENTER = Attack, RIGHT = Hurt), with wide empty solid #00FF00 green background space between the 3 poses. CHARACTER: An original chunky SNK Metal Slug / CPS-2 32-bit arcade pixel-art towering gothic ironclad space-dreadnought knight in heavy black-and-gunmetal riveted Gothic plate armor with spiked pauldrons, a tattered obsidian cloak lined in crimson, an angular industrial iron-grill steam-respirator knight helm with glowing amber visor slits and twin brass breathing tubes plugged into a glowing pressure gauge on his chest plate, wielding a heavy crackling crimson-and-magenta rune-forged plasma broadsword (strictly zero green anywhere on character or weapon). POSES (all facing right): LEFT (IDLE) imposing towering boss stance with steam puffing from chest vents and crimson broadsword held menacingly; CENTER (ATTACK) brutal heavy forward cleave lunge right swinging the blazing crimson plasma broadsword in a huge scarlet-and-white energy arc; RIGHT (HURT) heavy armored stagger recoil left with steam venting wildly from his breathing tubes and bright impact sparks. Solid flat #00FF00 green background, zero floor/shadows/text/borders. Do NOT perform a second edit pass."
+    }
   ]
 }

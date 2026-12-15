@@ -2373,7 +2373,14 @@
       "sprite_sheet": "assets/sprites/sw_001_sheet.png",
       "motion_profile": "breathe",
       "animation_cue": "pixel_shadow_bolt",
-      "flavor_text": "Fires wildly in every direction except the intended target."
+      "flavor_text": "Fires wildly in every direction except the intended target.",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/sw_001_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      }
     },
     {
       "id": "sw_002",
@@ -2394,7 +2401,14 @@
       "sprite_sheet": "assets/sprites/sw_002_sheet.png",
       "motion_profile": "hover",
       "animation_cue": "pixel_radar_ping",
-      "flavor_text": "Beeps censored profanities that somehow unlock every blast door."
+      "flavor_text": "Beeps censored profanities that somehow unlock every blast door.",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/sw_002_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      }
     },
     {
       "id": "sw_003",
@@ -2417,7 +2431,14 @@
       "sprite_sheet": "assets/sprites/sw_003_sheet.png",
       "motion_profile": "heavy",
       "animation_cue": "pixel_shield_clang",
-      "flavor_text": "Seven feet of angry shag carpet who insists on winning board games."
+      "flavor_text": "Seven feet of angry shag carpet who insists on winning board games.",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/sw_003_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      }
     },
     {
       "id": "sw_004",
@@ -2440,7 +2461,14 @@
       "sprite_sheet": "assets/sprites/sw_004_sheet.png",
       "motion_profile": "stalk",
       "animation_cue": "pixel_shadow_slash",
-      "flavor_text": "Always shoots first, regardless of later special-edition edits."
+      "flavor_text": "Always shoots first, regardless of later special-edition edits.",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/sw_004_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      }
     },
     {
       "id": "sw_005",
@@ -2461,7 +2489,14 @@
       "sprite_sheet": "assets/sprites/sw_005_sheet.png",
       "motion_profile": "hover",
       "animation_cue": "pixel_emerald_glow",
-      "flavor_text": "Backwards he speaks, yet whack your shins with his cane he will."
+      "flavor_text": "Backwards he speaks, yet whack your shins with his cane he will.",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/sw_005_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      }
     },
     {
       "id": "sw_006",
@@ -2484,7 +2519,14 @@
       "sprite_sheet": "assets/sprites/sw_006_sheet.png",
       "motion_profile": "stalk",
       "animation_cue": "pixel_shadow_slash",
-      "flavor_text": "Swings a glowing plasma flashlight with reckless moisture-farmer optimism."
+      "flavor_text": "Swings a glowing plasma flashlight with reckless moisture-farmer optimism.",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/sw_006_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      }
     },
     {
       "id": "sw_007",
@@ -2507,7 +2549,14 @@
       "sprite_sheet": "assets/sprites/sw_007_sheet.png",
       "motion_profile": "hover",
       "animation_cue": "pixel_shadow_bolt",
-      "flavor_text": "Looks effortlessly cool until someone accidentally pokes his jetpack."
+      "flavor_text": "Looks effortlessly cool until someone accidentally pokes his jetpack.",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/sw_007_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      }
     },
     {
       "id": "sw_008",
@@ -2554,7 +2603,14 @@
       "sprite_sheet": "assets/sprites/sw_009_sheet.png",
       "motion_profile": "hover",
       "animation_cue": "pixel_crown_spark",
-      "flavor_text": "Cackles maniacally about unlimited amperage from his dark swivel chair."
+      "flavor_text": "Cackles maniacally about unlimited amperage from his dark swivel chair.",
+      "animated_sprite": {
+        "sheet_asset": "assets/sprites/sw_009_metalslug.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "cols": 4,
+        "rows": 3
+      }
     },
     {
       "id": "sw_010",
